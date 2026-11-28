@@ -1,0 +1,11 @@
+# top: gate level, on the netlist of `make syn BLOCK=top CORNER=slow` (see core/gls.list for the
+# corner). Only the pins exist there: the tests load the macros through their names in the netlist
+# (verif/uvm/top/tb/top_bd_if.sv), wait for the code on gpio_o and check what the backdoor can
+# (C in L2). With SDF, clk_acc_i runs at the period the netlist was synthesized for (ACC_CLK_PERIOD,
+# 10 ns by default) instead of a random one.
+UVM=top TEST=soc_boot_test GLS=1
+UVM=top TEST=soc_program_test GLS=1
+UVM=top TEST=soc_matmul_poll_test GLS=1
+UVM=top TEST=soc_boot_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
+UVM=top TEST=soc_matmul_irq_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
+UVM=top TEST=soc_gpio_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10

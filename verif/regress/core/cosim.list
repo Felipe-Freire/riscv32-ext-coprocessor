@@ -2,8 +2,8 @@
 # random memory wait states, then generated random programs. Each line builds the program, runs it
 # on Spike and on the RTL core, and compares the two retirement traces (scripts/sim/sim.mk).
 #
-#   make regress LIST=verif/regress/cosim.list JOBS=8
-#   make regress LIST=verif/regress/cosim.list JOBS=8 SIM=verilator
+#   make regress BLOCK=core TIER=cosim JOBS=8
+#   make regress BLOCK=core TIER=cosim JOBS=8 SIM=verilator
 
 # Directed programs, fast memory
 SW=bitops

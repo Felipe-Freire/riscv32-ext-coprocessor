@@ -1,0 +1,3 @@
+# periph: timer and GPIO through their AXI4-Lite ports.
+TB=tb_periph_timer
+TB=tb_periph_gpio

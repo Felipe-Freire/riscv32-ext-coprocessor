@@ -1,0 +1,3 @@
+# prim: the technology primitives, generic and on the OpenRAM macros.
+TB=tb_prim_ram_1p
+TB=tb_prim_ram_1p MEM_TECH=openram45

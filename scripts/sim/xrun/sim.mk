@@ -42,7 +42,7 @@ SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
            $(if $(filter 1,$(WAVES)),-access +r -input $(PROJ_ROOT)/scripts/sim/xrun/waves.tcl) \
            $(if $(filter 1,$(GUI)),-gui -access +rwc) \
            $(if $(filter 1,$(COV)),-coverage all -covoverwrite -covtest $(SIM_NAME)) \
-           $(COSIM_ARGS) $(PROG_ARGS) $(PLUSARGS) $(XRUN_OPTS)
+           $(if $(strip $(UVM)),$(SIM_UVM_ARGS)) $(COSIM_ARGS) $(PROG_ARGS) $(PLUSARGS) $(XRUN_OPTS)
 
 # ---- Targets ------------------------------------------------------------------------------------
 
@@ -68,9 +68,12 @@ endif
 ifneq ($(strip $(PROG)),)
 	$(PROG_PREPARE)
 endif
+ifneq ($(strip $(UVM)),)
+	$(SIM_UVM_PREPARE)
+endif
 	@mkdir -p $(SIM_RUN_DIR)
 ifeq ($(GLS),1)
-	@sed -n -e '/^\s*+incdir+/p' -e '/_\(pkg\|intf\)\.sv\s*$$/p' $(RTL_FLIST_$(SIM_BLOCK)) > $(SIM_RUN_DIR)/gls_pkgs.f
+	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/gls_pkgs.py $(RTL_FLIST_$(SIM_BLOCK)) > $(SIM_RUN_DIR)/gls_pkgs.f
 ifeq ($(SDF),1)
 	@test -r "$(SDF_FILE)" || { echo "[sim] No SDF $(SDF_FILE)" >&2; exit 1; }
 	cd $(SIM_RUN_DIR) && xmsdfc -output $(GLS_TOP).sdf.X $(abspath $(SDF_FILE)) > xmsdfc.log
@@ -78,7 +81,7 @@ ifeq ($(SDF),1)
 	  "$(SIM_RUN_DIR)/$(GLS_TOP).sdf.X" "$(SDF_SCOPE)" > $(SIM_RUN_DIR)/sdf.cmd
 endif
 endif
-	$(call SIM_RUN,$(XRUN) $(SIM_ARGS),xrun.log)
+	$(call SIM_RUN,$(if $(strip $(UVM)),$(SIM_UVM_ENV)) $(XRUN) $(SIM_ARGS),xrun.log)
 
 gls:
 	@$(MAKE) --no-print-directory sim GLS=1

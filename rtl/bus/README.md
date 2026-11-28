@@ -13,6 +13,7 @@ map, interfaces between blocks) is in [`top/`](../top/README.md).
 | `bus_obi_demux` | Core data port: each access to its target by address, the response back, err for unmapped addresses | `addr_decode` (common_cells) |
 | `bus_axi_xbar` | Data bus: AXI4 128-bit crossbar from the masters (core bridge, DMA) to the L2 banks | `axi_xbar` |
 | `bus_obi2axi` | Core bridge: one access of the core data port (OBI) becomes one AXI4 single-beat transaction on the data bus | `axi_from_mem` |
+| `bus_fetch_demux` | Core fetch port, outside `bus_top`: each fetch to the Boot ROM or the I-TCM by address, the held response back, `instr_err` outside both ([fetch port](#fetch-port)) | `addr_decode` (common_cells) |
 
 ## Ports of `bus_top`
 
@@ -21,7 +22,7 @@ map, interfaces between blocks) is in [`top/`](../top/README.md).
                                         +-> bus_obi2axi -------> bus_axi_xbar -> L2 banks (AXI4)
                                         |   DMA (AXI4) ------->  (2 x 2)
                                         +-> axi_lite_from_mem -> axi_lite_xbar -> peripherals
-                                            (AXI4-Lite)          (1 x 3)          (AXI4-Lite)
+                                            (AXI4-Lite)          (1 x 4)          (AXI4-Lite)
 ```
 
 | Port | Direction | Type | To or from |
@@ -62,10 +63,21 @@ All in `clk_i`, reset by `rst_ni`. The types and indices come from `soc_pkg`.
 
 `axi_lite_from_mem` turns the core's access into AXI4-Lite, 32 bits, and `axi_lite_xbar` sends it
 to a peripheral by `CTRL_ADDR_MAP`: 4 KiB of registers each, timer at `0x4000_0000`, DMA at
-`0x4000_1000`, coprocessor at `0x4000_2000`. The address and byte enables go unchanged: the
+`0x4000_1000`, coprocessor at `0x4000_2000`, GPIO at `0x4000_3000`. The address and byte enables go unchanged: the
 peripherals take the register from `addr[11:2]` and the byte enables as strobes. Spill registers on
 every channel at the core side of the crossbar (`CTRL_XBAR_LATENCY`) keep the grant to the core from
 depending on a peripheral.
+
+## Fetch port
+
+The core fetches through `bus_fetch_demux`, in `soc_top` next to `bus_top`: `FETCH_ADDR_MAP` sends
+each request to the Boot ROM or the I-TCM. The fetch port has no grant and no response valid: the
+word comes one cycle after the request and must hold while the request is low
+([core](../core/README.md#ports)). Both memories hold their output, and the demux registers the
+target of the last request, and whether it was outside the map, only on a request, so the response
+holds too. A fetch outside both reaches no memory and answers `instr_err` with 0: an instruction
+access fault. [`fetch_sva`](../../verif/assertions/fetch_sva.sv), bound to the demux, checks the
+contract; [`tb_mem_fetch`](../../verif/unit/mem/tb_mem_fetch.sv) runs it with both memories.
 
 ## Data bus
 
@@ -113,6 +125,12 @@ lane, `addr[3:2]`, and back:
   it raises the next request in the cycle the previous response arrives, and gets the grant in that
   cycle. The lane of each access waits in a FIFO that moves with the response FIFO of
   `axi_from_mem`.
+- B and R enter through a spill register each. In `soc_top` the core's request depends on the
+  response in the same cycle (the core and the demux act on `rvalid` and `err`, `axi_from_mem`
+  grants on it), and `axi_to_mem` in the L2 banks passes request fields to its response through
+  fall-through buffers: without the registers the synthesis of `soc_top` found combinational loops
+  through the crossbar (Genus `TIM-20`) and broke them at arbitrary points, leaving those paths
+  untimed. The registers cost the core one cycle per L2 access and the DMA nothing.
 
 ## Timing
 
@@ -135,6 +153,9 @@ area and the same 900 flip-flops ([`syn/`](../../syn/README.md#results)).
 `DATA_XBAR_LATENCY` comes from synthesizing `bus_top` with each `LatencyMode` of `axi_xbar` and
 running the bus testbenches on each one (core L2 latency from `tb_bus_dma_coproc`, cycles from the
 request to the response; the multiplication is 64×128×128, from the DMA start to its end):
+
+Measured before the response registers of the core bridge ([below](#core-bridge)), which add a
+cycle to every core L2 access in every mode:
 
 | `LatencyMode` | Area at 10 ns | Flip-flops | 5 ns | Core L2 load / store | Multiplication |
 |---|---|---|---|---|---|
@@ -167,8 +188,8 @@ itself: the demux adds none.
 
 | Access | Cycles |
 |---|---|
-| L2 load | 2 |
-| L2 store | 3 |
+| L2 load | 3 |
+| L2 store | 4 |
 | Register load | 3 |
 | Register store | 4 |
 | Control window outside the peripherals (`DECERR`) | 4 |

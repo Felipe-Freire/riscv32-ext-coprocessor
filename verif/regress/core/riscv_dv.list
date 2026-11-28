@@ -2,7 +2,7 @@
 # Xcelium), builds it, runs it on Spike and on the RTL core, and compares the retirement traces.
 # SW=rdv-<test>-<seed>: <test> from verif/riscv-dv/testlist.yaml, <seed> the generator seed.
 #
-#   make regress LIST=verif/regress/riscv_dv.list JOBS=8
+#   make regress BLOCK=core TIER=riscv_dv JOBS=8
 #
 # Left out, because the core or the testbench does not have them: riscv_full_interrupt_test (no
 # interrupt sources in tb_rv32_core_cosim), riscv_ebreak_debug_mode_test (no debug mode),

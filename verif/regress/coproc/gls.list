@@ -1,0 +1,8 @@
+# coproc: gate level, on the netlist of `make syn BLOCK=coproc CORNER=slow` (see core/gls.list for
+# the corner). coproc_cdc_test is left out: it runs clk_acc_i up to 4x faster than clk_i, faster
+# than the netlist was synthesized for (ACC_CLK_PERIOD), so with SDF its timing checks fail by
+# design.
+UVM=coproc TEST=coproc_regs_test GLS=1
+UVM=coproc TEST=coproc_matmul_directed_test GLS=1
+UVM=coproc TEST=coproc_matmul_directed_test GLS=1 SDF=1
+UVM=coproc TEST=coproc_matmul_rand_test GLS=1 SDF=1

@@ -2,14 +2,20 @@
 
 RISC-V programs that run on the core during simulation: ISA tests, coprocessor tests and matrix
 multiplication kernels. Programs are compiled to memory images (`.hex`) that the testbench
-loads with `$readmemh`.
+loads. They build for two platforms (`PLATFORM=`):
+
+| Platform | Memory | End of a run | Runs on |
+|---|---|---|---|
+| `cosim` (default) | Flat RAM at `0x8000_0000` ([`linker.ld`](common/linker.ld)) | HTIF `tohost` | `tb_rv32_core_cosim` and Spike, traces compared |
+| `soc` | I-TCM, D-TCM and L2 of `soc_top` ([`soc.ld`](common/soc.ld)), one image per memory | `tohost`, then `GPIO_OUT = 0x8000_0000 \| code` | [`verif/uvm/top`](../verif/uvm/top/README.md), Spike in lock-step |
 
 ## Contents
 
 | Directory | Contents |
 |---|---|
-| [`common/`](common/) | Startup code (`crt0.S`), linker script (`linker.ld`), helper headers, register definitions of the timer, DMA and coprocessor |
-| [`tests/`](tests/) | Assembly and C test programs, one subdirectory or file per test |
+| [`common/`](common/) | Startup code (`crt0.S`), linker scripts (`linker.ld`, `soc.ld`), `check.h`, and for the SoC the map (`soc.h`), the registers of the timer, DMA, coprocessor and GPIO (`timer.h`, `dma.h`, `coproc.h`, `gpio.h`), traps in C (`trap.h`) and one matrix multiplication with its reference (`matrix.h`) |
+| [`boot/`](boot/) | The Boot ROM of `soc_top` (`boot.S`); `make bootrom` writes `rtl/mem/mem_bootrom_rom.svh` |
+| [`tests/`](tests/) | Assembly and C test programs, one subdirectory per test; `soc_*` run on the SoC only |
 
 ## Toolchain
 
@@ -25,18 +31,22 @@ and the coprocessor are memory-mapped: software programs them with ordinary load
 through `volatile` pointers. Keep register addresses and fields in a header in `common/` so tests
 never hard-code them. Addresses and register maps: [memory map](../rtl/top/README.md#memory-map),
 [DMA](../rtl/dma/README.md#registers), [coprocessor](../rtl/coproc/README.md#registers),
-[timer](../rtl/periph/README.md#timer).
+[timer and GPIO](../rtl/periph/README.md).
 
 ## Building a test
 
 ```bash
 make sw SW=sum                                    # build/sw/sum.{elf,hex,dis,sym,map}
 make sim SW=sum                                   # run it on Spike and on the RTL core, compare
-make regress LIST=verif/regress/cosim.list JOBS=8 # every test under tests/, as a table
+make regress BLOCK=core TIER=cosim JOBS=8         # every test under tests/, as a table
+make sw SW=soc_matmul PLATFORM=soc                # build/sw/soc/soc_matmul.{elf,itcm.hex,dtcm.hex,l2.hex,...}
+make sim UVM=top TEST=soc_program_test PROG=crc32 # builds it for the SoC and runs it on soc_top
 ```
 
 `SW` is a directory under `tests/`; every `.c` and `.S` in it is linked together with
-`common/crt0.S`, `common/linker.ld` and any shared helper in `common/*.c`. The flow is in
+`common/crt0.S`, the linker script of the platform and any shared helper in `common/*.c`. With
+`PLATFORM=soc`, `SOC_PLATFORM` is defined, and the image is cut per memory:
+`<prog>.itcm.hex`, `.dtcm.hex` and `.l2.hex`, each word 0 at the base of its memory. The flow is in
 [`sw.mk`](sw.mk), the comparison against Spike in
 [verif/README.md](../verif/README.md#comparing-the-core-against-spike).
 
@@ -68,6 +78,22 @@ that failed, so the exit code says which one broke. Instruction counts are what 
 | `predictor` | branch patterns built to mispredict: the static prediction and the EX redirect | 14.4k |
 | `fixedpoint` | Q15 multiply-accumulate with rounding and saturation | 6.1k |
 
+Every one of them also runs on the SoC (`make sim UVM=top TEST=soc_program_test PROG=<test>`).
+`trap` and `upper` know the memory map of each platform (`SOC_PLATFORM`). The `soc_*` programs
+need the SoC: they program its peripherals, so they have no Spike reference on the flat platform.
+Each reads its parameters from `SOC_ARGS` ([`soc.h`](common/soc.h)), written by the UVM test, with
+defaults when it runs alone:
+
+| Program | What it does | Test |
+|---|---|---|
+| `soc_boot` | The state the Boot ROM leaves: `mtvec` on its handler, interrupts off, stack in the D-TCM, `.rodata` and `.data` loaded, `.bss` zero; `mode = 1` ends with an ECALL nobody handles | `soc_boot_test` |
+| `soc_matmul` | C = A·B through the DMA and the coprocessor ([sequence](#matrix-multiplication)), by polling or interrupt, `jobs` back to back, A and B from the test or from `seed`, C checked by the core (`SOC_MODE_CHECK`); `result[0]` the cycles of the last job | `soc_matmul_poll_test`, `soc_matmul_irq_test` |
+| `soc_watchdog` | A job the DMA cannot finish (one tile row of A and B for `DIM_M` of two or more), caught by the timer, diagnosed, recovered by sending the rest, then a correct job | `soc_watchdog_test` |
+| `soc_concurrent` | The core writes and reads both L2 banks, and reads A and B, while a job runs | `soc_concurrent_test` |
+| `soc_faults` | Fetch, load and store outside the map, the Boot ROM and the I-TCM from the data port, DECERR, SLVERR: `mcause`, `mepc`, no register written, no target changed | `soc_faults_test` |
+| `soc_timer` | `mtime` against `mcycle`, the 64-bit read across a rollover, MTIP, the interrupt, `mtimecmp` moved down without a spurious interrupt | `soc_timer_test` |
+| `soc_gpio` | `GPIO_OUT` by word, halfword and byte, `GPIO_IN` in the testbench loopback (`~gpio_o`), SLVERR | `soc_gpio_test` |
+
 Random programs are generated rather than written:
 
 ```bash
@@ -84,7 +110,7 @@ streams, CSRs, exceptions and their handler.
 ```bash
 make sim SW=rdv-riscv_rand_instr_test-7                         # test of verif/riscv-dv, seed 7
 make sim SW=rdv-riscv_loop_test-3 RDV_OPTS=+instr_cnt=2000      # with extra generator plusargs
-make regress LIST=verif/regress/riscv_dv.list JOBS=8
+make regress BLOCK=core TIER=riscv_dv JOBS=8
 ```
 
 Writing a new one: keep the operands of the operation under test in `volatile` variables, or the
@@ -111,14 +137,23 @@ would be legal for an in-order core with no instruction cache.
 
 `crt0.S` sets the stack, zeroes `.bss`, calls `main` and ends the run by writing
 `(main() << 1) | 1` to the HTIF `tohost` word: Spike exits with that code and the testbench stops
-on the same store, so a program needs no testbench-specific exit path.
+on the same store, so a program needs no testbench-specific exit path. On the SoC it then writes
+`GPIO_OUT = 0x8000_0000 | main()`, which ends the run on the pins, at RTL and at gate level
+([test protocol](../rtl/top/README.md#test-protocol)).
+
+A program that expects a trap on the SoC installs its own handler in C ([`trap.h`](common/trap.h):
+`TRAP_HANDLER`, `trap_install`); any other trap reaches the Boot ROM handler, which ends the run
+with `0x8BAD_0000 | interrupt << 15 | mcause`.
 
 ## Boot
 
 The testbench loads the I-TCM, the D-TCM and the L2 before it releases reset. The core starts in
-the Boot ROM at `0x0000_0000`, which sets the stack pointer to the top of the D-TCM and jumps to
-the program at `0x1000_0000` (I-TCM). Code goes in the I-TCM; data, read-only data and the stack
-go in the D-TCM, because the core cannot load from the Boot ROM or the I-TCM.
+the Boot ROM at `0x0000_0000` ([`boot/boot.S`](boot/boot.S)), which sets the stack pointer to the
+top of the D-TCM, points `mtvec` at its trap handler and jumps to the program at `0x1000_0000`
+(I-TCM). Code goes in the I-TCM; data, read-only data and the stack go in the D-TCM, because the
+core cannot load from the Boot ROM or the I-TCM. The first 64 bytes of the D-TCM are `.args`
+(`SOC_ARGS`), left for the testbench. `make bootrom` rebuilds the ROM words after a change of
+`boot.S`; they are committed, so synthesis needs no GCC.
 
 ## Matrix multiplication
 

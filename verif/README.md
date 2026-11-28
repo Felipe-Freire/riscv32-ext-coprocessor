@@ -32,12 +32,12 @@ Run one with `make sim TB=tb_rv32_id_stage`; the options and the gate-level run 
 The testbenches of the interconnect, `unit/bus/`, drive and check it with the verification IP of
 `vendor/axi` (random masters and slaves, the crossbar monitor, `axi_sim_mem`), which they get
 through `SIM_FLIST_bus`; their list is in [`rtl/bus`](../rtl/bus/README.md#verification).
-`unit/top/` holds the integration testbenches: until `soc_top` exists they compile the whole RTL and
-build the part of the SoC they test ([`rtl/top`](../rtl/top/README.md#verification)).
+`unit/top/` holds the integration testbench of bus, DMA and coprocessor without the core
+(`tb_bus_dma_coproc`); `soc_top` itself is verified by [`uvm/top`](uvm/top/README.md).
 
 The testbenches of the primitives and memories, `unit/prim/` and `unit/mem/`, run on whichever
 memory primitives `MEM_TECH` compiles: the generic models by default, the OpenRAM macros with
-`make sim TB=tb_mem_tcm MEM_TECH=openram45`. The smoke list runs each one both ways
+`make sim TB=tb_mem_tcm MEM_TECH=openram45`. Their smoke lists run each one both ways
 ([`rtl/prim`](../rtl/prim/README.md#verification), [`rtl/mem`](../rtl/mem/README.md#verification)).
 
 ## Comparing the core against Spike
@@ -52,9 +52,9 @@ its context instead of showing up as a wrong result at the end.
 make sim SW=sum                                    # one program: build it, run both, compare
 make sim SW=sum SIM=verilator                      # the same on Verilator
 make sim SW=random7 RANDOM_COUNT=3000              # a generated program, seed 7
-make regress LIST=verif/regress/cosim.list JOBS=8  # every program, with and without wait states
+make regress BLOCK=core TIER=cosim JOBS=8         # every program, with and without wait states
 make sim SW=rdv-riscv_rand_instr_test-7            # a riscv-dv program, seed 7 (riscv-dv/)
-make regress LIST=verif/regress/riscv_dv.list JOBS=8
+make regress BLOCK=core TIER=riscv_dv JOBS=8
 ```
 
 `SW=` is part of `make sim`, so it works on every simulator and in any regression list. It builds
@@ -86,7 +86,8 @@ checks the OBI rule that a request stays unchanged until it is granted.
 ### What is compared, and what cannot be
 
 The retirement stream: PC, instruction word and register write. Not the CSR *state*, not store
-data; that needs the RVFI lock-step co-simulation in [`models/riscv/`](models/riscv/README.md).
+data; that is the lock-step co-simulation in [`models/riscv/`](models/riscv/README.md), which runs
+on `soc_top` in every test of [`uvm/top`](uvm/top/README.md).
 
 Three exceptions, all of them genuine differences rather than bugs:
 
@@ -110,16 +111,19 @@ architectural test suite in `vendor/riscv-arch-test`. Prepared, not yet run: the
 
 ## UVM environments
 
-Each `uvm/<block>/` has `tb/`, `env/`, `seq/` and `tests/`. Classes go one per file (`.svh`),
-named after the class and included by one package per agent or environment. Tests and the run
-command of the coprocessor environment: [`uvm/coproc`](uvm/coproc/README.md).
+Each `uvm/<block>/` has `tb/`, `env/`, `seq/` and `tests/` (the SoC environment has no
+sequences: its stimulus is the program). Classes go one per file (`.svh`), named after the class
+and included by one package per agent or environment. Agents shared by the environments are in
+`uvm/agents/`: OBI, AXI4, AXI4-Lite, AXI4-Stream, each with its protocol assertions in its
+interface. Tests: [`uvm/coproc`](uvm/coproc/README.md), [`uvm/top`](uvm/top/README.md).
 
 Run a test with `make sim UVM=core_pc TEST=core_pc_smoke_test SEED=random COV=1`. Each environment
 has `<env>.f` and the top `tb_<env>`, and its name starts with its block (`core_pc` → `core`).
 UVM ends with exit status 0 even after `UVM_ERROR` or `UVM_FATAL`, so every top has the `final`
 block `exit_status` of [`tb_coproc.sv`](uvm/coproc/tb/tb_coproc.sv), which turns them into `$error`.
-Regression lists, one `make sim` argument line per run, are in [`regress/`](regress/):
-`make regress LIST=verif/regress/nightly.list JOBS=4`.
+Regression lists, one `make sim` argument line per run, are in [`regress/`](regress/), one
+directory per block with a list per tier: `make regress BLOCK=top TIER=nightly JOBS=4`, or
+`make regress` for the smoke tier of every block ([`scripts/`](../scripts/README.md#regressions)).
 
 ---
 [← Back to project root](../README.md)

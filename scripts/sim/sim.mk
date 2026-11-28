@@ -7,7 +7,10 @@
 # Directed testbench (TB=): verif/unit/<block>/<TB>.sv. The directory names the block, whose RTL
 # file lists come from the top-level Makefile, and the last module of the file is the top.
 # UVM test (UVM= TEST=): verif/uvm/<env>/<env>.f with the top tb_<env>; the block is the first word
-# of the environment name (core_pc -> core).
+# of the environment name (core_pc -> core). An environment may add a verif/uvm/<env>/<env>.mk:
+# SIM_UVM_PREPARE runs before the simulator, SIM_UVM_ARGS go to it.
+# Program on the SoC (UVM=top PROG=): sw/tests/<PROG> built with PLATFORM=soc, loaded by the test
+# (verif/uvm/top/README.md).
 # Co-simulation (SW=): a program from sw/tests runs on the testbench (tb_rv32_core_cosim by default)
 # and on Spike, and the two retirement traces are compared.
 
@@ -23,7 +26,8 @@ GUI       ?= 0
 COV       ?= 0
 GLS       ?= 0
 SDF       ?= 0
-LIST      ?= $(PROJ_ROOT)/verif/regress/smoke.list
+TIER      ?= smoke
+LIST      ?=
 JOBS      ?= 1
 
 SIM_TOOLS  = $(notdir $(patsubst %/,%,$(dir $(wildcard $(PROJ_ROOT)/scripts/sim/*/sim.mk))))
@@ -87,9 +91,23 @@ SIM_TB_FILE = $(firstword $(wildcard $(PROJ_ROOT)/verif/unit/*/$(TB).sv))
 SIM_UVM_DIR = $(PROJ_ROOT)/verif/uvm/$(UVM)
 
 ifneq ($(strip $(UVM)),)
+-include $(SIM_UVM_DIR)/$(UVM).mk
+endif
+
+# The program of a SoC test: built under a lock per program (parallel runs share build/sw/soc), and
+# its images passed to the test.
+ifneq ($(strip $(PROG)),)
+PROG_ARGS = +PROG=$(BUILD_DIR)/sw/soc/$(PROG) +PROG_NAME=$(PROG)
+define PROG_PREPARE
+	@mkdir -p $(BUILD_DIR)/sw/soc
+	@flock $(BUILD_DIR)/sw/soc/.$(PROG).lock $(MAKE) --no-print-directory SW=$(PROG) PLATFORM=soc sw-build
+endef
+endif
+
+ifneq ($(strip $(UVM)),)
 SIM_BLOCK   = $(firstword $(subst _, ,$(UVM)))
 SIM_TOP     = tb_$(UVM)
-SIM_NAME    = $(TEST)_s$(SEED)
+SIM_NAME    = $(TEST)$(if $(strip $(PROG)),_$(PROG))_s$(SEED)
 else
 SIM_BLOCK   = $(notdir $(patsubst %/,%,$(dir $(SIM_TB_FILE))))
 SIM_TOP     = $(shell sed -n 's/^\s*module\s\+\(\w\+\).*/\1/p' $(SIM_TB_FILE) | tail -1)
@@ -111,7 +129,11 @@ define SIM_CHECK
 	@test -z "$(UVM)" -o -n "$(TEST)" || \
 	  { echo "[sim] UVM=$(UVM) needs TEST=<test> (see make sim-list)" >&2; exit 1; }
 	@test -z "$(SW)" -o -z "$(UVM)" || \
-	  { echo "[sim] SW= runs on a directed testbench, not with UVM=" >&2; exit 1; }
+	  { echo "[sim] SW= runs on a directed testbench, not with UVM= (on the SoC: UVM=top PROG=)" >&2; exit 1; }
+	@test -z "$(PROG)" -o -n "$(UVM)" || \
+	  { echo "[sim] PROG= runs on the SoC: make sim UVM=top TEST=<test> PROG=$(PROG)" >&2; exit 1; }
+	@test -z "$(PROG)" -o -d "$(PROJ_ROOT)/sw/tests/$(PROG)" || \
+	  { echo "[sim] No program sw/tests/$(PROG) (see make sim-list)" >&2; exit 1; }
 	@test -n "$(RTL_FLIST_$(SIM_BLOCK))" || \
 	  { echo "[sim] Block '$(SIM_BLOCK)' of $(TB)$(UVM) is not in the Makefile block table" >&2; exit 1; }
 endef
@@ -143,12 +165,27 @@ sim-list:
 	@echo "UVM environments (UVM=) and their tests (TEST=):"
 	@$(foreach f,$(wildcard $(PROJ_ROOT)/verif/uvm/*/*.f),echo "  $(notdir $(basename $(f))):" \
 	  $(filter-out %_base_test,$(basename $(notdir $(wildcard $(dir $(f))tests/*_test.svh))));)
-	@echo "Programs for co-simulation (SW=):" $(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/))) \
+	@echo "Programs for co-simulation (SW=):" $(filter-out soc_%,$(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/)))) \
 	  "random<seed> rdv-<test>-<seed>"
+	@echo "Programs on the SoC (UVM=top PROG=): all of the above but random and rdv," \
+	  $(filter soc_%,$(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/))))
 	@echo "riscv-dv tests (SW=rdv-<test>-<seed>):" \
 	  $$(sed -n 's/^- test: *//p' $(PROJ_ROOT)/verif/riscv-dv/testlist.yaml $(PROJ_ROOT)/vendor/riscv-dv/yaml/base_testlist.yaml 2>/dev/null | sort -u)
-	@echo "Regression lists (LIST=):" $(patsubst $(PROJ_ROOT)/%,%,$(wildcard $(PROJ_ROOT)/verif/regress/*.list))
+	@echo "Regression lists (BLOCK= TIER=):"
+	@$(foreach d,$(wildcard $(PROJ_ROOT)/verif/regress/*/),echo "  $(notdir $(patsubst %/,%,$(d))):" \
+	  $(basename $(notdir $(wildcard $(d)*.list)));)
 
-# SIM and every other variable given here reach each run through MAKEFLAGS.
+# One list per block and tier, verif/regress/<block>/<tier>.list: BLOCK= runs that block's list
+# alone, no BLOCK the tier of every block that has one. BLOCK counts only when given on the command
+# line (syn.mk has a default). LIST= runs the lists given instead. SIM and every other variable
+# given here reach each run through MAKEFLAGS.
+REGRESS_BLOCK = $(if $(filter command line environment override,$(origin BLOCK)),$(BLOCK))
+REGRESS_LISTS = $(if $(strip $(LIST)),$(LIST),\
+                  $(wildcard $(PROJ_ROOT)/verif/regress/$(or $(REGRESS_BLOCK),*)/$(TIER).list))
+REGRESS_NAME  = $(if $(strip $(LIST)),,--name $(or $(REGRESS_BLOCK),all)/$(TIER))
+
 regress:
-	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) $(LIST)
+	@test -n "$(strip $(REGRESS_LISTS))" || { echo "[regress] No list verif/regress/$(or \
+	  $(REGRESS_BLOCK),*)/$(TIER).list (see make sim-list)" >&2; exit 1; }
+	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) \
+	  $(REGRESS_NAME) $(REGRESS_LISTS)

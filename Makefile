@@ -70,16 +70,18 @@ Synthesis and timing (Genus), see syn/README.md
                                                              -> lib/openram45/<macro>/spice/
 
 Simulation (Xcelium, or Verilator with SIM=verilator), see scripts/README.md
-  sim             Run a directed testbench (TB=), a UVM test (UVM= TEST=) or a program
-                  against Spike (SW=)                        -> build/sim/<sim>/<run>/
+  sim             Run a directed testbench (TB=), a UVM test (UVM= TEST=), a program
+                  against Spike (SW=) or on the SoC (UVM=top PROG=) -> build/sim/<sim>/<run>/
   gls             Same as sim, on the synthesized netlist of TOP (run syn first)
   sim-list        List the testbenches, the UVM environments, their tests and the programs
-  regress         Run every line of a regression list, then a PASS/FAIL table
+  regress         Run a tier of one block (BLOCK=) or of every block, then a PASS/FAIL table
+                                                             -> build/regress/<sim>/<block>/<tier>/
 
   venv            Python packages and EDA tools (ngspice, KLayout, Boost, dtc, Verilator) -> .venv/
   riscv-tools     RISC-V GCC (xPack) and Spike, built on the venv, no root -> .venv/riscv/
 Software, see sw/README.md
-  sw              Build a program (SW=)                      -> build/sw/
+  sw              Build a program (SW=, PLATFORM=)           -> build/sw/[soc/]
+  bootrom         Boot ROM words from sw/boot/boot.S         -> rtl/mem/mem_bootrom_rom.svh
 
   clean           Remove $(BUILD_DIR)
 
@@ -116,9 +118,13 @@ Simulation
   GLS=1                 Gate level, what gls does; with SDF=1, the delays of SDF_FILE
   SDF_FILE              SDF to annotate (default: the one make syn wrote for TOP)
   CELL_MODELS           Verilog models of the cells (default: found in the kit)
-  LIST, JOBS            Regression lists and runs at a time (default: smoke.list, 1)
+  BLOCK, TIER           regress: verif/regress/<BLOCK>/<TIER>.list; no BLOCK: every block
+                        (TIER: smoke, nightly, gls, cosim, riscv_dv; default: smoke)
+  LIST, JOBS            Regression lists instead of BLOCK and TIER, and runs at a time (default: 1)
+  PROG                  UVM=top: program of sw/tests the test runs (default: the test's own)
 
 Software and co-simulation against Spike
+  PLATFORM              sw: cosim (flat RAM at 0x8000_0000, the default) or soc (soc_top)
   SW                    Program sw/tests/<SW>, random<seed> (gen_random_test.py) or
                         rdv-<test>-<seed> (riscv-dv, verif/riscv-dv/testlist.yaml); with sim,
                         runs on TB (default: tb_rv32_core_cosim) and on Spike, traces compared
@@ -143,10 +149,13 @@ Examples
   make sim SW=sort COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
   make sim SW=rdv-riscv_rand_instr_test-7
   make sim UVM=coproc TEST=coproc_matmul_rand_test SEED=random PLUSARGS=+JOBS=10
+  make sim UVM=top TEST=soc_matmul_irq_test SEED=random PLUSARGS="+MAX_DIM=88 +JOBS=3"
+  make sim UVM=top TEST=soc_program_test PROG=crc32
   make gls TB=tb_rv32_core SDF=1
-  make regress LIST=verif/regress/smoke.list JOBS=4
-  make regress LIST=verif/regress/cosim.list JOBS=8 SIM=verilator
-  make regress LIST=verif/regress/riscv_dv.list JOBS=8
+  make regress JOBS=4
+  make regress BLOCK=top TIER=nightly JOBS=4
+  make regress BLOCK=core TIER=cosim JOBS=8 SIM=verilator
+  make regress BLOCK=top TIER=gls
 endef
 export HELP_TEXT
 

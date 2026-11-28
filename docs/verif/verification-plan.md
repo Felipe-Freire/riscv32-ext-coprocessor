@@ -7,9 +7,9 @@ CEPEDI — CI Digital · Digital Systems Skills Development Program
 
 | Document | Verification Plan |
 |----------|-------------------|
-| Version  | 0.2 |
-| Date     | 14/11/2026 |
-| Baseline | Project files (`rtl/core`, `rtl/coproc`, `rtl/dma`, `rtl/top` ...) as of 14/11/2026 |
+| Version  | 0.3 |
+| Date     | 28/11/2026 |
+| Baseline | Project files (`rtl/`, `verif/`, `sw/`, `syn/`) as of 28/11/2026, with `soc_top` integrated |
 
 > The figures are in [`figures/`](figures/) in draw.io format and can be edited in diagrams.net or in the Draw.io extension for VS Code.
 
@@ -35,6 +35,7 @@ CEPEDI — CI Digital · Digital Systems Skills Development Program
 |---------|------|-------------|
 | 0.1 | 13/11/2026 | Initial version: introduction, DUTs, targets, test plan, coverage and preliminary schedule. |
 | 0.2 | 14/11/2026 | Document refactoring to make it more readable. Correction of the models to match the current state of the project. |
+| 0.3 | 28/11/2026 | `soc_top` integrated (Boot ROM, fetch demux, GPIO, memories on OpenRAM macros). Status, tools and paths updated to the repository (`verif/`, the C++ coprocessor model, Spike from `make riscv-tools`, the retirement monitor in place of RVFI). GPIO features and SYS-08 (end of test on the pins) added; SYS-07 and G10 rewritten without a LEC tool; Table 7 points to the real tests and regression lists. |
 
 ---
 
@@ -48,13 +49,13 @@ The project is an ASIC SoC that combines a RISC-V host processor, a DMA and an a
 - **3-channel DMA**: reads A and B from the L2 memory over 128-bit AXI4 and delivers them as AXI4-Stream streams; receives C and writes it to the L2.
 - **Coprocessor** (`coproc_top`): 8×8 output-stationary systolic array, 64 int8 MACs per cycle, in its own clock domain (`clk_acc_i`). It has no addresses: it consumes the streams in the order they arrive.
 
-Traffic is split into three planes: control (32-bit AXI4-Lite), data (128-bit AXI4 and streams) and events (interrupts). The interconnect comes from the PULP `axi` library (v0.39.11) and from `common_cells` (v1.39.0), in `vendor/`. The core RTL is already going through synthesis in Cadence Genus, which also feeds the area × f<sub>max</sub> comparative study.
+Traffic is split into three planes: control (32-bit AXI4-Lite), data (128-bit AXI4 and streams) and events (interrupts). The interconnect comes from the PULP `axi` library (v0.39.11) and from `common_cells` (v1.39.0), in `vendor/`. Every block and `soc_top` go through synthesis in Cadence Genus on FreePDK45 with the OpenRAM SRAM macros, which also feeds the area × f<sub>max</sub> comparative study.
 
 Unlike a project with a single algorithm, this SoC does not have a single reference model. Verification relies on three:
 
 1. **Spike**, the official RISC-V simulator, for the core, instruction by instruction (co-simulation);
-2. A *golden model* to validate matrix multiplication with int32 arithmetic with *wrap-around*, for the coprocessor;
-3. SystemVerilog transaction models for the DMA, the buses and the registers (address predictor and UVM register model, the RAL).
+2. A *golden model* to validate matrix multiplication with int32 arithmetic with *wrap-around*, for the coprocessor: C++ called through DPI-C ([`verif/models/coproc`](../../verif/models/coproc/coproc_model.h)), used at block and at system level;
+3. SystemVerilog transaction models for the DMA, the buses and the registers: routing and memory scoreboards with a shadow of the memories, and the UVM register model (RAL).
 
 ### 1.2 DUT description
 
@@ -69,9 +70,9 @@ Unlike a project with a single algorithm, this SoC does not have a single refere
 
 | Level | DUTs | Environment |
 |-------|------|-------------|
-| L1 Unit | Core: `rv32_alu`, `rv32_decoder`, `rv32_imm_gen`, `rv32_regfile`, `rv32_hazard`, `rv32_branch_pred`, `rv32_pc`, `rv32_csr`, `rv32_load_align`, `rv32_store_align`. Coprocessor: `coproc_mac`, `coproc_pe`, `coproc_skew`, `coproc_pe_array`. Memories: Boot ROM, I-TCM, D-TCM, L2. | Directed SystemVerilog testbenches (`tb_rv32_*`, `tb_mac`). |
-| L2 Block | `rv32_core`; `coproc_top`; `dma_core`; timer; OBI→AXI4 and OBI→AXI4-Lite bridges with the interconnects. | One UVM environment per block in `tb/uvm/`, with reusable agents (OBI, AXI4, AXI4-Lite, AXI4-Stream, IRQ (Interrupt Request)) and the block's reference model. |
-| L3 System | `soc_top`. | C and assembly programs from `sw/tests` loaded into the memories; passive monitors from the block environments, Spike co-simulation. |
+| L1 Unit | Core: `rv32_alu`, `rv32_decoder`, `rv32_imm_gen`, `rv32_regfile`, `rv32_hazard`, `rv32_branch_pred`, `rv32_pc`, `rv32_csr`, `rv32_load_align`, `rv32_store_align`. Coprocessor: `coproc_mac`, `coproc_pe`, `coproc_skew`, `coproc_pe_array`. Memories and primitives: `prim_ram_1p`, Boot ROM, I-TCM, D-TCM, L2 bank, fetch demux. Peripherals: timer, GPIO. | Directed SystemVerilog testbenches in `verif/unit/<block>/` (`tb_rv32_*`, `tb_coproc_*`, `tb_mem_*`, `tb_periph_*` ...). |
+| L2 Block | `rv32_core`; `coproc_top`; `dma_top`; `bus_top` (OBI→AXI4 and OBI→AXI4-Lite bridges with the interconnects). | UVM environments in `verif/uvm/` (`core_pc`, `coproc`), reusable agents in `verif/uvm/agents/` (OBI, AXI4, AXI4-Lite, AXI4-Stream) and the block's reference model; the core against Spike (`tb_rv32_core_cosim`); directed block testbenches for the DMA and the interconnect. |
+| L3 System | `soc_top`. | [`verif/uvm/top`](../../verif/uvm/top/README.md): C and assembly programs from `sw/tests` loaded into the memories; passive agents on every internal port, scoreboards, RAL, Spike in lock-step. |
 
 <a id="tab-map"></a>
 **Table 2 —** Address map: what each port sees.
@@ -85,8 +86,9 @@ Unlike a project with a single algorithm, this SoC does not have a single refere
 | `0x4000_0000` | 4 KiB  | Timer registers | — | ● | — | OBI→AXI4-Lite |
 | `0x4000_1000` | 4 KiB  | DMA registers | — | ● | — | OBI→AXI4-Lite |
 | `0x4000_2000` | 4 KiB  | Coprocessor registers | — | ● | — | OBI→AXI4-Lite→CDC |
+| `0x4000_3000` | 4 KiB  | GPIO registers | — | ● | — | OBI→AXI4-Lite |
 
-Any other address: access fault (`mcause` 1 on fetch, 5 on a load, 7 on a store).
+Any other address: access fault (`mcause` 1 on fetch, 5 on a load, 7 on a store). A fetch is decoded by the fetch demux (Boot ROM or I-TCM, `instr_err` elsewhere); a data access by the demux of the data port, the control crossbar (DECERR in the window `0x4000_0000`–`0x4FFF_FFFF` outside the peripherals) or the peripheral (SLVERR).
 
 #### 1.2.1 Core
 
@@ -106,7 +108,7 @@ Three fixed channels: 0 (L2→A, 64 b), 1 (L2→B, 64 b) and 2 (C→L2, 128 b). 
 
 #### 1.3.1 General goal
 
-Show, with measurable evidence, that each block implements its specification (detailed in the READMEs under `rtl/`) and that the integrated SoC correctly executes the matrix-multiplication flow described in `sw/README`, from reset to the end of the job by interrupt. This includes equivalence of the core with Spike instruction by instruction, bit-exact equivalence of the coprocessor and the system with the numpy model, and preservation of this behavior in the synthesized netlist.
+Show, with measurable evidence, that each block implements its specification (detailed in the READMEs under `rtl/`) and that the integrated SoC correctly executes the matrix-multiplication flow described in `sw/README`, from reset to the end of the job by interrupt. This includes equivalence of the core with Spike instruction by instruction, bit-exact equivalence of the coprocessor and the system with the C++ golden model, and preservation of this behavior in the synthesized netlist.
 
 #### 1.3.2 Specific goals
 
@@ -119,7 +121,7 @@ Show, with measurable evidence, that each block implements its specification (de
 - **G7.** System: `sw/tests` programs from boot to the end of the job, with polling and with interrupt, including the timer as a watchdog.
 - **G8.** Coprocessor CDC: structural check and simulation with asynchronous clocks.
 - **G9.** Measure and close code and functional coverage per block, with regression merge in IMC.
-- **G10.** RTL × netlist equivalence at every synthesis; gate-level simulation with SDF of a subset when a PDK (Process Design Kit) library with simulation models is available.
+- **G10.** RTL × netlist: the block and SoC tests rerun on the synthesized netlists, without and with SDF (FreePDK45, slow corner), and STA at the typical and slow corners. *Changed in v0.3:* no equivalence checker (Conformal LEC) is available, so equivalence is shown by gate-level simulation of the same tests instead of formally.
 
 <a id="tab-targets"></a>
 **Table 3 —** Quantitative targets (closure criteria).
@@ -130,7 +132,7 @@ Show, with measurable evidence, that each block implements its specification (de
 | riscv-arch-test (RV32I, Zicsr) via RISCOF | 100 % of signatures equal to Spike's |
 | Spike co-simulation mismatches in the core random regression (≥ 10 seeds) | 0 |
 | Coprocessor mismatches with the model | 0 |
-| `sw/tests` programs on `soc_top` | 100 % passing |
+| `sw/tests` programs on `soc_top`, Spike in lock-step | 100 % passing, 0 mismatches |
 | Functional coverage (covergroups in [Section 2.3](#23-coverage-model)) | 100 % (justified exclusions) |
 | Line / block coverage, per block | ≥ 98 % |
 | Branch and expression coverage, per block | ≥ 95 % |
@@ -140,7 +142,7 @@ Show, with measurable evidence, that each block implements its specification (de
 
 #### 1.3.3 Out of scope (non-functional requirements)
 
-Timing and area (covered by synthesis); power; physical verification; formal property verification beyond LEC and structural CDC; the M, A and C extensions and the S and U modes; the PULP IP itself (treated as trusted: only its integration is verified). Array performance is measured and recorded, but it is not a pass criterion.
+Timing and area (covered by synthesis and STA); power; physical verification; formal property verification beyond structural CDC (no LEC tool, see G10); the M, A and C extensions and the S and U modes; the PULP IP itself (treated as trusted: only its integration is verified). Array performance is measured and recorded, but it is not a pass criterion.
 
 ### 1.4 Current status
 
@@ -149,23 +151,23 @@ Timing and area (covered by synthesis); power; physical verification; formal pro
 
 | Block | RTL | Existing verification |
 |-------|-----|-----------------------|
-| Core (`rv32_core`) | complete | Unit TBs done. UVM verification pending. |
-| Coprocessor (`coproc_*`) | core, registers and top with CDC | Unit TBs done. UVM verification pending. |
-| DMA | not started | UVM planned (v0.4) |
-| Buses | PULP IP in `vendor/` | — |
-| Memories and `prim_` | not started | — |
-| Timer | not started | — |
-| `soc_top` | not started | programs in `sw/tests` (v0.5) |
+| Core (`rv32_core`) | complete | Unit TBs; `core_pc` UVM; every `sw/tests` program, random programs and riscv-dv against Spike (trace comparison), with random memory wait states; gate level with SDF. riscv-arch-test prepared, not yet run. |
+| Coprocessor (`coproc_*`) | complete, top with CDC | Unit TBs; UVM environment with the C++ model (T13–T17); gate level with SDF. |
+| DMA (`dma_top`) | complete | Directed TBs (`tb_dma_regs`, `tb_dma_addr_gen`, `tb_dma_top`, `tb_dma_coproc`); at system level through the SoC scoreboards. |
+| Buses (`bus_top`) | complete: data-port demux, two bridges, 2×2 AXI4 and 1×4 AXI4-Lite crossbars (PULP IP) | Directed and random TBs (`tb_soc_pkg`, `tb_bus_*`), `bus_obi_sva`. |
+| Memories and `prim_` | complete: TCMs, L2 banks, Boot ROM, fetch demux, on generic arrays or OpenRAM macros (`MEM_TECH`) | Directed TBs on both primitives; `fetch_sva`. |
+| Timer, GPIO | complete | Directed TBs (`tb_periph_timer` with a cycle-exact reference, `tb_periph_gpio`). |
+| `soc_top` | integrated and synthesized | [`verif/uvm/top`](../../verif/uvm/top/README.md): 10 tests (T27–T32 and more), every `sw/tests` program, Spike in lock-step. |
 
 ### 1.5 Environment and tools
 
-- **Simulation:** Cadence Xcelium (`xrun`), SystemVerilog, SVA and UVM. Waveforms in SimVision. UVM environments in `tb/uvm/`.
+- **Simulation:** Cadence Xcelium (`xrun`), SystemVerilog, SVA and UVM; Verilator for the directed testbenches. Waveforms in SimVision. UVM environments in `verif/uvm/`, directed testbenches in `verif/unit/`, regressions in `verif/regress/<block>/<tier>.list` (`make regress BLOCK=<block> TIER=<tier>`).
 - **Coverage:** Cadence IMC (regression merge, analysis and exclusions).
-- **Core model:** Spike (`--isa=rv32i_zicsr`, M-mode) connected to the testbench through DPI-C. The co-simulation is derived from Ibex's, simplified, and reads the core's RVFI interface. It will be reused at system level.
-- **Coprocessor and system model:** C++/DPI-C script that generates A, B and the expected C (int8×int8→int32 with wrap-around) in the panel layouts of `sw/README`, into files read by the scoreboard.
-- **Software:** riscv-gnu-toolchain (`-march=rv32i_zicsr -mabi=ilp32`); riscv-tests; riscv-arch-test with RISCOF; riscv-dv (SV/UVM instruction generator that runs on Xcelium); `sw/tests` programs.
+- **Core model:** Spike (`--isa=rv32i_zicsr`, M-mode), built without root by `make riscv-tools` on the conda environment of `.venv` (Boost, dtc). Two forms: at block level, the retirement trace of `tb_rv32_core_cosim` against Spike's commit log; at system level, lock-step through DPI-C ([`verif/models/riscv`](../../verif/models/riscv/spike_cosim_pkg.sv), derived from Ibex's). *Changed in v0.3:* the core has no RVFI interface; a retirement monitor rebuilds each commit from the pipeline (WB stage, exception in MEM, interrupt taken).
+- **Coprocessor and system model:** C++ through DPI-C ([`verif/models/coproc`](../../verif/models/coproc/coproc_model.h)): registers, A and B beats in, C words out (int8×int8→int32 with wrap-around). The scoreboards call it directly; the system tests also compute C from A and B and compare the L2.
+- **Software:** xPack RISC-V GCC (`-march=rv32i_zicsr -mabi=ilp32`, `make riscv-tools`); riscv-arch-test (prepared in `verif/arch-test`, not yet run); riscv-dv (SV/UVM instruction generator that runs on Xcelium); `sw/tests` programs, built for the flat co-simulation memory or for `soc_top` (`PLATFORM=soc`).
 
-[Figure 2](#fig-env) shows the two block environments with the most logic of their own. Agents are written once and reused: the AXI4-Lite agent with the RAL serves the coprocessor, the DMA and the timer; the AXI4-Stream agents serve the coprocessor and the DMA; on `soc_top` all of them are passive, monitoring only.
+[Figure 2](#fig-env) shows the two block environments with the most logic of their own, and the system one. Agents are written once and reused: the AXI4-Lite agent with the RAL serves the coprocessor and, on `soc_top`, the timer, the DMA and the GPIO; the AXI4-Stream agents serve the coprocessor and the DMA streams; the OBI and AXI4 agents watch the core ports and the data crossbar. On `soc_top` all of them are passive, monitoring only ([Figure 2c](#fig-env), [`verif/uvm/top`](../../verif/uvm/top/README.md)).
 
 <a id="fig-env"></a>
 **Figure 2a —** `rv32_core` block environment. Gray: UVM agents; green: reference model (Spike). Interrupts reach Spike through the `mip` that the RVFI monitor records at commit.
@@ -176,13 +178,17 @@ Timing and area (covered by synthesis); power; physical verification; formal pro
 
 ![coproc_top verification environment](../figures/verification-envs-coproc_verif_env.svg)
 
+**Figure 2c —** `soc_top` environment (v0.3). Gray: passive UVM agents on the internal ports; blue: the DUT and its blocks; green: reference models; black: scoreboards. The program is loaded through the backdoor, and the run ends on `gpio_o`. Each row is one observed port: monitor, scoreboard and the model it is checked against.
+
+![soc_top verification environment](../figures/verification-envs-soc_verif_env.svg)
+
 ---
 
 ## 2. Test plan
 
 ### 2.1 Features to be verified
 
-**Methods:** **D** = directed test, **R** = constrained random, **A** = assertion, **M** = reference model comparison, **C** = functional coverage, **F** = structural/formal check.
+**Methods:** **D** = directed test, **R** = constrained random, **A** = assertion, **M** = reference model comparison, **C** = functional coverage, **F** = structural/formal check, **G** = gate-level simulation of the synthesized netlist.
 **Priority:** **H**igh, **M**edium, **L**ow.
 
 <a id="tab-features"></a>
@@ -272,27 +278,31 @@ Timing and area (covered by synthesis); power; physical verification; formal pro
 | BUS-02 | OBI→AXI4 bridge | 8-, 16- and 32-bit accesses on the 128 b bus with correct lane and `WSTRB`; non-posted (`rvalid` only after B or R). | D, R, A | H |
 | BUS-03 | OBI→AXI4-Lite bridge | Same for registers; SLVERR and DECERR become `data_err_i`. | D, R, A | H |
 | BUS-04 | AXI4 interconnect | Arbitration between core and DMA on the L2 without starvation; simultaneous accesses to banks 0 and 1. | R, A, C | M |
-| BUS-05 | Instruction memory | Boot ROM and the Boot ROM / I-TCM selector hold their output with `req=0`, like the I-TCM. | D, A | H |
+| BUS-05 | Instruction memory | Boot ROM and the fetch demux hold their output (and `instr_err`) with `req=0`, like the I-TCM; a fetch outside both answers `instr_err` with 0. | D, A | H |
 | BUS-06 | Memories | D-TCM responds in 1 cycle with byte enables; 64 KiB L2 in two banks; Boot ROM initialized. | D, M | M |
 
-**Timer**
+**Timer and GPIO**
 
 | ID | Feature | Expected behavior / criterion | Method | Pri. |
 |----|---------|-------------------------------|--------|:----:|
 | TMR-01 | Counting | `mtime` counts `clk_i` cycles; 64-bit read consistent with the software procedure when the low 32 bits roll over. | D | M |
 | TMR-02 | Compare | `irq_timer_i` at 1 while `mtime >= mtimecmp`; drops when a larger `mtimecmp` is written; two-part write without a spurious trigger. | D, A | H |
+| GPIO-01 | Outputs | `GPIO_OUT` drives `gpio_o` from the cycle after the write and reads back; `WSTRB` honored (byte and halfword stores of the core). | D, M | M |
+| GPIO-02 | Inputs | `GPIO_IN` reads `gpio_i` through a two-flop synchronizer: two cycles of `clk_i` late. | D | M |
+| GPIO-03 | Errors | A write to `GPIO_IN` and any other offset answer SLVERR and change nothing. | D | M |
 
 **System (`soc_top`)**
 
 | ID | Feature | Expected behavior / criterion | Method | Pri. |
 |----|---------|-------------------------------|--------|:----:|
 | SYS-01 | Boot | The Boot ROM sets the stack to the top of the D-TCM and jumps to `0x1000_0000`; `.rodata` in the D-TCM. | D | H |
-| SYS-02 | End-to-end multiplication | `matmul.c` with polling: C in the L2 equal to the model, for various M, N, K up to the buffer limit (88×88). | D, M | H |
+| SYS-02 | End-to-end multiplication | `soc_matmul` with polling: C in the L2 equal to the model, for various M, N, K up to the buffer limit (88×88), jobs back to back. | D, R, M | H |
 | SYS-03 | End by interrupt | The handler sees `mcause = 0x8000_000B`, clears `DONE`/`ERR` and returns; the program finishes. | D, M | H |
 | SYS-04 | Timer watchdog | A misconfigured job (`DIM_*` different from the DMA programming) is detected by the timer, and the software recovers. | D | M |
 | SYS-05 | Concurrent traffic | The core reads and writes the L2 during a job; the result does not change and nothing hangs. | R, M | M |
-| SYS-06 | Co-simulation on the SoC | Spike tracks the core on `soc_top`; MMIO reads are forced into Spike. | M | M |
-| SYS-07 | Netlist | Conformal LEC equivalent for each synthesized block; gate-level with SDF of a subset, when a library with models is available. | G | H |
+| SYS-06 | Co-simulation on the SoC | Spike tracks the core on `soc_top` in lock-step, in every system test: MMIO and L2 reads are forced into Spike, exceptions and interrupts at the commit where the core takes them. | M | M |
+| SYS-07 | Netlist | The system tests pass on the netlist of `soc_top` without and with SDF (slow corner); STA clean at typical, reported at slow. *Changed in v0.3:* without Conformal LEC, equivalence is by simulation (G10). | G | H |
+| SYS-08 | End of test on the pins | Every program ends with `GPIO_OUT = 0x8000_0000 \| code`, 0 for a pass; a trap nobody handles ends from the Boot ROM handler with `0x8BAD_0000 \| mcause`; the same tests decide pass or fail at RTL and at gate level. | D | H |
 
 ### 2.2 Stimulus strategies
 
@@ -302,17 +312,18 @@ The plan combines six strategies, from the most controlled to the broadest.
 - **E2. Compliance:** riscv-arch-test (`rv32ui`) with RISCOF, comparing signatures with Spike. In the core environment, a single memory model serves both ports, so the tests run without adapting the linker scripts; the real Harvard map is verified on `soc_top`.
 - **E3. Random instructions:** riscv-dv with profiles: general, dependency-rich (hazards), branch-rich, CSR and traps, loads and stores with misalignment. Each program runs in co-simulation with Spike; several seeds per profile until coverage closes.
 - **E4. Constrained-random transactions:** UVM sequences with `rand` for matrix dimensions and values (weighted toward extremes), DMA descriptors, `gnt` and `rvalid` latencies, `tvalid` gaps, `tready`-low periods, clock ratio and phase, and interrupt timing.
-- **E5. System programs:** the `sw/tests` programs (boot, matmul with polling and with interrupt, timer) compiled and loaded on `soc_top`, with A and B generated by the numpy model in the L2.
+- **E5. System programs:** the `sw/tests` programs (the `soc_*` programs for boot, matmul with polling and with interrupt, watchdog, concurrent traffic, faults, timer and GPIO, and every generic program) compiled with `PLATFORM=soc` and loaded on `soc_top` through the backdoor, with A, B and the parameters (`SOC_ARGS`) written by the UVM test: random dimensions, data weighted toward the extremes.
 - **E6. Error injection and negative cases:** bus error responses, out-of-map addresses, illegal and misaligned instructions, reset at any time, non-standard dimensions, `DIM_*` inconsistent with the DMA. The goal is to show deterministic recovery and document the operating limits.
 
 #### 2.2.1 Response checking
 
-- **Spike co-simulation:** at each retired instruction, the RVFI monitor delivers `pc`, instruction, `rd` and written value, memory access and trap. Spike executes the same instruction and the scoreboard compares. Interrupts are signaled to Spike through `mip` at the commit point; reads of `mcycle` and of MMIO have their value forced into Spike.
-- **Coprocessor scoreboard:** compares each beat of the C stream with the numpy model and reports the first mismatch with tile, row and column.
-- **DMA predictor:** computes the address and burst sequence of each channel from the registers and compares it with the AXI4 monitor.
-- **RAL:** `mirror` and `check` of the coprocessor, DMA and timer registers.
-- **SVA assertions (via `bind`):** OBI, AXI4, AXI4-Lite and AXI4-Stream protocols; `instr_req_o == ~stall`; a redirect implies an invalid IF/ID in the next cycle; a trap flushes ID/EX and EX/MEM; no `data_req_o` with `trap_i`; `mem_op_not_control`; ID target equal to the `rv32_imm_gen` one (P6); one job start and one job end per crossing in the coprocessor; no X on outputs after reset.
-- **End-of-test checks:** `tohost` or compliance test signature; contents of C in the L2; no outstanding transactions in the agents; coprocessor FIFOs empty.
+- **Spike co-simulation:** at each retired instruction, the retirement monitor delivers `pc`, instruction, `rd` and written value, memory access and trap. Spike executes the same instruction and compares. Interrupts reach Spike through `mip` when the core takes them; reads of `mcycle` and of MMIO (and of the L2, shared with the DMA) have their value forced into Spike.
+- **Coprocessor scoreboard:** compares each word of the C stream with the C++ model and reports the first mismatch with tile, row and column; on `soc_top` the same scoreboard watches the streams between the DMA and the coprocessor.
+- **DMA checks:** the DMA testbenches compute the address and burst sequence of each channel from the registers and compare the AXI4 traffic; on `soc_top` every DMA beat goes through the memory scoreboard (data against the shadow of the L2) and the coprocessor scoreboard (stream contents). *Changed in v0.3:* there is no separate UVM DMA predictor.
+- **Routing and memory scoreboards (`soc_top`):** each core access at the port its address decodes to, unchanged, with that port's answer; the D-TCM and the L2 against a byte shadow, every read and, at the end, the whole contents.
+- **RAL:** `mirror` and `check` of the timer, DMA and GPIO registers through `uvm_reg_predictor` on the AXI4-Lite monitors; the coprocessor registers against its model.
+- **SVA assertions (in the agent interfaces and via `bind`):** OBI, AXI4, AXI4-Lite and AXI4-Stream protocols; the fetch port contract (`fetch_sva`); interrupts taken in time and only for a high line; `instr_req_o == ~stall`; a redirect implies an invalid IF/ID in the next cycle; a trap flushes ID/EX and EX/MEM; no `data_req_o` with `trap_i`; `mem_op_not_control`; ID target equal to the `rv32_imm_gen` one (P6); one job start and one job end per crossing in the coprocessor; no X on outputs after reset.
+- **End-of-test checks:** `tohost`, or the code on `gpio_o` (SYS-08); contents of C in the L2; no outstanding transactions in the agents; coprocessor FIFOs empty.
 
 ### 2.3 Coverage model
 
@@ -330,8 +341,9 @@ The plan combines six strategies, from the most controlled to the broadest.
 | `cg_cop_cfg` | M/8 and N/8 (1, 2–4, > 4); K (1, 2–7, 8–64, > 64, maximum); one tile, one row of tiles, many tiles. |
 | `cg_cop_flow` | gap on A, on B, on both; `c_tready` low at each beat of the tile; clock ratio (faster, equal, slower); register access while `BUSY`; back-to-back jobs. |
 | `cg_dma` | `CNT1`, `CNT2` (1, small, large); stride 0; burst that would touch 4 KiB; `LEN` (bins); simultaneous channels; error on each channel; `IRQ_EN` × `DONE`/`ERR`. |
-| `cg_bus` | master × region; access size × lane; response (OKAY, SLVERR, DECERR); core × DMA conflict on the L2. |
-| `cg_sys` | each `sw/tests` program; polling and interrupt; watchdog triggered; core accessing the L2 during the job. |
+| `cg_bus` | core target (D-TCM, L2, each peripheral, DECERR, unmapped) × read/write and × size; response (OKAY, error) per target; change of target between consecutive accesses. Core × DMA on the L2 is in `cg_sys` (concurrent traffic). |
+| `cg_irq` | line taken (timer, external); both pending; cycles from pending to taken; held back by an access in flight; line raised while masked. |
+| `cg_sys` | each `sw/tests` program; polling and interrupt; watchdog triggered; core accessing the L2 during the job; jobs per run. |
 
 Code coverage (line, branch, expression, FSM and toggle) is measured per block and merged in IMC. Exclusions, such as the `vendor/` IP and simulation-only code, are recorded with a justification in the repository.
 
@@ -340,53 +352,58 @@ Code coverage (line, branch, expression, FSM and toggle) is measured per block a
 <a id="tab-tests"></a>
 **Table 7 —** Test list and traceability to features.
 
-| Test | Name | Stimulus | Features covered |
-|------|------|----------|------------------|
-| **Unit** | | | |
-| T01 | `core_units` | E1 | existing `tb_rv32_*` testbenches and `core_pc` UVM |
-| T02 | `coproc_units` | E1, E4 | `coproc_mac`, `coproc_pe`, `coproc_skew`, `coproc_pe_array`; basis for COP-03, COP-04 |
-| **Core** | | | |
-| T03 | `core_smoke` | E1 | CORE-01, CORE-04 |
-| T04 | `core_riscv_tests` | E2 | CORE-04 to CORE-08, CORE-18 |
-| T05 | `core_arch_test` | E2 | CORE-04 to CORE-07, CORE-18, CORE-22 |
-| T06 | `core_rand_isa` | E3 | CORE-04, CORE-05, CORE-08, CORE-09, CORE-11 |
-| T07 | `core_rand_pipeline` | E3, E4 | CORE-09 to CORE-13, CORE-15 |
-| T08 | `core_traps` | E1, E6 | CORE-03, CORE-07, CORE-16 to CORE-19 |
-| T09 | `core_irq` | E1, E4 | CORE-20 to CORE-22 |
-| T10 | `core_csr_counters` | E1 | CORE-06, CORE-23 |
-| T11 | `core_obi_stress` | E4, E6 | CORE-02, CORE-13, CORE-15, CORE-17 |
-| T12 | `core_perf` | E1 | CORE-14 |
-| **Coprocessor** | | | |
-| T13 | `cop_regs` | E1, E4 | COP-01, COP-02 |
-| T14 | `cop_matmul_directed` | E1 | COP-03 to COP-05 |
-| T15 | `cop_matmul_rand` | E4 | COP-03, COP-06, COP-07 |
-| T16 | `cop_cdc` | E4 | COP-08 |
-| T17 | `cop_reset_negative` | E6 | COP-09, COP-10 |
-| T18 | `cop_perf` | E1 | COP-11 |
-| **DMA** | | | |
-| T19 | `dma_regs` | E1, E4 | DMA-01, DMA-06 |
-| T20 | `dma_addr_bursts` | E4 | DMA-02, DMA-03 |
-| T21 | `dma_streams` | E1, E4 | DMA-04 |
-| T22 | `dma_errors` | E6 | DMA-05, DMA-06 |
-| T23 | `dma_coproc_pair` | E4 | DMA-07, COP-03 (DMA and coprocessor together) |
-| **Buses and peripherals** | | | |
-| T24 | `bus_decode_bridges` | E1, E6 | BUS-01 to BUS-03, BUS-06 |
-| T25 | `bus_xbar_rand` | E4 | BUS-04 |
-| T26 | `timer` | E1 | TMR-01, TMR-02 |
-| **System** | | | |
-| T27 | `soc_boot` | E5 | SYS-01, BUS-05 |
-| T28 | `soc_matmul_poll` | E5 | SYS-02 |
-| T29 | `soc_matmul_irq` | E5 | SYS-03, DMA-06, CORE-20 |
-| T30 | `soc_watchdog` | E5, E6 | SYS-04, TMR-02 |
-| T31 | `soc_concurrent` | E5, E4 | SYS-05, BUS-04 |
-| T32 | `soc_cosim` | E5 | SYS-06 |
-| T33 | `netlist_lec_gls` | — | SYS-07 |
+| Test | Name | Stimulus | Features covered | Where (regression) |
+|------|------|----------|------------------|--------------------|
+| **Unit** | | | | |
+| T01 | `core_units` | E1 | existing `tb_rv32_*` testbenches and `core_pc` UVM | `core/smoke` |
+| T02 | `coproc_units` | E1, E4 | `coproc_mac`, `coproc_pe`, `coproc_skew`, `coproc_pe_array`; basis for COP-03, COP-04 | `tb_coproc_pe_array`, `coproc/smoke` |
+| **Core** | | | | |
+| T03 | `core_smoke` | E1 | CORE-01, CORE-04 | `tb_rv32_core`, `core/smoke` |
+| T04 | `core_riscv_tests` | E2 | CORE-04 to CORE-08, CORE-18 | the `sw/tests` programs against Spike, `core/cosim` |
+| T05 | `core_arch_test` | E2 | CORE-04 to CORE-07, CORE-18, CORE-22 | `verif/arch-test`: prepared, not yet run |
+| T06 | `core_rand_isa` | E3 | CORE-04, CORE-05, CORE-08, CORE-09, CORE-11 | `SW=random<seed>`, `SW=rdv-*`: `core/cosim`, `core/riscv_dv` |
+| T07 | `core_rand_pipeline` | E3, E4 | CORE-09 to CORE-13, CORE-15 | programs with random wait states, `core/cosim`; `core_pc` UVM |
+| T08 | `core_traps` | E1, E6 | CORE-03, CORE-07, CORE-16 to CORE-19 | `trap` against Spike (`core/cosim`); `soc_faults_test` |
+| T09 | `core_irq` | E1, E4 | CORE-20 to CORE-22 | on the SoC, in lock-step: `soc_timer_test`, `soc_matmul_irq_test` (`tb_rv32_core_cosim` has no interrupt sources) |
+| T10 | `core_csr_counters` | E1 | CORE-06, CORE-23 | `csr` against Spike, `core/cosim` |
+| T11 | `core_obi_stress` | E4, E6 | CORE-02, CORE-13, CORE-15, CORE-17 | programs with random wait states, `core/cosim` |
+| T12 | `core_perf` | E1 | CORE-14 | pending |
+| **Coprocessor** | | | | |
+| T13 | `cop_regs` | E1, E4 | COP-01, COP-02 | `coproc_regs_test`, `coproc/smoke` |
+| T14 | `cop_matmul_directed` | E1 | COP-03 to COP-05 | `coproc_matmul_directed_test`, `coproc/smoke`, `coproc/nightly` (`+BIG_K`) |
+| T15 | `cop_matmul_rand` | E4 | COP-03, COP-06, COP-07 | `coproc_matmul_rand_test`, `coproc/nightly` |
+| T16 | `cop_cdc` | E4 | COP-08 | `coproc_cdc_test`, `coproc/nightly` |
+| T17 | `cop_reset_negative` | E6 | COP-09, COP-10 | `coproc_reset_test` (COP-10 waits for point P1) |
+| T18 | `cop_perf` | E1 | COP-11 | pending; on the SoC `soc_matmul` reports the cycles of each job |
+| **DMA** | | | | |
+| T19 | `dma_regs` | E1, E4 | DMA-01, DMA-06 | `tb_dma_regs`, `dma/smoke` |
+| T20 | `dma_addr_bursts` | E4 | DMA-02, DMA-03 | `tb_dma_addr_gen`, `tb_dma_top` |
+| T21 | `dma_streams` | E1, E4 | DMA-04 | `tb_dma_top` |
+| T22 | `dma_errors` | E6 | DMA-05, DMA-06 | `tb_dma_top`, `tb_bus_dma_coproc` |
+| T23 | `dma_coproc_pair` | E4 | DMA-07, COP-03 (DMA and coprocessor together) | `tb_dma_coproc`, `tb_bus_dma_coproc` (`top/nightly`) |
+| **Buses and peripherals** | | | | |
+| T24 | `bus_decode_bridges` | E1, E6 | BUS-01 to BUS-03, BUS-06 | `tb_soc_pkg`, `tb_bus_obi2axi`, `tb_bus_top`, `tb_mem_*` (`bus/*`, `mem/*`); `soc_faults_test` |
+| T25 | `bus_xbar_rand` | E4 | BUS-04 | `tb_bus_axi_xbar`, `bus/nightly` |
+| T26 | `timer` | E1 | TMR-01, TMR-02 | `tb_periph_timer`, `periph/*`; `soc_timer_test` |
+| T26b | `gpio` | E1 | GPIO-01 to GPIO-03 | `tb_periph_gpio`, `periph/*`; `soc_gpio_test` |
+| **System** (`verif/uvm/top`) | | | | |
+| T27 | `soc_boot` | E5 | SYS-01, BUS-05, SYS-08 | `soc_boot_test` (and `+BOOT_TRAP`), `top/smoke` |
+| T28 | `soc_matmul_poll` | E5 | SYS-02 | `soc_matmul_poll_test`, `top/smoke`, `top/nightly` |
+| T29 | `soc_matmul_irq` | E5 | SYS-03, DMA-06, CORE-20 | `soc_matmul_irq_test`, `top/smoke`, `top/nightly` |
+| T30 | `soc_watchdog` | E5, E6 | SYS-04, TMR-02 | `soc_watchdog_test`, `top/smoke`, `top/nightly` |
+| T31 | `soc_concurrent` | E5, E4 | SYS-05, BUS-04 | `soc_concurrent_test`, `top/smoke`, `top/nightly` |
+| T32 | `soc_cosim` | E5 | SYS-06, G7 | `soc_cosim_test` over every `sw/tests` program, `top/nightly`; the lock-step also runs in every other system test |
+| T33 | `netlist_gls` | — | SYS-07 | `top/gls`, `core/gls`, `coproc/gls`; STA in `syn/` |
+| T34 | `soc_faults` | E5, E6 | BUS-01, BUS-03, CORE-17, CORE-18 | `soc_faults_test`, `top/smoke` |
+| T35 | `soc_timer`, `soc_gpio` | E5 | TMR-01, TMR-02, CORE-20, GPIO-01 to GPIO-03 | `soc_timer_test`, `soc_gpio_test`, `top/smoke` |
+
+`<block>/<tier>` is `verif/regress/<block>/<tier>.list`, run with `make regress BLOCK=<block> TIER=<tier>`.
 
 ---
 
 ## 3. Preliminary schedule
 
-10-week schedule starting on 16/11/2026, not counting the break from 21/12/2026 to 01/01/2027. The order follows the RTL status ([Table 4](#tab-status)): core and coprocessor first, because they already exist; DMA, buses, memories and timer as the RTL is delivered. Milestones M1 to M4 coincide with project versions v0.2 to v0.4. Dates to be adjusted with the advisor.
+10-week schedule starting on 16/11/2026, not counting the break from 21/12/2026 to 01/01/2027. *Status at v0.3 (28/11/2026):* the RTL of every block and `soc_top` is complete; the system environment and the M4 flow (end-to-end matmul by polling and by interrupt) run ahead of the schedule, while T05 (riscv-arch-test), T12 and T18 (performance), coverage closure in IMC and CDC remain. The order follows the RTL status ([Table 4](#tab-status)): core and coprocessor first, because they already exist; DMA, buses, memories and timer as the RTL is delivered. Milestones M1 to M4 coincide with project versions v0.2 to v0.4. Dates to be adjusted with the advisor.
 
 <a id="fig-gantt"></a>
 **Figure 3 —** Preliminary schedule (W1 = week of 16/11/2026; "Break" = year-end break).
