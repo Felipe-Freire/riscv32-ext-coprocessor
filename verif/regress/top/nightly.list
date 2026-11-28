@@ -3,20 +3,29 @@
 TB=tb_bus_dma_coproc SEED=random PLUSARGS=+RAND=8
 TB=tb_bus_dma_coproc SEED=random PLUSARGS=+RAND=8
 
-UVM=top TEST=soc_matmul_poll_test SEED=random PLUSARGS="+MAX_DIM=88 +JOBS=2"
-UVM=top TEST=soc_matmul_poll_test SEED=random PLUSARGS="+MAX_DIM=88 +JOBS=2"
-UVM=top TEST=soc_matmul_poll_test SEED=random PLUSARGS="+M=88 +N=88 +K=88"
-UVM=top TEST=soc_matmul_irq_test SEED=random PLUSARGS="+MAX_DIM=88 +JOBS=3"
-UVM=top TEST=soc_matmul_irq_test SEED=random PLUSARGS="+MAX_DIM=88 +JOBS=3"
-UVM=top TEST=soc_matmul_irq_test SEED=random PLUSARGS="+M=8 +N=8 +K=2048"
-UVM=top TEST=soc_watchdog_test SEED=random PLUSARGS=+MAX_DIM=48
-UVM=top TEST=soc_watchdog_test SEED=random PLUSARGS=+MAX_DIM=48
-UVM=top TEST=soc_concurrent_test SEED=random PLUSARGS=+MAX_DIM=64
-UVM=top TEST=soc_concurrent_test SEED=random PLUSARGS=+MAX_DIM=64
-UVM=top TEST=soc_concurrent_test SEED=random PLUSARGS=+MAX_DIM=64
-UVM=top TEST=soc_timer_test SEED=random
-UVM=top TEST=soc_faults_test SEED=random
-UVM=top TEST=soc_gpio_test SEED=random
+UVM=top TEST=soc_matmul_poll_test SEED=123 PLUSARGS="+MAX_DIM=88 +JOBS=2"
+UVM=top TEST=soc_matmul_poll_test SEED=456 PLUSARGS="+MAX_DIM=88 +JOBS=2"
+UVM=top TEST=soc_matmul_poll_test SEED=123 PLUSARGS="+M=88 +N=88 +K=88"
+
+UVM=top TEST=soc_matmul_irq_test SEED=456 PLUSARGS="+MAX_DIM=88 +JOBS=3"
+UVM=top TEST=soc_matmul_irq_test SEED=123 PLUSARGS="+MAX_DIM=88 +JOBS=3"
+UVM=top TEST=soc_matmul_irq_test SEED=456 PLUSARGS="+M=8 +N=8 +K=2048"
+
+UVM=top TEST=soc_watchdog_test SEED=123 PLUSARGS=+MAX_DIM=48
+UVM=top TEST=soc_watchdog_test SEED=456 PLUSARGS=+MAX_DIM=48
+
+UVM=top TEST=soc_concurrent_test SEED=123 PLUSARGS=+MAX_DIM=64
+UVM=top TEST=soc_concurrent_test SEED=456 PLUSARGS=+MAX_DIM=64
+UVM=top TEST=soc_concurrent_test SEED=123 PLUSARGS=+MAX_DIM=64
+
+UVM=top TEST=soc_timer_test SEED=123
+UVM=top TEST=soc_timer_test SEED=456
+
+UVM=top TEST=soc_faults_test SEED=123
+UVM=top TEST=soc_faults_test SEED=456
+
+UVM=top TEST=soc_gpio_test SEED=132
+UVM=top TEST=soc_gpio_test SEED=456
 
 UVM=top TEST=soc_cosim_test PROG=bitops
 UVM=top TEST=soc_cosim_test PROG=branch

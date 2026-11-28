@@ -128,6 +128,8 @@ class top_base_test extends uvm_test;
                                 cfg.gls ? "gate level" : (cfg.has_cosim ? "Spike in lock-step"
                                                                          : "no co-simulation")),
               UVM_LOW)
+    // UVM Log
+    uvm_top.print_topology();
   endfunction
 
   // ---- Images -----------------------------------------------------------------------------------
