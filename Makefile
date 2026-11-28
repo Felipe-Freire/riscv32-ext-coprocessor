@@ -8,7 +8,7 @@ BUILD_DIR ?= $(PROJ_ROOT)/build
 # gate-level simulation pick one with BLOCK=<name>; simulation finds it from the testbench.
 # SIM_FLIST_<block>: file lists only the testbenches of the block compile, after its RTL (verification
 # IP, or the RTL of another block a testbench runs against). Synthesis never reads them.
-BLOCKS           := prim core coproc dma bus mem
+BLOCKS           := prim core coproc dma bus mem periph top
 # Technology primitives (SRAM wrappers), in the version of MEM_TECH (PRIM_FLIST, syn/tech/tech.mk):
 # generic for RTL simulation, the OpenRAM macros for synthesis. The lists that hold them are
 # expanded late (=), so each flow gets its own.
@@ -16,12 +16,12 @@ RTL_FLIST_prim    = $(PRIM_FLIST)
 RTL_TOP_prim     := prim_ram_1p
 RTL_FLIST_core   := $(PROJ_ROOT)/rtl/core/core.f
 RTL_TOP_core     := rv32_core
-RTL_FLIST_coproc := $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/rtl/coproc/coproc.f
+RTL_FLIST_coproc  = $(PROJ_ROOT)/vendor/common_cells.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/coproc/coproc.f
 RTL_TOP_coproc   := coproc_top
 RTL_FLIST_dma    := $(PROJ_ROOT)/rtl/dma/dma.f
 RTL_TOP_dma      := dma_top
 # tb_dma_coproc runs the DMA against coproc_top.
-SIM_FLIST_dma    := $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/rtl/coproc/coproc.f
+SIM_FLIST_dma     = $(PROJ_ROOT)/vendor/common_cells.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/coproc/coproc.f
 RTL_FLIST_bus    := $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/vendor/axi.f \
                     $(PROJ_ROOT)/rtl/common/common.f $(PROJ_ROOT)/rtl/bus/bus.f
 RTL_TOP_bus      := bus_top
@@ -31,9 +31,17 @@ SIM_FLIST_bus    := $(PROJ_ROOT)/vendor/common_verification.f $(PROJ_ROOT)/vendo
 RTL_FLIST_mem     = $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/vendor/axi.f \
                     $(PROJ_ROOT)/rtl/common/common.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/mem/mem.f
 RTL_TOP_mem      := mem_tcm
-SIM_FLIST_mem    := $(PROJ_ROOT)/vendor/common_verification.f $(PROJ_ROOT)/vendor/axi_sim.f
-# top joins BLOCKS when its top, soc_top, exists; until then its testbenches compile the whole RTL.
+# tb_mem_fetch runs the Boot ROM and the I-TCM behind the fetch demux of rtl/bus, with its assertion.
+SIM_FLIST_mem    := $(PROJ_ROOT)/vendor/common_verification.f $(PROJ_ROOT)/vendor/axi_sim.f \
+                    $(PROJ_ROOT)/rtl/bus/bus.f $(PROJ_ROOT)/verif/assertions/bus.f
+# Peripherals of the control bus: timer and GPIO.
+RTL_FLIST_periph  = $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/vendor/axi.f \
+                    $(PROJ_ROOT)/rtl/common/common.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/periph/periph.f
+RTL_TOP_periph   := periph_timer
+# The SoC: the whole RTL (rtl/rtl.f, which reads PRIM_FLIST). Its testbenches get the verification IP
+# of the bus (axi_sim_mem, the OBI assertions) and the fetch assertions.
 RTL_FLIST_top    := $(PROJ_ROOT)/rtl/rtl.f
+RTL_TOP_top      := soc_top
 SIM_FLIST_top    := $(SIM_FLIST_bus)
 
 .DEFAULT_GOAL := help
@@ -68,7 +76,8 @@ Simulation (Xcelium, or Verilator with SIM=verilator), see scripts/README.md
   sim-list        List the testbenches, the UVM environments, their tests and the programs
   regress         Run every line of a regression list, then a PASS/FAIL table
 
-  venv            Python packages and EDA tools (ngspice, KLayout) -> .venv/
+  venv            Python packages and EDA tools (ngspice, KLayout, Boost, dtc, Verilator) -> .venv/
+  riscv-tools     RISC-V GCC (xPack) and Spike, built on the venv, no root -> .venv/riscv/
 Software, see sw/README.md
   sw              Build a program (SW=)                      -> build/sw/
 
@@ -115,7 +124,7 @@ Software and co-simulation against Spike
                         runs on TB (default: tb_rv32_core_cosim) and on Spike, traces compared
   RANDOM_COUNT          Instructions of a random<seed> program (default: 2000)
   RDV_OPTS              Extra riscv-dv generator plusargs, e.g. RDV_OPTS=+instr_cnt=2000
-  RISCV                 Spike install prefix, see setup.sh (default: build/riscv)
+  RISCV                 GCC and Spike install prefix, see setup.sh (default: .venv/riscv)
   RISCV_PREFIX          GCC prefix (default: riscv64-unknown-elf-)
   COSIM_TIMEOUT         Cycles before the testbench gives up (default: 1000000)
   COSIM_GNT_WAIT        Cycles a data request waits for its grant (default: 0)

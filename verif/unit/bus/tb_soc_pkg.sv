@@ -1,6 +1,6 @@
 // Directed testbench for soc_pkg, the memory map and bus configuration of the SoC:
 //   - the regions of rtl/top/README.md are naturally aligned powers of two and do not overlap;
-//   - each address map (data crossbar, control crossbar, core data-port demux) has 4 KiB aligned,
+//   - each address map (data crossbar, control crossbar, core data-port and fetch demuxes) has 4 KiB aligned,
 //     non-overlapping rules with valid indices, and routes the boundary addresses of the README to
 //     the right target, decoded by common_cells addr_decode as the crossbars and the demux do;
 //   - the crossbar configurations and the bus types agree with the widths of the package.
@@ -25,12 +25,13 @@ module tb_soc_pkg;
 
   // ---- Decoders: one per address map ----------------------------------------------------------------
 
-  localparam int unsigned NoMaps = 3;
-  localparam int unsigned MapData = 0;
-  localparam int unsigned MapCtrl = 1;
-  localparam int unsigned MapCore = 2;
+  localparam int unsigned NoMaps   = 4;
+  localparam int unsigned MapData  = 0;
+  localparam int unsigned MapCtrl  = 1;
+  localparam int unsigned MapCore  = 2;
+  localparam int unsigned MapFetch = 3;
 
-  string map_name [NoMaps] = '{"data crossbar", "control crossbar", "core demux"};
+  string map_name [NoMaps] = '{"data crossbar", "control crossbar", "core demux", "fetch demux"};
 
   logic [31:0] dec_addr  [NoMaps];
   int unsigned dec_idx   [NoMaps];
@@ -40,6 +41,7 @@ module tb_soc_pkg;
   logic [cf_math_pkg::idx_width(DATA_NUM_SLV)-1:0] data_idx;
   logic [cf_math_pkg::idx_width(CTRL_NUM_SLV)-1:0] ctrl_idx;
   logic [cf_math_pkg::idx_width(CORE_NUM_TGT)-1:0] core_idx;
+  logic [cf_math_pkg::idx_width(FETCH_NUM_TGT)-1:0] fetch_idx;
 
   addr_decode #(
     .NoIndices(DATA_NUM_SLV),
@@ -86,9 +88,25 @@ module tb_soc_pkg;
     .default_idx_i   ('0                )
   );
 
-  assign dec_idx[MapData] = data_idx;
-  assign dec_idx[MapCtrl] = ctrl_idx;
-  assign dec_idx[MapCore] = core_idx;
+  addr_decode #(
+    .NoIndices(FETCH_NUM_TGT),
+    .NoRules  (FETCH_NUM_TGT),
+    .addr_t   (logic [31:0] ),
+    .rule_t   (rule_t       )
+  ) u_fetch_dec (
+    .addr_i          (dec_addr[MapFetch] ),
+    .addr_map_i      (FETCH_ADDR_MAP     ),
+    .idx_o           (fetch_idx          ),
+    .dec_valid_o     (dec_valid[MapFetch]),
+    .dec_error_o     (dec_error[MapFetch]),
+    .en_default_idx_i(1'b0               ),
+    .default_idx_i   ('0                 )
+  );
+
+  assign dec_idx[MapData]  = data_idx;
+  assign dec_idx[MapCtrl]  = ctrl_idx;
+  assign dec_idx[MapCore]  = core_idx;
+  assign dec_idx[MapFetch] = fetch_idx;
 
   // Decodes addr with one map and checks the target; tgt < 0 expects no rule to match.
   task automatic expect_route(input int unsigned map, input logic [31:0] addr, input int tgt);
@@ -120,7 +138,8 @@ module tb_soc_pkg;
     '{"L2",       L2_BASE,       L2_SIZE      },
     '{"timer",    TIMER_BASE,    PERIPH_SIZE  },
     '{"DMA",      DMA_BASE,      PERIPH_SIZE  },
-    '{"coproc",   COPROC_BASE,   PERIPH_SIZE  }
+    '{"coproc",   COPROC_BASE,   PERIPH_SIZE  },
+    '{"GPIO",     GPIO_BASE,     PERIPH_SIZE  }
   };
 
   function automatic void check_regions();
@@ -202,20 +221,23 @@ module tb_soc_pkg;
 
   initial begin
     // The maps are packed arrays of different sizes: copy them for check_rules.
-    rule_t data_rules [], ctrl_rules [], core_rules [];
+    rule_t data_rules [], ctrl_rules [], core_rules [], fetch_rules [];
 
     data_rules = new[$size(DATA_ADDR_MAP)];
     ctrl_rules = new[$size(CTRL_ADDR_MAP)];
     core_rules = new[$size(CORE_ADDR_MAP)];
+    fetch_rules = new[$size(FETCH_ADDR_MAP)];
     foreach (data_rules[i]) data_rules[i] = DATA_ADDR_MAP[i];
     foreach (ctrl_rules[i]) ctrl_rules[i] = CTRL_ADDR_MAP[i];
     foreach (core_rules[i]) core_rules[i] = CORE_ADDR_MAP[i];
+    foreach (fetch_rules[i]) fetch_rules[i] = FETCH_ADDR_MAP[i];
     foreach (dec_addr[m]) dec_addr[m] = '0;
 
     check_regions();
     check_rules("data crossbar",    data_rules, DATA_NUM_SLV);
     check_rules("control crossbar", ctrl_rules, CTRL_NUM_SLV);
     check_rules("core demux",       core_rules, CORE_NUM_TGT);
+    check_rules("fetch demux",      fetch_rules, FETCH_NUM_TGT);
     check_xbar_cfgs();
     check_types();
 
@@ -236,7 +258,9 @@ module tb_soc_pkg;
     expect_route(MapCtrl, 32'h4000_105C, CTRL_SLV_DMA);       // channel 2 STATUS
     expect_route(MapCtrl, 32'h4000_2000, CTRL_SLV_COPROC);
     expect_route(MapCtrl, 32'h4000_2FFC, CTRL_SLV_COPROC);
-    expect_route(MapCtrl, 32'h4000_3000, -1);
+    expect_route(MapCtrl, 32'h4000_3000, CTRL_SLV_GPIO);
+    expect_route(MapCtrl, 32'h4000_3FFC, CTRL_SLV_GPIO);
+    expect_route(MapCtrl, 32'h4000_4000, -1);
     expect_route(MapCtrl, 32'h4FFF_FFFC, -1);
 
     // Core data port: D-TCM, L2 and the control window; no data access to the Boot ROM or I-TCM.
@@ -251,10 +275,20 @@ module tb_soc_pkg;
     expect_route(MapCore, 32'h2001_0000, -1);
     expect_route(MapCore, 32'h3FFF_FFFC, -1);
     expect_route(MapCore, 32'h4000_0000, CORE_TGT_CTRL);
-    expect_route(MapCore, 32'h4000_3000, CORE_TGT_CTRL);      // decoded further by the crossbar
+    expect_route(MapCore, 32'h4000_4000, CORE_TGT_CTRL);      // decoded further by the crossbar
     expect_route(MapCore, 32'h4FFF_FFFC, CORE_TGT_CTRL);
     expect_route(MapCore, 32'h5000_0000, -1);
     expect_route(MapCore, 32'hFFFF_FFFC, -1);
+
+    // Fetch port: the Boot ROM and the I-TCM only.
+    expect_route(MapFetch, 32'h0000_0000, FETCH_TGT_ROM);
+    expect_route(MapFetch, 32'h0000_0FFC, FETCH_TGT_ROM);
+    expect_route(MapFetch, 32'h0000_1000, -1);
+    expect_route(MapFetch, 32'h1000_0000, FETCH_TGT_ITCM);
+    expect_route(MapFetch, 32'h1000_7FFC, FETCH_TGT_ITCM);
+    expect_route(MapFetch, 32'h1000_8000, -1);
+    expect_route(MapFetch, 32'h1001_0000, -1);                // D-TCM: no fetch
+    expect_route(MapFetch, 32'h2000_0000, -1);                // L2: no fetch
 
     if (errors == 0) begin
       $display("PASS: %0d checks", checks);

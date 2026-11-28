@@ -8,15 +8,21 @@
 # from sw/common/ are always linked in. SW=random<seed> and SW=rdv-<test>-<seed> are generated
 # instead, see below. The variable is SW and not TEST because TEST names the UVM test of `make sim`.
 
-# From the PATH, or else where ./setup.sh puts it.
-RISCV_PREFIX ?= $(if $(shell command -v riscv64-unknown-elf-gcc 2>/dev/null),,$(BUILD_DIR)/riscv/bin/)riscv64-unknown-elf-
+# From the PATH, or else where ./setup.sh (make riscv-tools) puts it, $(RISCV) (scripts/venv.mk).
+RISCV_PREFIX ?= $(if $(shell command -v riscv64-unknown-elf-gcc 2>/dev/null),,$(RISCV)/bin/)riscv64-unknown-elf-
 RISCV_CC     := $(RISCV_PREFIX)gcc
 RISCV_OBJDUMP:= $(RISCV_PREFIX)objdump
 RISCV_NM     := $(RISCV_PREFIX)nm
 
 SW        ?=
 SW_DIR    := $(PROJ_ROOT)/sw
-SW_BUILD  := $(BUILD_DIR)/sw
+# PLATFORM picks the memory image. cosim (the default): the flat RAM of tb_rv32_core_cosim and of
+# Spike at 0x8000_0000 (linker.ld), one image. soc: the Harvard map of soc_top (soc.ld): code in
+# the I-TCM, data and stack in the D-TCM, one image per memory (<prog>.itcm.hex, .dtcm.hex,
+# .l2.hex), and crt0 also ends the run on the GPIO. Each platform builds into its own directory.
+PLATFORM  ?= cosim
+SW_SOC    := $(filter soc,$(PLATFORM))
+SW_BUILD  := $(BUILD_DIR)/sw$(if $(SW_SOC),/soc)
 
 # Random programs: SW=random<seed> is a straight-line RV32I program of RANDOM_COUNT instructions,
 # written by scripts/utils/gen_random_test.py into build/sw/random<seed>/. Spike is its oracle.
@@ -31,7 +37,7 @@ SW_RANDOM := $(if $(filter random%,$(SW)),$(if $(wildcard $(SW_DIR)/tests/$(SW))
 RDV_ROOT     := $(PROJ_ROOT)/vendor/riscv-dv
 RDV_GEN_DIR  := $(BUILD_DIR)/riscv-dv/gen
 RDV_STAMP    := $(RDV_GEN_DIR)/.compiled
-RDV_PYTHON   ?= $(BUILD_DIR)/venv/bin/python3
+RDV_PYTHON   ?= $(VENV)/bin/python3
 RDV_OPTS     ?=
 SW_RDV    := $(if $(filter rdv-%,$(SW)),1)
 RDV_TEST   = $(word 2,$(subst -, ,$(SW)))
@@ -39,7 +45,7 @@ RDV_SEED   = $(word 3,$(subst -, ,$(SW)))
 
 # Where the program's sources live. Override it for a program kept somewhere else.
 ifneq ($(SW_RANDOM)$(SW_RDV),)
-SW_SRC    ?= $(SW_BUILD)/$(SW)
+SW_SRC    ?= $(BUILD_DIR)/sw/$(SW)
 else
 SW_SRC    ?= $(SW_DIR)/tests/$(SW)
 endif
@@ -52,7 +58,7 @@ endif
 ARCH      ?= rv32i_zicsr
 ABI       ?= ilp32
 RAM_BASE  ?= 0x80000000
-SW_LD     := $(SW_DIR)/common/linker.ld
+SW_LD     := $(SW_DIR)/common/$(if $(SW_SOC),soc.ld,linker.ld)
 # crt0 and any shared helper in common/, then the test's own sources.
 SW_SRCS   := $(SW_DIR)/common/crt0.S \
              $(sort $(wildcard $(SW_DIR)/common/*.c)) \
@@ -67,16 +73,30 @@ endif
 SW_HDRS   := $(sort $(wildcard $(SW_DIR)/common/*.h $(SW_SRC)/*.h))
 
 SW_ELF    := $(SW_BUILD)/$(SW).elf
-SW_HEX    := $(SW_BUILD)/$(SW).hex
+SW_HEX    := $(if $(SW_SOC),$(addprefix $(SW_BUILD)/$(SW).,itcm.hex dtcm.hex l2.hex),$(SW_BUILD)/$(SW).hex)
 SW_DIS    := $(SW_BUILD)/$(SW).dis
 SW_SYM    := $(SW_BUILD)/$(SW).sym
 
 # -lgcc provides __mulsi3 and the divide routines: the core has no M extension.
-SW_CFLAGS := -march=$(ARCH) -mabi=$(ABI) -Os -g -std=c11 -ffreestanding -fno-builtin \
+SW_CFLAGS := -march=$(ARCH) -mabi=$(ABI) -Os -g -std=c11 -ffreestanding -fno-builtin $(if $(SW_SOC),-DSOC_PLATFORM) \
              -Wall -Wextra -I$(SW_DIR)/common $(if $(SW_RDV),-mcmodel=medany -I$(RDV_ROOT)/user_extension)
 SW_LDFLAGS:= -nostdlib -nostartfiles -T $(SW_LD) -Wl,--no-warn-rwx-segments -Wl,-Map,$(SW_BUILD)/$(SW).map
 
-.PHONY: sw sw-build sw-clean rdv-compile
+# Boot ROM: sw/boot/boot.S, linked at 0, into rtl/mem/mem_bootrom_rom.svh (committed, so synthesis
+# needs no GCC). `make bootrom` after a change of boot.S.
+BOOT_SRC  := $(SW_DIR)/boot/boot.S
+BOOT_ELF  := $(BUILD_DIR)/sw/boot/boot.elf
+BOOT_SVH  := $(PROJ_ROOT)/rtl/mem/mem_bootrom_rom.svh
+
+.PHONY: sw sw-build sw-clean rdv-compile bootrom
+
+bootrom: $(BOOT_SVH)
+
+$(BOOT_SVH): $(BOOT_SRC) $(PROJ_ROOT)/scripts/utils/gen_bootrom.py $(SW_DIR)/sw.mk
+	@mkdir -p $(dir $(BOOT_ELF))
+	$(RISCV_CC) -march=$(ARCH) -mabi=$(ABI) -nostdlib -nostartfiles -Wl,-Ttext=0 -Wl,-e,_boot \
+	  -Wl,--no-warn-rwx-segments -o $(BOOT_ELF) $(BOOT_SRC)
+	python3 $(PROJ_ROOT)/scripts/utils/gen_bootrom.py $(BOOT_ELF) -o $@ --objdump $(RISCV_OBJDUMP)
 
 sw:
 	@test -n "$(SW)" || { echo "[sw] Choose SW=<program under sw/tests> or SW=random<seed>" >&2; exit 1; }
@@ -94,8 +114,18 @@ $(SW_ELF): $(SW_SRCS) $(SW_HDRS) $(SW_LD) $(SW_DIR)/sw.mk \
 	  || { echo "[sw] no .c or .S sources in $(SW_SRC)" >&2; exit 1; }
 	$(RISCV_CC) $(SW_CFLAGS) $(SW_LDFLAGS) -o $@ $(SW_SRCS) -lgcc
 
+ifeq ($(SW_SOC),soc)
+# One image per memory of soc_top, each from the base of its memory.
+$(SW_BUILD)/$(SW).itcm.hex: $(SW_ELF)
+	python3 $(PROJ_ROOT)/scripts/utils/elf2hex.py $< -o $@ --base 0x10000000 --size 0x8000
+$(SW_BUILD)/$(SW).dtcm.hex: $(SW_ELF)
+	python3 $(PROJ_ROOT)/scripts/utils/elf2hex.py $< -o $@ --base 0x10010000 --size 0x8000
+$(SW_BUILD)/$(SW).l2.hex: $(SW_ELF)
+	python3 $(PROJ_ROOT)/scripts/utils/elf2hex.py $< -o $@ --base 0x20000000 --size 0x10000
+else
 $(SW_HEX): $(SW_ELF)
 	python3 $(PROJ_ROOT)/scripts/utils/elf2hex.py $< -o $@ --base $(RAM_BASE)
+endif
 
 $(SW_DIS): $(SW_ELF)
 	$(RISCV_OBJDUMP) -d -S $< > $@
@@ -126,7 +156,7 @@ endif
 # Parallel builds of riscv-dv programs would all compile the generator: the first one does it,
 # under the lock, and the others find it done.
 $(RDV_STAMP): $(PROJ_ROOT)/verif/riscv-dv/riscv_core_setting.sv
-	@[ -x "$(RDV_PYTHON)" ] || { echo "[sw] No $(RDV_PYTHON): run ./setup.sh" >&2; exit 1; }
+	@[ -x "$(RDV_PYTHON)" ] || { echo "[sw] No $(RDV_PYTHON): run make venv" >&2; exit 1; }
 	@[ -f "$(RDV_ROOT)/run.py" ] || { echo "[sw] No vendor/riscv-dv: run ./setup.sh" >&2; exit 1; }
 	@mkdir -p $(dir $@)
 	@flock $(RDV_GEN_DIR).lock $(MAKE) --no-print-directory rdv-compile

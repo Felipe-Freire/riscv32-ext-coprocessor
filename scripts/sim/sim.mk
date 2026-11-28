@@ -34,7 +34,7 @@ SIM_TOOLS  = $(notdir $(patsubst %/,%,$(dir $(wildcard $(PROJ_ROOT)/scripts/sim/
 # with memory at the same base address. Spike logs every commit (--log-commits), the testbench logs
 # every retirement, and check_sim.py compares the two with scripts/utils/cmp_trace.py.
 
-RISCV        ?= $(BUILD_DIR)/riscv
+# $(RISCV) comes from scripts/venv.mk: where make riscv-tools installs Spike, next to the dtc it runs.
 SPIKE        ?= $(RISCV)/bin/spike
 SPIKE_ISA    ?= rv32i_zicsr
 # Machine mode only, like the core: Spike would otherwise implement S and U as well and report
@@ -74,9 +74,9 @@ cosim-spike: $(SPIKE_LOG)
 # Spike exits with the program's own exit code, which crt0 takes from main: a nonzero one means a
 # CHECK in the program failed on the reference itself, so the program is wrong, not the core.
 $(SPIKE_LOG): $(SW_ELF)
-	@[ -x "$(SPIKE)" ] || { echo "[sim] $(SPIKE) not found, run ./setup.sh first" >&2; exit 1; }
+	@[ -x "$(SPIKE)" ] || { echo "[sim] $(SPIKE) not found, run make riscv-tools (or ./setup.sh) first" >&2; exit 1; }
 	@echo "[sim] Spike: $(SW)"
-	@$(SPIKE) --isa=$(SPIKE_ISA) --priv=$(SPIKE_PRIV) --log-commits --log=$@ $< || { \
+	@PATH=$(RISCV)/bin:$$PATH $(SPIKE) --isa=$(SPIKE_ISA) --priv=$(SPIKE_PRIV) --log-commits --log=$@ $< || { \
 	  code=$$?; rm -f $@; \
 	  echo "[sim] FAIL $(SW): check $$code failed on Spike itself, so the program is wrong" >&2; \
 	  exit $$code; }
@@ -96,7 +96,9 @@ SIM_TOP     = $(shell sed -n 's/^\s*module\s\+\(\w\+\).*/\1/p' $(SIM_TB_FILE) | 
 SIM_NAME    = $(if $(strip $(SW)),cosim_$(SW)$(COSIM_WAITS),$(TB))
 endif
 
-SIM_RUN_DIR = $(BUILD_DIR)/sim/$(SIM)/$(SIM_NAME)$(if $(filter 1,$(GLS)),_gls$(if $(filter 1,$(SDF)),_sdf))
+# A run with MEM_TECH set gets its own directory, so the same testbench on both memory primitives
+# can run side by side in a regression.
+SIM_RUN_DIR = $(BUILD_DIR)/sim/$(SIM)/$(SIM_NAME)$(if $(MEM_TECH),_$(MEM_TECH))$(if $(filter 1,$(GLS)),_gls$(if $(filter 1,$(SDF)),_sdf))
 
 # Checks shared by every simulator, run first by its sim recipe.
 define SIM_CHECK
@@ -118,7 +120,7 @@ endef
 # check_sim.py prints the one [sim] line that regress.py reads.
 define SIM_RUN
 	cd $(SIM_RUN_DIR) && { $(1); \
-	  python3 $(PROJ_ROOT)/scripts/sim/check_sim.py $(2) $$? $(notdir $(SIM_RUN_DIR)) \
+	  $(PYTHON) $(PROJ_ROOT)/scripts/sim/check_sim.py $(2) $$? $(notdir $(SIM_RUN_DIR)) \
 	    $(if $(strip $(UVM)),--uvm) $(COSIM_CHECK); }
 endef
 
@@ -149,4 +151,4 @@ sim-list:
 
 # SIM and every other variable given here reach each run through MAKEFLAGS.
 regress:
-	@python3 $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) $(LIST)
+	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) $(LIST)

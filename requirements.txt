@@ -10,3 +10,8 @@ openram==1.2.48
 numpy==2.0.2
 scipy==1.13.1
 scikit-learn==1.6.1
+
+# riscv-dv (vendor/riscv-dv): the Python side of its random program generator, for
+# SW=rdv-<test>-<seed> (sw/sw.mk). PyYAML reads its test lists, bitstring builds its CSR tests.
+PyYAML==6.0.3
+bitstring==4.3.1

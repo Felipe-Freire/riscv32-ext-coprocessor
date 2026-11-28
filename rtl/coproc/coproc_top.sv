@@ -87,20 +87,15 @@ module coproc_top
     dim_t k;
   } dims_t;
 
-  // Array domain reset
+  // Array domain reset: rst_ni asserted at once, released on clk_acc_i.
 
-  logic [1:0] rst_acc_sync_q;
-  logic       rst_acc_n;
+  logic rst_acc_n;
 
-  always_ff @(posedge clk_acc_i or negedge rst_ni) begin : rst_acc_sync
-    if (!rst_ni) begin
-      rst_acc_sync_q <= 2'b00;
-    end else begin
-      rst_acc_sync_q <= {rst_acc_sync_q[0], 1'b1};
-    end
-  end
-
-  assign rst_acc_n = rst_acc_sync_q[1];
+  prim_rst_sync u_rst_acc_sync (
+    .clk_i (clk_acc_i),
+    .rst_ni(rst_ni   ),
+    .rst_no(rst_acc_n)
+  );
 
   // System domain: registers
 

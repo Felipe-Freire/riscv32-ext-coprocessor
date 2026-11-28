@@ -25,12 +25,22 @@ _start:
   j    1b
 2:
   call main
+  mv   s0, a0
 
   // tohost = (main() << 1) | 1
   slli a0, a0, 1
   ori  a0, a0, 1
   la   t0, tohost
   sw   a0, 0(t0)
+
+#ifdef SOC_PLATFORM
+  // On soc_top the result also goes to the pins: GPIO_OUT = 0x8000_0000 | code, 0 for a pass
+  // (rtl/periph/README.md#gpio). The testbench watches gpio_o, at RTL and at gate level.
+  li   t0, 0x40003000
+  li   t1, 0x80000000
+  or   t1, t1, s0
+  sw   t1, 0(t0)
+#endif
 3:
   j    3b          // Spike polls tohost every few hundred instructions
 

@@ -67,8 +67,8 @@ are ignored here. `be` selects the bytes of a store.
 `axi_to_mem` of [`vendor/axi`](../../vendor/README.md) splits each burst into one access per beat
 on the single port of the RAM, which grants every access in its cycle and answers one cycle later,
 writes included (`axi_to_mem` waits for an answer to every access). The word index is
-`addr[$clog2(SizeBytes)-1:4]`, bits 14:4. Only INCR bursts and no atomics: the core bridge and
-the DMA issue nothing else, and simulation flags anything else.
+`addr[$clog2(SizeBytes)-1:4]`, bits 14:4. Only INCR bursts (the DMA) and single beats (the core
+bridge marks them FIXED, the same access), and no atomics: simulation flags anything else.
 
 Measured by [`tb_mem_l2_bank`](../../verif/unit/mem/tb_mem_l2_bank.sv) with streams of 16-beat
 bursts of full words and no wait on the master side, the same with both `MEM_TECH`:

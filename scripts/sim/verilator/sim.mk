@@ -9,7 +9,9 @@
 # is built once in build/verilator/<TB>/ and shared by every run of it; each run has its own
 # directory under build/sim/verilator/, like the Xcelium runs.
 
-VERILATOR ?= verilator
+# The Verilator of the conda environment (eda-tools.yml) when make venv has built it: the one of the
+# system may lack its include/ (Fedora's verilator package without verilator-devel).
+VERILATOR ?= $(if $(wildcard $(EDA)/bin/verilator),$(EDA)/bin/verilator,verilator)
 VL_FLAGS  ?= --binary --timing -j 0 -Wno-fatal
 
 VL_BUILD   = $(BUILD_DIR)/verilator/$(TB)
@@ -22,7 +24,8 @@ VL_DEPS    = $(SIM_TB_FILE) $(RTL_FLIST_$(SIM_BLOCK)) \
 VL_SEED    = $(if $(filter random,$(SEED)),0,$(SEED))
 
 VL_UNSUPPORTED = $(strip $(if $(UVM),UVM=) $(if $(filter 1,$(GLS)),GLS=1) $(if $(filter 1,$(COV)),COV=1) \
-                 $(if $(filter 1,$(WAVES)),WAVES=1) $(if $(filter 1,$(GUI)),GUI=1))
+                 $(if $(filter 1,$(WAVES)),WAVES=1) $(if $(filter 1,$(GUI)),GUI=1) \
+                 $(if $(filter openram45,$(MEM_TECH)),MEM_TECH=openram45))
 
 .PHONY: sim sim-build gls
 

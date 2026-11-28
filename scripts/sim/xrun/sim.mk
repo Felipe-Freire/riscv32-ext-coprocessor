@@ -1,5 +1,6 @@
 # Cadence Xcelium (xrun), the default simulator: included by scripts/sim/sim.mk when SIM=xrun.
-# Everything but compiling and running (what runs, co-simulation, regress) is in scripts/sim/sim.mk.
+# Everything but compiling and running (what runs, co-simulation, sim-list, regress) is in
+# scripts/sim/sim.mk.
 #
 # Gate level (GLS=1): the RTL is replaced by the netlist `make syn` wrote for TOP (default: the
 # block's top), the packages and interfaces of the block and the cell models; SDF=1 adds the delays
@@ -17,8 +18,6 @@ GLS_NETLIST = $(BUILD_DIR)/syn/$(GLS_TOP)/outputs/$(GLS_TOP).v
 SDF_FILE   ?= $(BUILD_DIR)/syn/$(GLS_TOP)/outputs/$(GLS_TOP).sdf
 SDF_SCOPE  ?= $(SIM_TOP).dut
 
-SIM_RUN_DIR = $(BUILD_DIR)/sim/$(SIM_NAME)$(if $(MEM_TECH),_$(MEM_TECH))$(if $(filter 1,$(GLS)),_gls$(if $(filter 1,$(SDF)),_sdf))
-
 # ---- xrun command line --------------------------------------------------------------------------
 
 ifeq ($(GLS),1)
@@ -35,18 +34,15 @@ SIM_DESIGN = $(foreach f,$(RTL_FLIST_$(SIM_BLOCK)),-f $(f)) $(foreach m,$(MEM_TE
 endif
 
 SIM_FLISTS = $(foreach f,$(SIM_FLIST_$(SIM_BLOCK)),-f $(f))
-
-SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
-           $(SIM_DESIGN) $(SIM_FLISTS) $(SIM_TB) -top $(SIM_TOP) \
 XRUN_TB    = $(if $(strip $(UVM)),-f $(SIM_UVM_DIR)/$(UVM).f,$(SIM_TB_FILE))
 
 SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
-           $(SIM_DESIGN) $(XRUN_TB) -top $(SIM_TOP) \
+           $(SIM_DESIGN) $(SIM_FLISTS) $(XRUN_TB) -top $(SIM_TOP) \
            $(if $(strip $(UVM)),-uvm -uvmhome CDNS-1.2 +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(VERBOSITY)) \
            $(if $(filter 1,$(WAVES)),-access +r -input $(PROJ_ROOT)/scripts/sim/xrun/waves.tcl) \
            $(if $(filter 1,$(GUI)),-gui -access +rwc) \
            $(if $(filter 1,$(COV)),-coverage all -covoverwrite -covtest $(SIM_NAME)) \
-           $(COSIM_ARGS) $(PLUSARGS) $(XRUN_OPTS)
+           $(COSIM_ARGS) $(PROG_ARGS) $(PLUSARGS) $(XRUN_OPTS)
 
 # ---- Targets ------------------------------------------------------------------------------------
 
@@ -57,18 +53,8 @@ SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
 sim: MEM_TECH_FLOW = $(if $(filter 1,$(GLS)),$(MEM_TECH_IMPL),generic)
 
 sim:
-	@test -n "$(strip $(TB)$(UVM))" || \
-	  { echo "[sim] Choose TB=<testbench> or UVM=<env> TEST=<test> (see make sim-list)" >&2; exit 1; }
-	@test -z "$(TB)" -o -n "$(SIM_TB_FILE)" || \
-	  { echo "[sim] No testbench verif/unit/*/$(TB).sv (see make sim-list)" >&2; exit 1; }
-	@test -z "$(UVM)" -o -f "$(SIM_UVM_DIR)/$(UVM).f" || \
-	  { echo "[sim] No UVM environment verif/uvm/$(UVM)/$(UVM).f (see make sim-list)" >&2; exit 1; }
-	@test -z "$(UVM)" -o -n "$(TEST)" || \
-	  { echo "[sim] UVM=$(UVM) needs TEST=<test> (see make sim-list)" >&2; exit 1; }
-	@test -n "$(RTL_FLIST_$(SIM_BLOCK))" || \
-	  { echo "[sim] Block '$(SIM_BLOCK)' of $(TB)$(UVM) is not in the Makefile block table" >&2; exit 1; }
-	$(MEM_CHECK)
 	$(SIM_CHECK)
+	$(MEM_CHECK)
 ifeq ($(GLS),1)
 	@test -r "$(GLS_NETLIST)" || { echo "[sim] No netlist $(GLS_NETLIST):" \
 	  "run make syn BLOCK=$(SIM_BLOCK) TOP=$(GLS_TOP) first" >&2; exit 1; }
@@ -78,6 +64,9 @@ ifeq ($(GLS),1)
 endif
 ifneq ($(strip $(SW)),)
 	$(COSIM_PREPARE)
+endif
+ifneq ($(strip $(PROG)),)
+	$(PROG_PREPARE)
 endif
 	@mkdir -p $(SIM_RUN_DIR)
 ifeq ($(GLS),1)
@@ -89,24 +78,7 @@ ifeq ($(SDF),1)
 	  "$(SIM_RUN_DIR)/$(GLS_TOP).sdf.X" "$(SDF_SCOPE)" > $(SIM_RUN_DIR)/sdf.cmd
 endif
 endif
-	cd $(SIM_RUN_DIR) && { $(XRUN) $(SIM_ARGS); \
-	  $(PYTHON) $(PROJ_ROOT)/scripts/sim/check_sim.py xrun.log $$? $(notdir $(SIM_RUN_DIR)) \
-	    $(if $(strip $(UVM)),--uvm); }
 	$(call SIM_RUN,$(XRUN) $(SIM_ARGS),xrun.log)
-gls:
-	@$(MAKE) --no-print-directory sim GLS=1
-
-sim-list:
-	@echo "Directed testbenches (TB=):"
-	@$(foreach d,$(wildcard $(PROJ_ROOT)/verif/unit/*/),echo "  $(notdir $(patsubst %/,%,$(d))):" \
-	  $(basename $(notdir $(wildcard $(d)tb_*.sv)));)
-	@echo "UVM environments (UVM=) and their tests (TEST=):"
-	@$(foreach f,$(wildcard $(PROJ_ROOT)/verif/uvm/*/*.f),echo "  $(notdir $(basename $(f))):" \
-	  $(filter-out %_base_test,$(basename $(notdir $(wildcard $(dir $(f))tests/*_test.svh))));)
-	@echo "Regression lists (LIST=):" $(patsubst $(PROJ_ROOT)/%,%,$(wildcard $(PROJ_ROOT)/verif/regress/*.list))
-
-regress:
-	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress $(LIST)
 
 gls:
 	@$(MAKE) --no-print-directory sim GLS=1
