@@ -179,6 +179,8 @@ sim-list:
 # alone, no BLOCK the tier of every block that has one. BLOCK counts only when given on the command
 # line (syn.mk has a default). LIST= runs the lists given instead. SIM and every other variable
 # given here reach each run through MAKEFLAGS.
+# COV=1: after the runs, the coverage of those that passed is merged in IMC per block
+# (scripts/sim/cov_merge.py) -> build/cov/<sim>/<block or all>/<tier>/<block>/.
 REGRESS_BLOCK = $(if $(filter command line environment override,$(origin BLOCK)),$(BLOCK))
 REGRESS_LISTS = $(if $(strip $(LIST)),$(LIST),\
                   $(wildcard $(PROJ_ROOT)/verif/regress/$(or $(REGRESS_BLOCK),*)/$(TIER).list))
@@ -188,4 +190,4 @@ regress:
 	@test -n "$(strip $(REGRESS_LISTS))" || { echo "[regress] No list verif/regress/$(or \
 	  $(REGRESS_BLOCK),*)/$(TIER).list (see make sim-list)" >&2; exit 1; }
 	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) \
-	  $(REGRESS_NAME) $(REGRESS_LISTS)
+	  $(REGRESS_NAME) $(if $(filter 1,$(COV)),--cov-out $(BUILD_DIR)/cov/$(SIM)) $(REGRESS_LISTS)

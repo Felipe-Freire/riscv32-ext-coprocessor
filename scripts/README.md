@@ -13,6 +13,7 @@ Tool wrappers and helper utilities. Day-to-day use goes through the top-level
 | [`sim/verilator/`](sim/verilator/) | Verilator (`SIM=verilator`, directed testbenches only): `sim.mk`, and `run_act_elf.sh` for the [architectural tests](../verif/arch-test/README.md) |
 | [`sim/check_sim.py`](sim/check_sim.py) | PASS/FAIL of one run: exit status and `*E`/`*F` messages (`$error`, `$fatal`, assertions), then the end marker (`PASS` line or UVM summary) |
 | [`sim/regress.py`](sim/regress.py) | Runs the lines of a [regression list](../verif/regress/) and prints a PASS/FAIL table |
+| [`sim/cov_merge.py`](sim/cov_merge.py) | Merges the coverage of xrun runs in IMC and writes the summary and HTML reports (`make regress COV=1`) |
 | [`utils/openram_macro.py`](utils/openram_macro.py) | `make openram` and `make openram-char`: OpenRAM runs of an SRAM macro, one per corner and in parallel, then the checks of its views (DRC, LVS, `VERBOSE = 0`, equal areas) and their copy to `syn/tech/openram45/views/`, the one in git |
 | [`utils/`](utils/) | Helpers: ELF→hex conversion, generators, log and coverage report parsers |
 
@@ -76,6 +77,11 @@ once, fixed seeds, short), `nightly` (new seeds, long runs), `gls` (netlists, af
 and for the core `cosim` and `riscv_dv` (programs against Spike). `LIST=<files>` runs any lists
 instead. [`regress.py`](sim/regress.py) runs `JOBS` at a time, draws a seed for `SEED=random`, and
 prints a table by block; the logs go to `build/regress/<sim>/<block or all>/<tier>/`.
+With `COV=1` (Xcelium), each run writes its `cov_work/` and, after the table,
+[`cov_merge.py`](sim/cov_merge.py) merges in IMC the coverage of the runs that passed, one database
+per block (`-initial_model union_all`, so different testbenches of a block add up), into
+`build/cov/<sim>/<block or all>/<tier>/<block>/`: `merged/` (`imc -load` it), `summary.txt`,
+`html/` and `imc.log`. `cov_merge.py --out <dir> <run dirs>` merges any runs by hand.
 
 ## Conventions
 
