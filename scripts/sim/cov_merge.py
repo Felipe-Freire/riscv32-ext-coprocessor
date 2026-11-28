@@ -62,7 +62,7 @@ def main():
 
     print(f"[cov] Merging {len(tests)} runs -> {os.path.relpath(merged)}", flush=True)
     with open(os.path.join(out, "imc.log"), "w") as log:
-        proc = subprocess.run([args.imc, "-batch", "-exec", os.path.join(out, "merge.tcl")],
+        proc = subprocess.run([args.imc, "-licqueue", "-exec", os.path.join(out, "merge.tcl")],
                               cwd=out, stdout=log, stderr=subprocess.STDOUT)
     with open(os.path.join(out, "imc.log"), errors="replace") as log:
         errors = [l.rstrip() for l in log if l.startswith("*E") or l.startswith("*F")]
