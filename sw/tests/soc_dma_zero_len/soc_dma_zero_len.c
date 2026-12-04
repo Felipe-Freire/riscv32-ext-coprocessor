@@ -16,26 +16,28 @@ static uint32_t wait_short(uint32_t ch) {
 }
 
 int main(void) {
+  uint32_t fail = 0u;
+
   // Ch0: LEN = 0
   dma_config(DMA_CH_A, L2_A_BUF, 0u, 1u, 0u, 1u, 0u);
   dma_start(DMA_CH_A, 0);
-  CHECK(wait_short(DMA_CH_A) == DMA_STATUS_DONE);
+  if (wait_short(DMA_CH_A) != DMA_STATUS_DONE) fail |= (1u << 0);
   dma_clear(DMA_CH_A);
-  CHECK(dma_status(DMA_CH_A) == 0u);
+  if (dma_status(DMA_CH_A) != 0u) fail |= (1u << 1);
 
   // Ch1: CNT1 = 0
   dma_config(DMA_CH_B, L2_B_BUF, 64u, 0u, 0u, 1u, 0u);
   dma_start(DMA_CH_B, 0);
-  CHECK(wait_short(DMA_CH_B) == DMA_STATUS_DONE);
+  if (wait_short(DMA_CH_B) != DMA_STATUS_DONE) fail |= (1u << 2);
   dma_clear(DMA_CH_B);
-  CHECK(dma_status(DMA_CH_B) == 0u);
+  if (dma_status(DMA_CH_B) != 0u) fail |= (1u << 3);
 
   // Ch2: CNT2 = 0
   dma_config(DMA_CH_C, L2_C_BUF, 64u, 1u, 0u, 0u, 0u);
   dma_start(DMA_CH_C, 0);
-  CHECK(wait_short(DMA_CH_C) == DMA_STATUS_DONE);
+  if (wait_short(DMA_CH_C) != DMA_STATUS_DONE) fail |= (1u << 4);
   dma_clear(DMA_CH_C);
-  CHECK(dma_status(DMA_CH_C) == 0u);
+  if (dma_status(DMA_CH_C) != 0u) fail |= (1u << 5);
 
-  return 0;
+  return (int)fail;
 }

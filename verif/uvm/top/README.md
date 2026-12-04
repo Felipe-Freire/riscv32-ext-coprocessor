@@ -58,6 +58,7 @@ where only the pins and the test's checks remain.
 | `soc_cop_stress_test` | T40: SYS-12, COP-02..08 | `soc_cop_stress` | Multi-dimension back-to-back jobs covering the full 3×3 tile grid & `K` bins (`1, 3, 4, 8..128`, `+BIG_K` → `65535`), symmetric/asymmetric early A/B before `START`, clamped zero dimensions, coprocessor regs while `BUSY`, Bank 0+1 contention |
 | `soc_reset_test` | T41: SYS-10, COP-09, CORE-01 | `soc_reset` | Mid-operation async reset (`+RST_DELAY`) while core/DMA/coproc are active, clean reboot, reset state checks, post-reset matmul with Spike recreated |
 | `soc_gpio_ext_test` | T42: SYS-14, GPIO-01..02 | `soc_gpio_ext` | Active asynchronous external `gpio_i` stimulus (`top_gpio_ext_stim`) verifying the 2-FF input synchronizer |
+| `soc_l2_bank_stress_test` | T44: SYS-13, BUS-04 | `soc_l2_bank_stress` | Cross-bank DMA split reads (A∈Bank0, B∈Bank1 and mirror) and same-bank R/W collisions (all buffers in Bank0, then Bank1) + core contention |
 | `soc_program_test` | G7 | any (`sum`) | A program of `sw/tests` from boot to the end |
 
 The co-simulation runs in every test unless `+NO_COSIM`.
@@ -67,8 +68,8 @@ The co-simulation runs in every test unless `+NO_COSIM`.
 [`top.ccf`](top.ccf) is picked up automatically by `make sim ... COV=1` and `make regress BLOCK=top COV=1` for both `tb_top` and `tb_bus_dma_coproc`:
 
 - Code coverage (block, branch, expression, FSM, toggle) is scoped to the in-house RTL modules of `soc_top` (excluding `vendor/` IP and testbench code), with `set_parameterized_module_coverage -all_parameters` so `dma_top`, `dma_regs`, `periph_timer` and `periph_gpio` are scored.
-- Functional coverage (`per_instance=1`) scores all 14 covergroups (319 bins) and all SVA assertions across every scope (`select_coverage -s -module *`).
-- `make regress BLOCK=top TIER=nightly COV=1 JOBS=4` merges all passing runs in IMC via [`scripts/sim/cov_merge.py`](../../../scripts/sim/cov_merge.py) into `build/cov/xrun/top/nightly/top/` (`merged/`, `summary.txt`, `dut_summary.txt`, `functional.txt`, `uncovered.txt`, `assertions.txt`, `html/`). Measured baseline (66/67 pass): **99.06% functional** (316/319 bins; only the 3 `zero` bins in `cg_dma_cfg` remain uncovered due to the open `dma_regs.sv:115` RTL bug), **98.24% Block**, **98.22% Branch**, **98.71% Expression**, **97.56% FSM**, **86.32% Toggle** on `tb_top.dut`.
+- Functional coverage (`per_instance=1`) scores all 14 covergroups (320 bins) and all in-house RTL/SVA/interface assertions (`vendor/` assertions remain active at runtime, excluded from IMC scoring per VP §1.3.3). [`top.vRefine`](top.vRefine) documents the 33 structurally unreachable assertion holds and is loaded automatically by `cov_merge.py` and `make cov`.
+- `make regress BLOCK=top TIER=nightly COV=1 JOBS=4` merges all passing runs in IMC via [`scripts/sim/cov_merge.py`](../../../scripts/sim/cov_merge.py) into `build/cov/xrun/top/nightly/top/` (`merged/`, `summary.txt`, `dut_summary.txt`, `functional.txt`, `uncovered.txt`, `assertions.txt`, `html/`). Measured baseline (68/69 pass): **99.06% functional** (317/320 bins; only the 3 `zero` bins in `cg_dma_cfg` remain uncovered due to the open `dma_regs.sv:115` RTL bug), **100.00% assertions** (with `top.vRefine`), **98.40% Block**, **98.43% Branch**, **98.71% Expression**, **97.56% FSM**, **87.15% Toggle** on `tb_top.dut`.
 
 ## Running
 

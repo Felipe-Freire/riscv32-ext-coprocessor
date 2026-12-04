@@ -11,23 +11,26 @@
 #     enabled via set_parameterized_module_coverage.
 #   - Shared across all top-block runs so IMC merges cleanly with -initial_model union_all.
 
-# Disable code coverage (block, expression, toggle, FSM) globally first, then enable strictly
-# on in-house RTL modules while keeping functional coverage (covergroups + assertions) everywhere.
-deselect_coverage -betf -module *
-select_coverage -betf -module soc_top
-select_coverage -betf -module rv32_*
-select_coverage -betf -module coproc_*
-select_coverage -betf -module dma_*
-select_coverage -betf -module bus_top bus_obi_demux bus_axi_xbar bus_obi2axi bus_fetch_demux
-select_coverage -betf -module mem_bootrom mem_tcm mem_l2_bank
-select_coverage -betf -module periph_timer periph_gpio
-select_coverage -betf -module prim_ram_1p prim_rst_sync prim_flop_2sync
-# Exclude non-RTL testbench interfaces / bound SVA modules that matched a wildcard above
+# Disable code (-betf) and assertion (-s) coverage scoring globally first, then enable strictly
+# on in-house RTL modules (and in-house SVAs/agent interfaces for assertions). Third-party PULP
+# vendor IP assertions remain active as runtime checkers during simulation, but are excluded from
+# IMC coverage scoring per Section 1.3.3 of docs/verif/verification-plan.md.
+deselect_coverage -betfs -module *
+select_coverage -betfs -module soc_top
+select_coverage -betfs -module rv32_*
+select_coverage -betfs -module coproc_*
+select_coverage -betfs -module dma_*
+select_coverage -betfs -module bus_top bus_obi_demux bus_axi_xbar bus_obi2axi bus_fetch_demux
+select_coverage -betfs -module mem_bootrom mem_tcm mem_l2_bank
+select_coverage -betfs -module periph_timer periph_gpio
+select_coverage -betfs -module prim_ram_1p prim_rst_sync prim_flop_2sync
+# Exclude non-RTL testbench interfaces / bound SVA modules from code coverage (-betf)
 deselect_coverage -betf -module coproc_tb_if dma_regs_sva
 
-# Keep functional coverage (covergroups and SVA assertions) enabled across all scopes
+# Keep covergroups enabled everywhere and assertion scoring on all in-house SVAs and bus interfaces
 select_functional
-select_coverage -s -module *
+select_coverage -s -module soc_top_sva periph_timer_sva dma_regs_sva bus_obi_sva fetch_sva
+select_coverage -s -module top_irq_if obi_if axi_if axil_if axis_if
 
 # Scoring options
 set_parameterized_module_coverage -all_parameters

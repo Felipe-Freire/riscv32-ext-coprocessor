@@ -20,3 +20,4 @@ UVM=top TEST=soc_irq_stress_test
 UVM=top TEST=soc_cop_stress_test
 UVM=top TEST=soc_reset_test
 UVM=top TEST=soc_gpio_ext_test
+UVM=top TEST=soc_l2_bank_stress_test

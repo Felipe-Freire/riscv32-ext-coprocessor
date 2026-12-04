@@ -141,7 +141,7 @@ cov-report:
 	    $(PYTHON) $(PROJ_ROOT)/scripts/sim/cov_merge.py --out "$$out" \
 	      $(if $(IMC_REFINE),--refine $(IMC_REFINE)) "$(SIM_RUN_DIR)"; \
 	  else \
-	    $(IMC) -batch -licqueue -execcmd "load -run $(COV_LOAD_DB); $(if $(IMC_REFINE),load -refinement $(IMC_REFINE); )report -summary -inst -cumulative on -local off -metrics all; exit"; \
+	    $(IMC) -licqueue -execcmd "load -run $(COV_LOAD_DB); $(if $(IMC_REFINE),load -refinement $(IMC_REFINE); )report -summary -inst -cumulative on -local off -metrics all; exit"; \
 	  fi; \
 	else \
 	  if [ -s "$(COV_REG_DIR)/dut_summary.txt" ]; then \

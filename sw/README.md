@@ -101,6 +101,7 @@ defaults when it runs alone:
 | `soc_cop_stress` | Back-to-back varied-dimension matmuls (full 3×3 tile grid, `K=1`, short/mid/long `K`, `+BIG_K`→`65535`), symmetric/asymmetric early A/B streams, clamped zero dims, `BUSY` reg writes, Bank 0+1 contention | `soc_cop_stress_test` |
 | `soc_reset` | Mid-operation async reset during an active matmul, clean reboot verification, and post-reset interrupt-driven matmul | `soc_reset_test` |
 | `soc_gpio_ext` | Active asynchronous external `gpio_i` stimulus patterns verifying the 2-FF input synchronizer | `soc_gpio_ext_test` |
+| `soc_l2_bank_stress` | Cross-bank DMA split reads (A∈Bank0, B∈Bank1 & mirror) and same-bank R/W collisions in both L2 banks + core contention | `soc_l2_bank_stress_test` |
 
 Random programs are generated rather than written:
 

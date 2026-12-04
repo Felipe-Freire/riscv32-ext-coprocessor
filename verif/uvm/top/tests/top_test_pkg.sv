@@ -32,5 +32,6 @@ package top_test_pkg;
   `include "soc_cop_stress_test.svh"
   `include "soc_reset_test.svh"
   `include "soc_gpio_ext_test.svh"
+  `include "soc_l2_bank_stress_test.svh"
 
 endpackage

@@ -61,7 +61,9 @@ int main(void) {
   mm_fill(16u, 16u, 16u, 0x12345678u);
 
   // ---- 1. Polled errors (IRQ_EN = 0): ERR set, MEIP remains 0 ----
-  dma_config(DMA_CH_A, UNMAPPED_DMA_ADDR, 64u, 1u, 0u, 1u, 0u);
+  // Use multi-row (CNT1=2) transfers so dma_addr_gen is still active when Burst 1 gets DECERR,
+  // exercising gen_abort on all three channels.
+  dma_config(DMA_CH_A, UNMAPPED_DMA_ADDR, 64u, 2u, 64u, 1u, 0u);
   dma_start(DMA_CH_A, 0);
   CHECK(wait_not_busy(DMA_CH_A) == DMA_STATUS_ERR);
   CHECK(!meip_high());
@@ -69,7 +71,7 @@ int main(void) {
   dma_clear(DMA_CH_A);
   CHECK(dma_status(DMA_CH_A) == 0u);
 
-  dma_config(DMA_CH_B, PAST_L2_DMA_ADDR, 64u, 1u, 0u, 1u, 0u);
+  dma_config(DMA_CH_B, PAST_L2_DMA_ADDR, 64u, 2u, 64u, 1u, 0u);
   dma_start(DMA_CH_B, 0);
   CHECK(wait_not_busy(DMA_CH_B) == DMA_STATUS_ERR);
   CHECK(!meip_high());
@@ -77,7 +79,19 @@ int main(void) {
   dma_clear(DMA_CH_B);
   CHECK(dma_status(DMA_CH_B) == 0u);
 
-  run_ch2_err_tile(0);
+  // Ch2 multi-burst error: 8x8x8 tile produces 256 B (16 beats). Configure Ch2 as 2x256 B rows to
+  // UNMAPPED_DMA_ADDR so Ch2 buffers the entire tile (16 beats, leaving the C FIFO empty regardless
+  // of clk_acc_i), then Burst 1 gets DECERR and aborts Row 2 in dma_addr_gen.
+  mmio_write32(COP_DIM_M, 8u);
+  mmio_write32(COP_DIM_N, 8u);
+  mmio_write32(COP_DIM_K, 8u);
+  mmio_write32(COP_CTRL, COP_CTRL_START);
+  dma_config(DMA_CH_C, UNMAPPED_DMA_ADDR, 256u, 2u, 256u, 1u, 0u);
+  dma_config(DMA_CH_A, L2_A_BUF, 64u, 1u, 0u, 1u, 0u);
+  dma_config(DMA_CH_B, L2_B_BUF, 64u, 1u, 0u, 1u, 0u);
+  dma_start(DMA_CH_C, 0);
+  dma_start(DMA_CH_A, 0);
+  dma_start(DMA_CH_B, 0);
   CHECK(wait_not_busy(DMA_CH_C) == DMA_STATUS_ERR);
   CHECK(wait_not_busy(DMA_CH_A) == DMA_STATUS_DONE);
   CHECK(wait_not_busy(DMA_CH_B) == DMA_STATUS_DONE);

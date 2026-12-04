@@ -23,6 +23,7 @@ TOP_PROG_soc_irq_stress_test  := soc_irq_stress
 TOP_PROG_soc_cop_stress_test  := soc_cop_stress
 TOP_PROG_soc_reset_test       := soc_reset
 TOP_PROG_soc_gpio_ext_test    := soc_gpio_ext
+TOP_PROG_soc_l2_bank_stress_test := soc_l2_bank_stress
 
 PROG ?= $(TOP_PROG_$(TEST))
 

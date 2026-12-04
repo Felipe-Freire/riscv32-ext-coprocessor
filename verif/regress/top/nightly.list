@@ -62,6 +62,9 @@ UVM=top TEST=soc_reset_test TAG=late  SEED=125 PLUSARGS="+RST_DELAY=200"
 UVM=top TEST=soc_gpio_ext_test SEED=123
 UVM=top TEST=soc_gpio_ext_test SEED=456
 
+UVM=top TEST=soc_l2_bank_stress_test TAG=fast4x SEED=123 PLUSARGS="+ACC_PERIOD=2.5"
+UVM=top TEST=soc_l2_bank_stress_test TAG=slow4x SEED=456 PLUSARGS="+ACC_PERIOD=40"
+
 # RTL verification with OpenRAM macro behavioral models (SYS-15)
 UVM=top TEST=soc_boot_test MEM_TECH=openram45 SEED=1
 UVM=top TEST=soc_matmul_irq_test MEM_TECH=openram45 SEED=1

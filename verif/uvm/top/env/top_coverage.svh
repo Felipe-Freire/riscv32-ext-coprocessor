@@ -19,6 +19,7 @@ typedef enum int {
   ProgCopStress,
   ProgReset,
   ProgGpioExt,
+  ProgL2Stress,
   ProgOther   // the generic programs of sw/tests
 } top_prog_e;
 
@@ -80,6 +81,7 @@ class top_coverage extends uvm_component;
       "soc_cop_stress": return ProgCopStress;
       "soc_reset":      return ProgReset;
       "soc_gpio_ext":   return ProgGpioExt;
+      "soc_l2_bank_stress": return ProgL2Stress;
       default:          return ProgOther;
     endcase
   endfunction
