@@ -144,8 +144,12 @@ def merge_coverage(results, cov_dir):
         out = os.path.join(cov_dir, block)
         if os.path.isdir(out):
             shutil.rmtree(out)
-        proc = subprocess.run([sys.executable, os.path.join(PROJ_ROOT, "scripts", "sim", "cov_merge.py"),
-                               "--out", out] + sorted(set(run_dirs)))
+        cmd = [sys.executable, os.path.join(PROJ_ROOT, "scripts", "sim", "cov_merge.py"),
+               "--out", out]
+        refine = os.path.join(PROJ_ROOT, "verif", "uvm", block, f"{block}.vRefine")
+        if os.path.isfile(refine):
+            cmd += ["--refine", refine]
+        proc = subprocess.run(cmd + sorted(set(run_dirs)))
         failed |= proc.returncode != 0
     return failed
 

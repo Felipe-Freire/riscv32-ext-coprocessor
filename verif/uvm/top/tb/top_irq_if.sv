@@ -20,10 +20,12 @@ interface top_irq_if #(
   logic irq_take;       // the core takes an interrupt this cycle
   logic take_external;  // ... the external one (else the timer)
   logic blocked;        // a data access in MEM holds it back (irq_allowed_i low)
+  logic mret_take;      // the core executes MRET this cycle
 
   clocking cb @(posedge clk_i);
     default input #1step;
-    input rst_ni, irq_timer, irq_external, mie, mtie, meie, irq_take, take_external, blocked;
+    input rst_ni, irq_timer, irq_external, mie, mtie, meie, irq_take, take_external, blocked,
+          mret_take;
   endclocking
 
   logic        pending;
@@ -42,6 +44,14 @@ interface top_irq_if #(
   taken_for_a_line: assert property (@(posedge clk_i) disable iff (!rst_ni)
     irq_take |-> (take_external ? $past(irq_external) : $past(irq_timer)))
     else $error("%m: %s interrupt taken with its line low", take_external ? "external" : "timer");
+
+  ext_has_priority: assert property (@(posedge clk_i) disable iff (!rst_ni)
+    irq_take && $past(irq_external) && meie && $past(irq_timer) && mtie |-> take_external)
+    else $error("%m: timer interrupt taken when external interrupt was also pending and enabled");
+
+  known_irq: assert property (@(posedge clk_i) disable iff (!rst_ni)
+    !$isunknown({irq_timer, irq_external, irq_take}))
+    else $error("%m: unknown interrupt signal after reset");
 
   latency: assert property (@(posedge clk_i) disable iff (!rst_ni) wait_q != MaxLatency)
     else $error("%m: an enabled interrupt has been pending for %0d cycles", wait_q);

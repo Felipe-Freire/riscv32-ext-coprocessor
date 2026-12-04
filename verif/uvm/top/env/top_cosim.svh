@@ -11,13 +11,17 @@
 // A data access the core sends to the Boot ROM or the I-TCM faults (no data path); the record tells
 // Spike, which would otherwise read them. mtval is volatile (this core reads it as zero), as in
 // scripts/utils/cmp_trace.py.
+//
+// Reset-aware: if rst_ni drops mid-run (SYS-10), Spike is recreated at BOOT_ROM_BASE using the
+// live Boot ROM, I-TCM and D-TCM SRAM contents (which persist across reset in prim_ram_1p).
 class top_cosim extends uvm_component;
 
   top_env_cfg      cfg;
   chandle          h;
   longint unsigned order;
-  int unsigned     records, traps, interrupts, errors;
+  int unsigned     records, traps, interrupts, errors, resets;
   bit              next_intr;      // the next commit is the first of a handler
+  bit              need_reinit;
 
   localparam int unsigned MaxErrors = 10;
 
@@ -27,9 +31,8 @@ class top_cosim extends uvm_component;
     super.new(name, parent);
   endfunction
 
-  // Called by the test once the images are in the DUT.
-  function void images_loaded();
-    string trace;
+  function void create_hart();
+    if (h != null) spike_cosim_destroy(h);
     h = spike_cosim_create("rv32i_zicsr", "M", 64'(soc_pkg::BOOT_ROM_BASE),
                            "wfi_as_nop=1 check_next_pc=0 trace=spike_commits.log");
     if (h == null) `uvm_fatal("COSIM", "Spike could not be created")
@@ -41,7 +44,32 @@ class top_cosim extends uvm_component;
     spike_cosim_add_volatile_csr(h, 'h343);   // mtval
     for (int i = 0; i < BootRomWords; i++) write_word(soc_pkg::BOOT_ROM_BASE + 4 * i, BootRomData[i]);
     foreach (cfg.itcm.mem[i]) write_word(cfg.itcm.base + 4 * i, cfg.itcm.mem[i]);
+  endfunction
+
+  // Called by the test once the images are in the DUT.
+  function void images_loaded();
+    create_hart();
     foreach (cfg.dtcm.mem[i]) write_word(cfg.dtcm.base + 4 * i, cfg.dtcm.mem[i]);
+    next_intr   = 1'b0;
+    need_reinit = 1'b0;
+  endfunction
+
+  // Recreate Spike after an asynchronous mid-run reset with the live D-TCM SRAM contents.
+  function void reinit_after_reset();
+    create_hart();
+    for (int unsigned i = 0; i < cfg.dtcm.words; i++) begin
+      logic [31:0] w = cfg.bd_vif.dtcm_read(i);
+      for (int b = 0; b < 4; b++) begin
+        if (!$isunknown(w[8 * b +: 8])) begin
+          void'(spike_cosim_write_mem_byte(h, cfg.dtcm.base + 4 * i + b, w[8 * b +: 8]));
+        end
+      end
+    end
+    next_intr   = 1'b0;
+    need_reinit = 1'b0;
+    resets++;
+    `uvm_info("COSIM", $sformatf("Spike recreated at reset vector after mid-run reset #%0d", resets),
+              UVM_LOW)
   endfunction
 
   function void write_word(bit [31:0] a, bit [31:0] w);
@@ -72,7 +100,13 @@ class top_cosim extends uvm_component;
     bit [3:0] rmask, wmask;
     forever begin
       @(vif.cb);
-      if (h == null || vif.cb.rst_ni !== 1'b1) continue;
+      if (h == null) continue;
+      if (vif.cb.rst_ni !== 1'b1) begin
+        if (records > 0) need_reinit = 1'b1;
+        next_intr = 1'b0;
+        continue;
+      end
+      if (need_reinit) reinit_after_reset();
 
       if (vif.cb.ret_valid) begin
         rmask = (vif.cb.ret_mem && !vif.cb.ret_mem_we) ? vif.cb.ret_mem_be : 4'h0;
@@ -107,8 +141,10 @@ class top_cosim extends uvm_component;
 
   function void report_phase(uvm_phase phase);
     if (h == null) return;
-    `uvm_info("COSIM", $sformatf("Spike in lock-step: %0d commits, %0d retired, %0d exceptions, %0d interrupts",
-                                 records, spike_cosim_retired_count(h), traps, interrupts), UVM_LOW)
+    `uvm_info("COSIM", $sformatf({"Spike in lock-step: %0d commits, %0d retired, %0d exceptions, ",
+                                  "%0d interrupts, %0d mid-run resets"},
+                                 records, spike_cosim_retired_count(h), traps, interrupts, resets),
+              UVM_LOW)
   endfunction
 
 endclass

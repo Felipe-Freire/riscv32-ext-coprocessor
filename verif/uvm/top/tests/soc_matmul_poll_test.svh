@@ -31,7 +31,9 @@ class soc_matmul_poll_test extends soc_matmul_base_test;
   endfunction
 
   function void sample_sys();
-    env.cov.sample(cfg.prog_name, irq_mode, 1'b0, 1'b0, env.cop_scb.jobs);
+    real ratio = (tb_vif.sys_period > 0) ? (tb_vif.acc_period / tb_vif.sys_period) : 1.0;
+    env.cov.sample(cfg.prog_name, irq_mode, 1'b0, 1'b0, env.cop_scb.jobs,
+                   1'b0, 1'b0, 1'b0, 1'b0, 1'b0, ratio);
   endfunction
 
 endclass

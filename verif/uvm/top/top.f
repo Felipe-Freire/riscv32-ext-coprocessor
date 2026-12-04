@@ -7,8 +7,10 @@
 -f ${PROJ_ROOT}/verif/uvm/agents/axis_agent/axis_agent.f
 +incdir+${PROJ_ROOT}/verif/uvm/coproc/env
 +incdir+${PROJ_ROOT}/verif/uvm/top/env
++incdir+${PROJ_ROOT}/verif/uvm/top/seq
 +incdir+${PROJ_ROOT}/verif/uvm/top/tests
 +incdir+${PROJ_ROOT}/rtl/mem
+${PROJ_ROOT}/verif/assertions/soc_top_sva.sv
 ${PROJ_ROOT}/verif/models/coproc/coproc_model.cc
 ${PROJ_ROOT}/verif/models/coproc/coproc_model_pkg.sv
 ${PROJ_ROOT}/verif/models/riscv/spike_cosim_pkg.sv

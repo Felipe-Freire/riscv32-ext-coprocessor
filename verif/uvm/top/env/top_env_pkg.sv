@@ -1,4 +1,5 @@
-// Environment of soc_top: images, monitors, scoreboards, register model, co-simulation, coverage.
+// Environment of soc_top: images, monitors, scoreboards, register model, co-simulation, coverage,
+// and external pin stimulus objects.
 package top_env_pkg;
 
   import uvm_pkg::*;
@@ -19,10 +20,14 @@ package top_env_pkg;
   `include "top_fetch_monitor.svh"
   `include "top_mem_scoreboard.svh"
   `include "top_route_scoreboard.svh"
+  `include "top_dma_scoreboard.svh"
+  `include "top_obi_coverage.svh"
+  `include "top_gpio_monitor.svh"
   `include "top_regs.svh"
   `include "top_irq_monitor.svh"
   `include "top_cosim.svh"
   `include "top_coverage.svh"
+  `include "top_ext_stim.svh"
   `include "top_env.svh"
 
 endpackage

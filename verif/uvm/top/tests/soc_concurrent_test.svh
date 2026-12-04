@@ -9,9 +9,11 @@ class soc_concurrent_test extends soc_watchdog_test;
   endfunction
 
   function void configure();
+    int unsigned mode_arg;
     required_prog = "soc_concurrent";
     pick_dims();
-    irq_mode = $urandom_range(1);
+    if ($value$plusargs("MODE=%d", mode_arg)) irq_mode = (mode_arg != 0);
+    else                                      irq_mode = $urandom_range(1);
   endfunction
 
   function void prepare();
@@ -29,7 +31,9 @@ class soc_concurrent_test extends soc_watchdog_test;
   endfunction
 
   function void sample_sys();
-    env.cov.sample(cfg.prog_name, irq_mode, 1'b0, read_result(1) != 0, env.cop_scb.jobs);
+    real ratio = (tb_vif.sys_period > 0) ? (tb_vif.acc_period / tb_vif.sys_period) : 1.0;
+    env.cov.sample(cfg.prog_name, irq_mode, 1'b0, read_result(1) != 0, env.cop_scb.jobs,
+                   1'b0, 1'b0, 1'b0, 1'b0, 1'b0, ratio);
   endfunction
 
 endclass

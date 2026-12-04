@@ -187,6 +187,14 @@ module tb_top;
   assign irq.irq_take      = dut.u_core.u_mem_stage.u_csr.irq_take;
   assign irq.take_external = dut.u_core.u_mem_stage.u_csr.irq_external;
   assign irq.blocked       = !dut.u_core.u_mem_stage.u_csr.irq_allowed_i;
+  assign irq.mret_take     = dut.u_core.u_mem_stage.u_csr.mret_take;
+
+  // Internal RTL observability for end-of-test checks, RAL BUSY protection and mid-job reset.
+  assign tb_if.cop_busy    = dut.u_coproc.u_regs.busy_q || dut.u_coproc.core_busy;
+  assign tb_if.cop_a_empty = !dut.u_coproc.a_tvalid_acc;
+  assign tb_if.cop_b_empty = !dut.u_coproc.b_tvalid_acc;
+  assign tb_if.cop_c_empty = !dut.u_coproc.c_tvalid_o;
+  assign tb_if.dma_busy    = dut.u_dma.u_regs.busy_q;
 
   // Commits of the core. An instruction leaves MEM for WB on an edge without freeze; what its
   // record needs from MEM is registered then, as memwb_* is. Its data request was granted in EX,
@@ -247,6 +255,11 @@ module tb_top;
 `else
 
   // Nothing drives the internal interfaces at gate level: their protocol assertions are off.
+  assign tb_if.cop_busy    = 1'b0;
+  assign tb_if.cop_a_empty = 1'b1;
+  assign tb_if.cop_b_empty = 1'b1;
+  assign tb_if.cop_c_empty = 1'b1;
+  assign tb_if.dma_busy    = 3'b000;
   initial $assertoff(0, fetch, core_obi, dtcm_obi, core_axi, dma_axi, l2_axi[0], l2_axi[1],
                      periph[0], periph[1], periph[2], periph[3], a_if, b_if, c_if, irq);
 

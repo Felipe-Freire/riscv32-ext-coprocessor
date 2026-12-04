@@ -23,6 +23,7 @@ class coproc_coverage extends uvm_subscriber #(coproc_job_info);
   clk_e           clk;
 
   covergroup cg_cop_cfg;
+    option.per_instance = 1;
     cp_tiles_m : coverpoint j.tiles_m {
       bins one  = {1};
       bins few  = {[2:4]};
@@ -45,6 +46,7 @@ class coproc_coverage extends uvm_subscriber #(coproc_job_info);
   endgroup
 
   covergroup cg_cop_flow;
+    option.per_instance = 1;
     cp_a_gap      : coverpoint (j.a_gaps > 0);
     cp_b_gap      : coverpoint (j.b_gaps > 0);
     cx_gaps       : cross cp_a_gap, cp_b_gap;
@@ -59,8 +61,8 @@ class coproc_coverage extends uvm_subscriber #(coproc_job_info);
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
-    cg_cop_cfg  = new();
-    cg_cop_flow = new();
+    cg_cop_cfg  = new(); cg_cop_cfg.set_inst_name({get_full_name(), ".cg_cop_cfg"});
+    cg_cop_flow = new(); cg_cop_flow.set_inst_name({get_full_name(), ".cg_cop_flow"});
   endfunction
 
   function void write(coproc_job_info t);

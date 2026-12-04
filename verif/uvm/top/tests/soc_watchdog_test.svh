@@ -50,7 +50,9 @@ class soc_watchdog_test extends soc_matmul_base_test;
   endfunction
 
   function void sample_sys();
-    env.cov.sample(cfg.prog_name, 1'b1, env.irq_mon.taken_timer != 0, 1'b0, env.cop_scb.jobs);
+    real ratio = (tb_vif.sys_period > 0) ? (tb_vif.acc_period / tb_vif.sys_period) : 1.0;
+    env.cov.sample(cfg.prog_name, 1'b1, env.irq_mon.taken_timer != 0, 1'b0, env.cop_scb.jobs,
+                   1'b0, 1'b0, 1'b0, 1'b0, env.irq_mon.both_pending_taken > 0, ratio);
   endfunction
 
 endclass

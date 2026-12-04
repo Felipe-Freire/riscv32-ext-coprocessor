@@ -15,6 +15,14 @@ TOP_PROG_soc_concurrent_test  := soc_concurrent
 TOP_PROG_soc_faults_test      := soc_faults
 TOP_PROG_soc_timer_test       := soc_timer
 TOP_PROG_soc_gpio_test        := soc_gpio
+TOP_PROG_soc_dma_err_test     := soc_dma_err
+TOP_PROG_soc_dma_3d_test      := soc_dma_3d
+TOP_PROG_soc_dma_zero_len_test := soc_dma_zero_len
+TOP_PROG_soc_bus_stress_test  := soc_bus_stress
+TOP_PROG_soc_irq_stress_test  := soc_irq_stress
+TOP_PROG_soc_cop_stress_test  := soc_cop_stress
+TOP_PROG_soc_reset_test       := soc_reset
+TOP_PROG_soc_gpio_ext_test    := soc_gpio_ext
 
 PROG ?= $(TOP_PROG_$(TEST))
 

@@ -19,11 +19,18 @@ interface top_tb_if;
   bit          gpio_drive = 1'b0;
   logic [31:0] gpio_value = '0;
 
+  // Internal RTL observability signals (tied to safe idle constants at gate level).
+  logic       cop_busy;
+  logic       cop_a_empty;
+  logic       cop_b_empty;
+  logic       cop_c_empty;
+  logic [2:0] dma_busy;
+
   longint unsigned cycles = 0;
 
   clocking cb @(posedge clk);
     default input #1step;
-    input rst_n, gpio_o, gpio_i;
+    input rst_n, gpio_o, gpio_i, cop_busy, cop_a_empty, cop_b_empty, cop_c_empty, dma_busy;
   endclocking
 
   always @(posedge clk) begin
@@ -35,6 +42,10 @@ interface top_tb_if;
     repeat (clk_cycles) @(posedge clk);
     @(negedge clk);
     rst_n = 1'b1;
+  endtask
+
+  task automatic delay_ns(int unsigned ns);
+    #(ns * 1ns);
   endtask
 
 endinterface

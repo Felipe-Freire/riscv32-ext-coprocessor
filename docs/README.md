@@ -24,7 +24,7 @@ Verification strategy and coverage goals, in [`verif/`](verif/).
 
 | Document | Contents | Status |
 |---|---|---|
-| `verif/verification-plan.md` | Features to verify, test list, coverage model, sign-off criteria | Planned |
+| `verif/verification-plan.md` | Features to verify, test list, coverage model, sign-off criteria | Active (v0.4) |
 
 ## Guides
 

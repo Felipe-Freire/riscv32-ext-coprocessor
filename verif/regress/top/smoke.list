@@ -2,7 +2,7 @@
 # lock-step in all of them), and bus_top + DMA + coprocessor without the core.
 TB=tb_bus_dma_coproc
 UVM=top TEST=soc_boot_test
-UVM=top TEST=soc_boot_test SEED=2 PLUSARGS=+BOOT_TRAP
+UVM=top TEST=soc_boot_test TAG=boot_trap SEED=2 PLUSARGS=+BOOT_TRAP
 UVM=top TEST=soc_program_test
 UVM=top TEST=soc_matmul_poll_test
 UVM=top TEST=soc_matmul_irq_test
@@ -12,3 +12,11 @@ UVM=top TEST=soc_cosim_test
 UVM=top TEST=soc_faults_test
 UVM=top TEST=soc_timer_test
 UVM=top TEST=soc_gpio_test
+UVM=top TEST=soc_dma_err_test
+UVM=top TEST=soc_dma_3d_test
+UVM=top TEST=soc_dma_zero_len_test
+UVM=top TEST=soc_bus_stress_test
+UVM=top TEST=soc_irq_stress_test
+UVM=top TEST=soc_cop_stress_test
+UVM=top TEST=soc_reset_test
+UVM=top TEST=soc_gpio_ext_test

@@ -120,7 +120,7 @@ class top_base_test extends uvm_test;
   function void start_of_simulation_phase(uvm_phase phase);
     real acc;
     if ($value$plusargs("ACC_PERIOD=%f", acc)) tb_vif.acc_period = acc * 1ns;
-    else tb_vif.acc_period = $urandom_range(40, 200) * 0.1ns;
+    else tb_vif.acc_period = $urandom_range(25, 400) * 0.1ns;
     tb_vif.acc_phase = $urandom_range(0, 99) * 0.01 * tb_vif.acc_period;
     `uvm_info("TEST", $sformatf("program %s; clk_i %0.2f ns, clk_acc_i %0.2f ns, phase %0.2f ns; %s",
                                 cfg.prog_name, tb_vif.sys_period, tb_vif.acc_period,
@@ -195,6 +195,12 @@ class top_base_test extends uvm_test;
 
   // ---- Run --------------------------------------------------------------------------------------
 
+  // Optional concurrent external pin stimulus (overridden by tests driving gpio_i or mid-run reset).
+  virtual task run_stimulus();
+    @(posedge tb_vif.clk);
+    wait (1'b0);
+  endtask
+
   task run_phase(uvm_phase phase);
     phase.raise_objection(this);
     load_images();
@@ -203,7 +209,11 @@ class top_base_test extends uvm_test;
     env.images_loaded();
     tb_vif.clocks_on = 1'b1;
     tb_vif.reset(10);
-    wait_end();
+    fork
+      wait_end();
+      run_stimulus();
+    join_any
+    disable fork;
     repeat (20) @(posedge tb_vif.clk);
     phase.drop_objection(this);
   endtask
@@ -231,11 +241,11 @@ class top_base_test extends uvm_test;
 
   function void check_phase(uvm_phase phase);
     check_end();
+    if (!cfg.gls && cfg.has_coverage) sample_sys();
   endfunction
 
   function void report_phase(uvm_phase phase);
     uvm_report_server srv = uvm_report_server::get_server();
-    if (!cfg.gls && cfg.has_coverage) sample_sys();
     if (srv.get_severity_count(UVM_ERROR) + srv.get_severity_count(UVM_FATAL) == 0) begin
       `uvm_info("TEST", "TEST PASSED", UVM_NONE)
     end else begin
@@ -243,10 +253,21 @@ class top_base_test extends uvm_test;
     end
   endfunction
 
-  // cg_sys: what this run exercised.
+  // cg_sys: what this run exercised (overridden by tests with specialized flags).
   virtual function void sample_sys();
-    env.cov.sample(cfg.prog_name, env.irq_mon.taken_external != 0, env.irq_mon.taken_timer != 0 &&
-                   cfg.prog_name == "soc_watchdog", 1'b0, env.cop_scb.jobs);
+    real ratio = (tb_vif.sys_period > 0) ? (tb_vif.acc_period / tb_vif.sys_period) : 1.0;
+    bit  has_ov = (env.dma_scb != null) && (env.dma_scb.overlap_same + env.dma_scb.overlap_diff > 0);
+    env.cov.sample(cfg.prog_name,
+                   env.irq_mon.taken_external != 0,
+                   env.irq_mon.taken_timer != 0 && cfg.prog_name == "soc_watchdog",
+                   has_ov,
+                   env.cop_scb.jobs,
+                   (env.dma_scb != null) && (env.dma_scb.dma_decerrs > 0),
+                   (env.cosim != null) && (env.cosim.resets > 0),
+                   tb_vif.gpio_drive,
+                   1'b0,
+                   env.irq_mon.both_pending_taken > 0,
+                   ratio);
   endfunction
 
 endclass

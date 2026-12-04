@@ -13,7 +13,7 @@
 //
 // Accesses and port transactions are matched in order per target, whichever monitor reports
 // first; nothing may be left unmatched at the end. cg_bus covers the targets, sizes, responses and
-// changes of target between consecutive accesses.
+// changes of target between consecutive accesses. Reset-aware for mid-operation resets.
 `uvm_analysis_imp_decl(_core)
 `uvm_analysis_imp_decl(_tcm)
 `uvm_analysis_imp_decl(_bridge)
@@ -28,6 +28,18 @@ typedef enum int {
   RtDecerr,
   RtNone
 } top_route_e;
+
+typedef enum int {
+  TrSame,
+  TrDtcmL2,
+  TrL2Dtcm,
+  TrDtcmPeriph,
+  TrPeriphDtcm,
+  TrL2Periph,
+  TrPeriphL2,
+  TrPeriphPeriph,
+  TrOther
+} top_route_trans_e;
 
 class top_route_scoreboard extends uvm_component;
 
@@ -45,11 +57,14 @@ class top_route_scoreboard extends uvm_component;
   int unsigned errors_seen;
 
   // Coverage
-  top_route_e target, prev_target;
-  bit         we, err;
-  int unsigned size;
+  top_route_e       target, prev_target;
+  bit               has_prev;
+  top_route_trans_e trans;
+  bit               we, err;
+  int unsigned      size;
 
   covergroup cg_bus;
+    option.per_instance = 1;
     cp_target: coverpoint target;
     cp_we:     coverpoint we;
     cp_size:   coverpoint size { bins b1 = {1}; bins b2 = {2}; bins b4 = {4}; }
@@ -62,13 +77,14 @@ class top_route_scoreboard extends uvm_component;
       illegal_bins mem_err = binsof(cp_target) intersect {RtDtcm, RtL2} && binsof(cp_err) intersect {1};
       illegal_bins none_ok = binsof(cp_target) intersect {RtDecerr, RtNone} && binsof(cp_err) intersect {0};
     }
-    cp_change: coverpoint prev_target {
-      bins dtcm_l2     = (RtDtcm => RtL2);
-      bins l2_dtcm     = (RtL2 => RtDtcm);
-      bins dtcm_periph = (RtDtcm => RtTimer, RtDma, RtCoproc, RtGpio);
-      bins periph_dtcm = (RtTimer, RtDma, RtCoproc, RtGpio => RtDtcm);
-      bins l2_periph   = (RtL2 => RtTimer, RtDma, RtCoproc, RtGpio);
-      bins periph_l2   = (RtTimer, RtDma, RtCoproc, RtGpio => RtL2);
+    cp_change: coverpoint trans {
+      bins dtcm_l2       = {TrDtcmL2};
+      bins l2_dtcm       = {TrL2Dtcm};
+      bins dtcm_periph   = {TrDtcmPeriph};
+      bins periph_dtcm   = {TrPeriphDtcm};
+      bins l2_periph     = {TrL2Periph};
+      bins periph_l2     = {TrPeriphL2};
+      bins periph_periph = {TrPeriphPeriph};
     }
   endgroup
 
@@ -77,6 +93,7 @@ class top_route_scoreboard extends uvm_component;
   function new(string name, uvm_component parent);
     super.new(name, parent);
     cg_bus = new();
+    cg_bus.set_inst_name({get_full_name(), ".cg_bus"});
   endfunction
 
   function void build_phase(uvm_phase phase);
@@ -84,6 +101,33 @@ class top_route_scoreboard extends uvm_component;
     core_export = new("core_export", this);
     dtcm_export = new("dtcm_export", this);
     axi_export  = new("axi_export", this);
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    forever begin
+      @(negedge cfg.tb_vif.rst_n);
+      foreach (exp_q[r]) exp_q[r].delete();
+      dtcm_q.delete();
+      axi_q.delete();
+      foreach (periph_q[p]) periph_q[p].delete();
+      has_prev = 1'b0;
+    end
+  endtask
+
+  static function bit is_periph(top_route_e r);
+    return (r == RtTimer || r == RtDma || r == RtCoproc || r == RtGpio);
+  endfunction
+
+  static function top_route_trans_e classify_trans(top_route_e a, top_route_e b);
+    if (a == b) return TrSame;
+    if (a == RtDtcm && b == RtL2)        return TrDtcmL2;
+    if (a == RtL2   && b == RtDtcm)      return TrL2Dtcm;
+    if (a == RtDtcm && is_periph(b))     return TrDtcmPeriph;
+    if (is_periph(a) && b == RtDtcm)     return TrPeriphDtcm;
+    if (a == RtL2   && is_periph(b))     return TrL2Periph;
+    if (is_periph(a) && b == RtL2)       return TrPeriphL2;
+    if (is_periph(a) && is_periph(b))    return TrPeriphPeriph;
+    return TrOther;
   endfunction
 
   static function top_route_e route(bit [31:0] a);
@@ -114,8 +158,10 @@ class top_route_scoreboard extends uvm_component;
     we     = t.we;
     err    = t.err;
     size   = t.size();
+    trans  = has_prev ? classify_trans(prev_target, r) : TrOther;
     if (cfg.has_coverage) cg_bus.sample();
     prev_target = r;
+    has_prev    = 1'b1;
     if (r == RtDecerr || r == RtNone) begin
       if (!t.err) begin
         `uvm_error("ROUTE", $sformatf("%s: no target there (%s), but no err", t.convert2string(),
@@ -235,6 +281,9 @@ class top_route_scoreboard extends uvm_component;
       s = {s, $sformatf(" %s %0d", e.name(), accesses[r])};
     end
     `uvm_info("ROUTE", $sformatf("core accesses:%s; %0d answered err", s, errors_seen), UVM_LOW)
+    if (cfg.has_coverage) begin
+      `uvm_info("COV", $sformatf("cg_bus %.1f %%", cg_bus.get_coverage()), UVM_LOW)
+    end
   endfunction
 
 endclass

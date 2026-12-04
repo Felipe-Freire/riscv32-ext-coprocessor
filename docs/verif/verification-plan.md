@@ -7,9 +7,9 @@ CEPEDI — CI Digital · Digital Systems Skills Development Program
 
 | Document | Verification Plan |
 |----------|-------------------|
-| Version  | 0.3 |
-| Date     | 28/11/2026 |
-| Baseline | Project files (`rtl/`, `verif/`, `sw/`, `syn/`) as of 28/11/2026, with `soc_top` integrated |
+| Version  | 0.4 |
+| Date     | 03/12/2026 |
+| Baseline | Project files (`rtl/`, `verif/`, `sw/`, `syn/`) as of 03/12/2026, with full `soc_top` UVM environment and coverage closure setup |
 
 > The figures are in [`figures/`](figures/) in draw.io format and can be edited in diagrams.net or in the Draw.io extension for VS Code.
 
@@ -36,6 +36,7 @@ CEPEDI — CI Digital · Digital Systems Skills Development Program
 | 0.1 | 13/11/2026 | Initial version: introduction, DUTs, targets, test plan, coverage and preliminary schedule. |
 | 0.2 | 14/11/2026 | Document refactoring to make it more readable. Correction of the models to match the current state of the project. |
 | 0.3 | 28/11/2026 | `soc_top` integrated (Boot ROM, fetch demux, GPIO, memories on OpenRAM macros). Status, tools and paths updated to the repository (`verif/`, the C++ coprocessor model, Spike from `make riscv-tools`, the retirement monitor in place of RVFI). GPIO features and SYS-08 (end of test on the pins) added; SYS-07 and G10 rewritten without a LEC tool; Table 7 points to the real tests and regression lists. |
+| 0.4 | 03/12/2026 | Top-level verification environment completed assuming block-validated core, DMA and coprocessor (system focus on dataflow, configuration, routing, error handling, CDC, mid-run reset and external pins). Added SYS-09 to SYS-15, `top_dma_scoreboard` (connecting `dma_axi_agt`), `top_obi_coverage`, `top_gpio_monitor`, BUSY-aware `top_reg_predictor`, reset-aware scoreboards and Spike cosim, `soc_top_sva`, external stimulus objects (`verif/uvm/top/seq/`), 7 new `soc_*` tests (T36–T42), `top.ccf` coverage configuration (excluding vendor IP and enabling parameterized RTL modules), and enhanced IMC reporting. |
 
 ---
 
@@ -157,7 +158,7 @@ Timing and area (covered by synthesis and STA); power; physical verification; fo
 | Buses (`bus_top`) | complete: data-port demux, two bridges, 2×2 AXI4 and 1×4 AXI4-Lite crossbars (PULP IP) | Directed and random TBs (`tb_soc_pkg`, `tb_bus_*`), `bus_obi_sva`. |
 | Memories and `prim_` | complete: TCMs, L2 banks, Boot ROM, fetch demux, on generic arrays or OpenRAM macros (`MEM_TECH`) | Directed TBs on both primitives; `fetch_sva`. |
 | Timer, GPIO | complete | Directed TBs (`tb_periph_timer` with a cycle-exact reference, `tb_periph_gpio`). |
-| `soc_top` | integrated and synthesized | [`verif/uvm/top`](../../verif/uvm/top/README.md): 10 tests (T27–T32 and more), every `sw/tests` program, Spike in lock-step. |
+| `soc_top` | integrated and synthesized | [`verif/uvm/top`](../../verif/uvm/top/README.md): 17 tests (T27–T42), every `sw/tests` program, Spike in lock-step (reset-aware), passive monitors on all internal buses including DMA AXI4, 14 covergroups, `soc_top_sva`, external GPIO/reset stimulus (`seq/`), `top.ccf` + IMC merge. |
 
 ### 1.5 Environment and tools
 
@@ -303,6 +304,13 @@ Timing and area (covered by synthesis and STA); power; physical verification; fo
 | SYS-06 | Co-simulation on the SoC | Spike tracks the core on `soc_top` in lock-step, in every system test: MMIO and L2 reads are forced into Spike, exceptions and interrupts at the commit where the core takes them. | M | M |
 | SYS-07 | Netlist | The system tests pass on the netlist of `soc_top` without and with SDF (slow corner); STA clean at typical, reported at slow. *Changed in v0.3:* without Conformal LEC, equivalence is by simulation (G10). | G | H |
 | SYS-08 | End of test on the pins | Every program ends with `GPIO_OUT = 0x8000_0000 \| code`, 0 for a pass; a trap nobody handles ends from the Boot ROM handler with `0x8BAD_0000 \| mcause`; the same tests decide pass or fail at RTL and at gate level. | D | H |
+| SYS-09 | DMA error handling & recovery | DMA channels 0, 1 and 2 accessing addresses outside the L2 receive `DECERR` without reaching any L2 bank, set `STATUS.ERR`, raise `MEIP` only when `IRQ_EN=1` (holding it until all errored channels are cleared), and recover cleanly to run a valid matmul. | D, M, A, C | H |
+| SYS-10 | Mid-operation async reset | Asynchronous `rst_ni` asserted mid-job (while core, DMA and coprocessor are active across load/drain/output phases) resets all peripherals/FSMs cleanly, reboots from Boot ROM (`0x0000_0000`) with Spike recreated in lock-step, and executes a clean post-reset matmul. | D, R, M, C | H |
+| SYS-11 | Interrupt priority, masking & blocking | Simultaneous `MEIP` + `MTIP` takes external first (`MEI > MTI`), followed immediately by `MTIP` upon `MRET` (`CORE-22`); masked rises per source trigger once unmasked; interrupts arriving during dense L2 traffic exercise `irq_allowed=0` blocking (`CORE-21`) and latency bins. | D, A, M, C | H |
+| SYS-12 | SoC CDC & coprocessor flow stress | End-to-end `soc_top` runs across `clk_acc_i / clk_i` ratios from 1:4 (`2.5 ns`) to 4:1 (`40 ns`) and 1:1 (`10 ns`), multi-dimension back-to-back jobs across the full 3×3 tile grid and `K` bins (`1`, `2..7`, `8..64`, `65..65534`, `65535` via `STRIDE=0`), early A/B streams before `START`, coprocessor register accesses/writes while `BUSY`, and C backpressure under L2 Bank 1 contention. | D, R, M, C | H |
+| SYS-13 | Full interconnect & DMA 3D stress | Byte/halfword/word accesses on D-TCM, all 4 L2 128-bit lanes of both banks, and all 4 peripherals; `SLVERR` read/write on Timer, DMA, Coprocessor and GPIO; direct back-to-back target transitions (`L2 <-> Periph`, `Periph <-> Periph`); DMA zero-length starts, 4 KiB burst boundary splitting on all 3 channels, 3D strides/counts, `IRQ_EN` on Ch0/Ch1, and DMA `BUSY` write protection. | D, A, M, C | H |
+| SYS-14 | External GPIO stimulus & synchronizer | Active asynchronous external patterns driven onto `gpio_i` (`gpio_drive=1`, off-clock) are cleanly synchronized by the 2-FF synchronizer and read stably via `GPIO_IN`, checked together with pin-level `gpio_o` verification. | D, R, C | M |
+| SYS-15 | OpenRAM macro RTL integration | System tests (`soc_boot`, `soc_matmul_irq`, `soc_dma_3d`) pass on `soc_top` RTL compiled with OpenRAM macro behavioral models (`MEM_TECH=openram45`). | D, M | H |
 
 ### 2.2 Stimulus strategies
 
@@ -319,11 +327,11 @@ The plan combines six strategies, from the most controlled to the broadest.
 
 - **Spike co-simulation:** at each retired instruction, the retirement monitor delivers `pc`, instruction, `rd` and written value, memory access and trap. Spike executes the same instruction and compares. Interrupts reach Spike through `mip` when the core takes them; reads of `mcycle` and of MMIO (and of the L2, shared with the DMA) have their value forced into Spike.
 - **Coprocessor scoreboard:** compares each word of the C stream with the C++ model and reports the first mismatch with tile, row and column; on `soc_top` the same scoreboard watches the streams between the DMA and the coprocessor.
-- **DMA checks:** the DMA testbenches compute the address and burst sequence of each channel from the registers and compare the AXI4 traffic; on `soc_top` every DMA beat goes through the memory scoreboard (data against the shadow of the L2) and the coprocessor scoreboard (stream contents). *Changed in v0.3:* there is no separate UVM DMA predictor.
-- **Routing and memory scoreboards (`soc_top`):** each core access at the port its address decodes to, unchanged, with that port's answer; the D-TCM and the L2 against a byte shadow, every read and, at the end, the whole contents.
-- **RAL:** `mirror` and `check` of the timer, DMA and GPIO registers through `uvm_reg_predictor` on the AXI4-Lite monitors; the coprocessor registers against its model.
-- **SVA assertions (in the agent interfaces and via `bind`):** OBI, AXI4, AXI4-Lite and AXI4-Stream protocols; the fetch port contract (`fetch_sva`); interrupts taken in time and only for a high line; `instr_req_o == ~stall`; a redirect implies an invalid IF/ID in the next cycle; a trap flushes ID/EX and EX/MEM; no `data_req_o` with `trap_i`; `mem_op_not_control`; ID target equal to the `rv32_imm_gen` one (P6); one job start and one job end per crossing in the coprocessor; no X on outputs after reset.
-- **End-of-test checks:** `tohost`, or the code on `gpio_o` (SYS-08); contents of C in the L2; no outstanding transactions in the agents; coprocessor FIFOs empty.
+- **DMA checks:** the DMA testbenches compute the address and burst sequence of each channel from the registers and compare the AXI4 traffic; on `soc_top`, `top_dma_scoreboard` connects `dma_axi_agt`, both L2 bank monitors (filtered by master ID MSB), `periph_agt[DMA]` and `core_axi_agt` to check DMA→L2 routing (address, length, size, burst, data, strobes), `DECERR` outside the L2, 4 KiB boundary splitting, `BUSY` write-protection, Core×DMA bank overlap, and `cg_dma_*` coverage. Every DMA beat also goes through `top_mem_scoreboard` and `coproc_scoreboard`.
+- **Routing, memory and GPIO scoreboards (`soc_top`):** `top_route_scoreboard` checks each core access at the port its address decodes to, unchanged, with that port's answer; `top_mem_scoreboard` checks the D-TCM and the L2 against a byte shadow, every read and, at the end, the whole contents through the backdoor; `top_gpio_monitor` checks `gpio_o` pin updates and SLVERR preservation against the GPIO AXI4-Lite port. All scoreboards and `top_cosim` are reset-aware across mid-operation resets.
+- **RAL:** `mirror` and `check` of the timer, DMA (byte-granular fields) and GPIO registers through `top_reg_predictor` (extending `uvm_reg_predictor` to honor DMA `BUSY` write-ignore semantics) on the AXI4-Lite monitors; the coprocessor registers against its C++ model.
+- **SVA assertions (in the agent interfaces and via `bind`):** OBI, AXI4, AXI4-Lite and AXI4-Stream protocols; the fetch port contract (`fetch_sva`); interrupts taken in time, only for a high line, with `MEI > MTI` priority and no X (`top_irq_if`); `soc_top_sva` bound to `soc_top`, `periph_timer` and `dma_regs` (no X on `gpio_o`/`irq_*` after reset, L2 banks always `OKAY`, DMA errors strictly `DECERR`, cycle-exact timer `mtime >= mtimecmp` and DMA `irq_o == |(irq_en & (done | err))`); `coproc_top` CDC start/done assertions; `prim_ram_1p` access checks.
+- **End-of-test checks:** `tohost`, or the code on `gpio_o` (SYS-08); contents of C in the L2; zero outstanding transactions in OBI, AXI4 and AXI4-Lite agents (`check_phase`); coprocessor FIFOs empty and idle; DMA channels idle.
 
 ### 2.3 Coverage model
 
@@ -336,16 +344,23 @@ The plan combines six strategies, from the most controlled to the broadest.
 | `cg_hazard` | operand source (register file, EX/MEM, MEM/WB, write-through) × operand (`rs1`, `rs2`, store, CSR); load-use; CSR-use; stall avoided by `rs*_ren`. |
 | `cg_branch` | predicted × resolved (taken, not taken); JAL; JALR; simultaneous redirects (trap+EX, EX+ID, trap+ID); ID redirect during stall; immediate with bit 1 set. |
 | `cg_trap` | each `mcause`; interrupt arriving with each stage occupied; interrupt during freeze; with pending access; MRET with pending interrupt. |
-| `cg_obi` | `gnt` latency (0, 1, 2–4, > 4); `rvalid` latency; error on load and on store; response during another freeze. |
-| `cg_csr` | each CSR × operation (W, S, C) × form (register, immediate) × zero source. |
-| `cg_cop_cfg` | M/8 and N/8 (1, 2–4, > 4); K (1, 2–7, 8–64, > 64, maximum); one tile, one row of tiles, many tiles. |
-| `cg_cop_flow` | gap on A, on B, on both; `c_tready` low at each beat of the tile; clock ratio (faster, equal, slower); register access while `BUSY`; back-to-back jobs. |
-| `cg_dma` | `CNT1`, `CNT2` (1, small, large); stride 0; burst that would touch 4 KiB; `LEN` (bins); simultaneous channels; error on each channel; `IRQ_EN` × `DONE`/`ERR`. |
-| `cg_bus` | core target (D-TCM, L2, each peripheral, DECERR, unmapped) × read/write and × size; response (OKAY, error) per target; change of target between consecutive accesses. Core × DMA on the L2 is in `cg_sys` (concurrent traffic). |
-| `cg_irq` | line taken (timer, external); both pending; cycles from pending to taken; held back by an access in flight; line raised while masked. |
-| `cg_sys` | each `sw/tests` program; polling and interrupt; watchdog triggered; core accessing the L2 during the job; jobs per run. |
+| `cg_obi`, `cg_obi_l2_lanes` | `gnt` wait (`0`, `2` uncontended L2 write, `>=3` DMA-contended L2 write); `rvalid` wait (`1, 2–4, >=5`); `we × err` (load/store faults); all 7 legal `be` patterns; L2 128-bit lane (`0..3`) × access size (`1, 2, 4`) × `we` (`top_obi_coverage`). |
+| `cg_csr` | each CSR × operation (W, S, C) × form (register, immediate) × zero source (core level). |
+| `cg_cop_cfg` | M/8 and N/8 (`1, 2–4, >=5`); K (`1, 2–7, 8–64, 65–65534, 65535`); shape (`Single, Row, Column, Grid`); `M/8 × N/8` grid (`coproc_coverage`, `per_instance=1`). |
+| `cg_cop_flow` | gap on A, on B, on both; `c_tready` stalls; clock ratio (`faster, equal, slower`); register access while `BUSY`; early A/B beats before `START`; back-to-back consecutive jobs (`coproc_coverage`, `per_instance=1`). |
+| `cg_dma_cfg`, `cg_dma_axi`, `cg_dma_ctrl`, `cg_dma_misc`, `cg_dma_slverr` | channel (`0..2`), `CNT1`/`CNT2` (`0, 1, 2–4, >=5`), `STRIDE1`/`STRIDE2` (`0, >0`), `LEN` (`0, 1–64, 65–256, 257–1024, >1024`), 4 KiB crossing & burst splits, burst length (`1, 2–8, 9–15, 16`), simultaneous channels, `ch × DECERR`, `ch × IRQ_EN × {DONE, ERR}`, `BUSY` write attempts, DMA register `SLVERR`, Core×DMA bank overlap (`top_dma_scoreboard`). |
+| `cg_bus` | core target (`D-TCM, L2, Timer, DMA, Coproc, GPIO, DECERR, Unmapped`) × `we` and × size (`1, 2, 4`); response (`OKAY, err`) per target; consecutive target transitions (`dtcm<->l2`, `dtcm<->periph`, `l2<->periph`, `periph<->periph`) (`top_route_scoreboard`). |
+| `cg_irq` | line taken (`timer, external`); both pending (`MEI > MTI`); cycles from pending to taken (`0–1, 2–4, >=5`); held back by an access in flight (`blocked`); line raised while masked (per source); `MRET` immediate re-entry (`top_irq_monitor`). |
+| `cg_gpio`, `cg_gpio_strb` | `GPIO_OUT`/`GPIO_IN` R/W, `SLVERR` on `GPIO_IN` write and bad offsets, all 7 legal `WSTRB` patterns, loopback vs external stimulus (`top_gpio_monitor`). |
+| `cg_sys` | each `soc_*` program + generic programs; polling vs interrupt; watchdog fired; concurrent Core×DMA L2 traffic; jobs per run (`0, 1, >=2`); DMA error triggered; mid-run reset recovered; external GPIO stimulus; multi-dimension back-to-back; simultaneous IRQs; clock ratio profile (`<=0.35`, `fast`, `equal`, `slow`, `>=2.50`) (`top_coverage`). |
 
-Code coverage (line, branch, expression, FSM and toggle) is measured per block and merged in IMC. Exclusions, such as the `vendor/` IP and simulation-only code, are recorded with a justification in the repository.
+Code coverage (block, branch, expression, FSM and toggle) is configured via [`verif/uvm/top/top.ccf`](../../verif/uvm/top/top.ccf) and merged in IMC by [`scripts/sim/cov_merge.py`](../../scripts/sim/cov_merge.py) (`make regress BLOCK=top TIER=nightly COV=1`). Key coverage configuration rules and justified exclusions:
+
+- **In-house RTL focus:** code coverage is enabled strictly on the project's RTL modules (`soc_top`, `rv32_*`, `coproc_*`, `dma_*`, `bus_*`, `mem_*`, `periph_*`, `prim_*`).
+- **Parameterized RTL modules:** `set_parameterized_module_coverage -all_parameters` is enabled so type-parameterized modules (`dma_top`, `dma_regs`, `periph_timer`, `periph_gpio`) are scored rather than skipped by Xcelium's default.
+- **Justified exclusions:** third-party PULP IP (`vendor/axi`, `vendor/common_cells`), testbench modules/interfaces and bound SVA modules are excluded from code coverage per [Section 1.3.3](#133-out-of-scope-non-functional-requirements); functional coverage (covergroups with `per_instance=1` and all SVA assertions) stays enabled everywhere.
+- **IMC outputs:** each merge generates `merged/`, `summary.txt`, `dut_summary.txt` (cumulative summary of `tb_top.dut`, its subsystems and `uvm_test_top.env`), `functional.txt`, `uncovered.txt`, `assertions.txt` and `html/`.
+- **Measured `top/nightly` baseline (`COV=1`, 66/67 pass, 1 open RTL bug in `dma_regs.sv:115`):** `tb_top.dut` achieves **98.24% Block** (1903/1937; 98.70% excluding the read-only I-TCM write path), **98.22% Branch** (1437/1463), **98.71% Expression** (229/232), **97.56% FSM** (80/82), **86.32% Toggle**, and **99.06% Functional** (316/319 covergroup bins, 99.80% average — 13/14 covergroups at 100%, with the sole 3 uncovered bins being `cg_dma_cfg::{cp_len,cp_cnt1,cp_cnt2}::zero`, blocked by the `dma_regs.sv:115` bug exposed by T37b). All project-authored SVAs (`soc_top_sva`, `periph_timer_sva`, `dma_regs_sva`, `fetch_sva`, `bus_obi_sva`, `top_irq_if`, `obi_if`, `axis_if`) are at **100%**.
 
 ### 2.4 Summary of planned tests
 
@@ -395,7 +410,16 @@ Code coverage (line, branch, expression, FSM and toggle) is measured per block a
 | T32 | `soc_cosim` | E5 | SYS-06, G7 | `soc_cosim_test` over every `sw/tests` program, `top/nightly`; the lock-step also runs in every other system test |
 | T33 | `netlist_gls` | — | SYS-07 | `top/gls`, `core/gls`, `coproc/gls`; STA in `syn/` |
 | T34 | `soc_faults` | E5, E6 | BUS-01, BUS-03, CORE-17, CORE-18 | `soc_faults_test`, `top/smoke` |
-| T35 | `soc_timer`, `soc_gpio` | E5 | TMR-01, TMR-02, CORE-20, GPIO-01 to GPIO-03 | `soc_timer_test`, `soc_gpio_test`, `top/smoke` |
+| T35 | `soc_timer`, `soc_gpio` | E5 | TMR-01, TMR-02, CORE-20, GPIO-01 to GPIO-03 | `soc_timer_test`, `soc_gpio_test`, `top/smoke`, `top/nightly` |
+| T36 | `soc_dma_err` | E5, E6 | SYS-09, DMA-05, DMA-06 | `soc_dma_err_test`, `top/smoke`, `top/nightly` |
+| T37 | `soc_dma_3d` | E5, E6 | SYS-13, DMA-01 to DMA-03, DMA-06 | `soc_dma_3d_test`, `top/smoke`, `top/nightly` |
+| T37b | `soc_dma_zero_len` | E5, E6 | SYS-13, DMA-01, DMA-02 | `soc_dma_zero_len_test`, `top/smoke`, `top/nightly` *(currently fails, exposing open RTL bug in `rtl/dma/dma_regs.sv:115`)* |
+| T38 | `soc_bus_stress` | E5, E6 | SYS-13, BUS-01 to BUS-03, COP-01 | `soc_bus_stress_test`, `top/smoke`, `top/nightly` |
+| T39 | `soc_irq_stress` | E5 | SYS-11, CORE-20 to CORE-22, TMR-02, DMA-06 | `soc_irq_stress_test`, `top/smoke`, `top/nightly` |
+| T40 | `soc_cop_stress` | E5, E4 | SYS-12, COP-02 to COP-08 | `soc_cop_stress_test` (`+ACC_PERIOD=2.5/10/40`, `+BIG_K`), `top/smoke`, `top/nightly` |
+| T41 | `soc_reset` | E5, E6 | SYS-10, COP-09, CORE-01 | `soc_reset_test` (`+RST_DELAY`), `top/smoke`, `top/nightly`, `top/gls` |
+| T42 | `soc_gpio_ext` | E5, E4 | SYS-14, GPIO-01, GPIO-02 | `soc_gpio_ext_test` (`top_gpio_ext_stim`), `top/smoke`, `top/nightly`, `top/gls` |
+| T43 | `soc_openram45` | E5 | SYS-15, BUS-06 | `soc_boot_test`, `soc_matmul_irq_test`, `soc_dma_3d_test` with `MEM_TECH=openram45`, `top/nightly` |
 
 `<block>/<tier>` is `verif/regress/<block>/<tier>.list`, run with `make regress BLOCK=<block> TIER=<tier>`.
 
@@ -403,7 +427,7 @@ Code coverage (line, branch, expression, FSM and toggle) is measured per block a
 
 ## 3. Preliminary schedule
 
-10-week schedule starting on 16/11/2026, not counting the break from 21/12/2026 to 01/01/2027. *Status at v0.3 (28/11/2026):* the RTL of every block and `soc_top` is complete; the system environment and the M4 flow (end-to-end matmul by polling and by interrupt) run ahead of the schedule, while T05 (riscv-arch-test), T12 and T18 (performance), coverage closure in IMC and CDC remain. The order follows the RTL status ([Table 4](#tab-status)): core and coprocessor first, because they already exist; DMA, buses, memories and timer as the RTL is delivered. Milestones M1 to M4 coincide with project versions v0.2 to v0.4. Dates to be adjusted with the advisor.
+10-week schedule starting on 16/11/2026, not counting the break from 21/12/2026 to 01/01/2027. *Status at v0.4 (03/12/2026):* the RTL of every block and `soc_top` is complete; the system UVM environment (`verif/uvm/top`) is complete and validated on Xcelium + IMC with 18 tests (T27–T43 incl. T37b), 14 covergroups, `top_dma_scoreboard`, `top_obi_coverage`, `top_gpio_monitor`, `soc_top_sva`, reset-aware Spike co-simulation, external stimulus sequences, and Xcelium/IMC coverage closure infrastructure (`top.ccf`, `cov_merge.py`). The full `top/nightly` regression (`COV=1`, 67 runs) passed 66/67 runs, reaching 99.06% functional coverage (316/319 bins; 100% excluding the 3 bins blocked by the open RTL bug in `rtl/dma/dma_regs.sv:115` exposed by `soc_dma_zero_len_test`) and >97.5% block/branch/expression/FSM coverage on `tb_top.dut`. Remaining project-wide items are the RTL fix for `dma_regs.sv:115` (plus re-running `soc_dma_zero_len_test`), full `top/gls` SDF sign-off, T05 (`riscv-arch-test`), and block-level performance tests T12/T18. The order follows the RTL status ([Table 4](#tab-status)): core and coprocessor first, because they already exist; DMA, buses, memories and timer as the RTL is delivered. Milestones M1 to M4 coincide with project versions v0.2 to v0.4. Dates to be adjusted with the advisor.
 
 <a id="fig-gantt"></a>
 **Figure 3 —** Preliminary schedule (W1 = week of 16/11/2026; "Break" = year-end break).

@@ -1,13 +1,17 @@
-// Environment of soc_top (verif/uvm/top/README.md). Every agent is passive: the core runs the
-// program, and the environment watches the internal ports and checks the data flow.
+// Environment of soc_top (verif/uvm/top/README.md). Every bus agent is passive: the core runs the
+// program, and the environment watches the internal ports and checks the data flow:
 //
 //   core_obi -> route_scb <- dtcm_obi, core_axi, periph[*]   routing of every core access
+//   core_obi -> obi_cov                                      OBI latency, BE, L2 lanes (cg_obi)
+//   dma_axi, l2_axi[*], periph[DMA], core_axi -> dma_scb     DMA->L2/DECERR routing & cg_dma
 //   dtcm_obi, l2_axi[*] -> mem_scb                           D-TCM and L2 against their shadow
 //   fetch_mon                                                instructions against ROM and image
-//   periph[COPROC], a, b, c -> cop_scb (verif/uvm/coproc)     the coprocessor against its model
+//   periph[COPROC], a, b, c -> cop_scb (verif/uvm/coproc)    the coprocessor against its model
 //   periph[TIMER, DMA, GPIO] -> predictor -> regmodel        register reads against the mirror
+//   periph[GPIO] + tb_vif pins -> gpio_mon                   pin checks & cg_gpio
 //   retire -> cosim                                          the core against Spike, lock-step
-//   irq_mon, route_scb.cg_bus, cov.cg_sys, cop_cov           coverage
+//   irq_mon, route_scb.cg_bus, dma_scb.cg_dma_*, obi_cov,
+//   gpio_mon, cov.cg_sys, cop_cov                            functional coverage
 // At gate level only the pins remain, and the test checks the end of the run alone.
 class top_env extends uvm_env;
 
@@ -22,12 +26,15 @@ class top_env extends uvm_env;
   top_irq_monitor      irq_mon;
   top_mem_scoreboard   mem_scb;
   top_route_scoreboard route_scb;
+  top_dma_scoreboard   dma_scb;
+  top_obi_coverage     obi_cov;
+  top_gpio_monitor     gpio_mon;
   top_periph_tap       periph_tap[soc_pkg::CTRL_NUM_SLV];
   coproc_scoreboard    cop_scb;
   coproc_coverage      cop_cov;
   top_reg_block        regmodel;
   axil_reg_adapter     adapter;
-  uvm_reg_predictor #(axil_item) predictor;
+  top_reg_predictor    predictor;
   top_cosim            cosim;
   top_coverage         cov;
 
@@ -80,14 +87,22 @@ class top_env extends uvm_env;
     mem_scb.cfg   = cfg;
     route_scb     = top_route_scoreboard::type_id::create("route_scb", this);
     route_scb.cfg = cfg;
+    dma_scb       = top_dma_scoreboard::type_id::create("dma_scb", this);
+    dma_scb.cfg   = cfg;
+    obi_cov       = top_obi_coverage::type_id::create("obi_cov", this);
+    obi_cov.cfg   = cfg;
+    gpio_mon      = top_gpio_monitor::type_id::create("gpio_mon", this);
+    gpio_mon.cfg  = cfg;
     cop_scb       = coproc_scoreboard::type_id::create("cop_scb", this);
     cop_scb.cfg   = cfg.cop_cfg;
     if (cfg.has_coverage) cop_cov = coproc_coverage::type_id::create("cop_cov", this);
 
     regmodel = top_reg_block::type_id::create("regmodel");
     regmodel.build();
-    adapter   = axil_reg_adapter::type_id::create("adapter");
-    predictor = uvm_reg_predictor #(axil_item)::type_id::create("predictor", this);
+    regmodel.reset();
+    adapter       = axil_reg_adapter::type_id::create("adapter");
+    predictor     = top_reg_predictor::type_id::create("predictor", this);
+    predictor.cfg = cfg;
 
     if (cfg.has_cosim) begin
       cosim     = top_cosim::type_id::create("cosim", this);
@@ -98,14 +113,22 @@ class top_env extends uvm_env;
   function void connect_phase(uvm_phase phase);
     if (cfg.gls) return;
     core_obi_agt.mon.ap.connect(route_scb.core_export);
+    core_obi_agt.mon.ap.connect(obi_cov.analysis_export);
     dtcm_obi_agt.mon.ap.connect(route_scb.dtcm_export);
     dtcm_obi_agt.mon.ap.connect(mem_scb.dtcm_export);
     core_axi_agt.mon.ap.connect(route_scb.axi_export);
+    core_axi_agt.mon.ap.connect(dma_scb.core_axi_export);
+    dma_axi_agt.mon.ap.connect(dma_scb.dma_axi_export);
+    l2_axi_agt[0].mon.ap.connect(dma_scb.l2_0_export);
+    l2_axi_agt[1].mon.ap.connect(dma_scb.l2_1_export);
     foreach (l2_axi_agt[b]) l2_axi_agt[b].mon.ap.connect(mem_scb.l2_export);
     foreach (periph_agt[p]) begin
       periph_tap[p].scb = route_scb;
       periph_agt[p].mon.ap.connect(periph_tap[p].analysis_export);
     end
+
+    periph_agt[soc_pkg::CTRL_SLV_DMA].mon.ap.connect(dma_scb.dma_reg_export);
+    periph_agt[soc_pkg::CTRL_SLV_GPIO].mon.ap.connect(gpio_mon.analysis_export);
 
     periph_agt[soc_pkg::CTRL_SLV_COPROC].mon.ap.connect(cop_scb.reg_export);
     a_agt.mon.ap.connect(cop_scb.a_export);
@@ -118,6 +141,32 @@ class top_env extends uvm_env;
     periph_agt[soc_pkg::CTRL_SLV_TIMER].mon.ap.connect(predictor.bus_in);
     periph_agt[soc_pkg::CTRL_SLV_DMA].mon.ap.connect(predictor.bus_in);
     periph_agt[soc_pkg::CTRL_SLV_GPIO].mon.ap.connect(predictor.bus_in);
+  endfunction
+
+  // Keep RAL mirror synchronized across mid-operation resets.
+  task run_phase(uvm_phase phase);
+    if (cfg.gls) return;
+    forever begin
+      @(negedge cfg.tb_vif.rst_n);
+      regmodel.reset();
+    end
+  endtask
+
+  // End-of-test quiescent check (verification plan 2.2.1): coprocessor FIFOs empty and DMA idle.
+  function void check_phase(uvm_phase phase);
+    if (cfg.gls) return;
+    if (!cfg.tb_vif.cop_a_empty || !cfg.tb_vif.cop_b_empty || !cfg.tb_vif.cop_c_empty) begin
+      `uvm_error("TOP_ENV", $sformatf("Coprocessor FIFOs not empty at end (empty A=%b B=%b C=%b)",
+                                      cfg.tb_vif.cop_a_empty, cfg.tb_vif.cop_b_empty,
+                                      cfg.tb_vif.cop_c_empty))
+    end
+    if (cfg.tb_vif.cop_busy) begin
+      `uvm_error("TOP_ENV", "Coprocessor still BUSY at end of test")
+    end
+    if (cfg.tb_vif.dma_busy != 3'b000) begin
+      `uvm_error("TOP_ENV", $sformatf("DMA channels still BUSY at end of test (busy=%3b)",
+                                      cfg.tb_vif.dma_busy))
+    end
   endfunction
 
   // The test has loaded the images into the DUT: the shadows and Spike start from them.

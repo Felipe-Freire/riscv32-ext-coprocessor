@@ -4,6 +4,7 @@ class obi_monitor extends uvm_monitor;
 
   obi_agent_cfg                 cfg;
   uvm_analysis_port #(obi_item) ap;
+  obi_item                      pending[$];
 
   `uvm_component_utils(obi_monitor)
 
@@ -17,7 +18,7 @@ class obi_monitor extends uvm_monitor;
   endfunction
 
   task run_phase(uvm_phase phase);
-    obi_item     pending[$], t;
+    obi_item     t;
     int unsigned wait_gnt = 0;
     forever begin
       @(cfg.vif.cb);
@@ -56,5 +57,13 @@ class obi_monitor extends uvm_monitor;
       end
     end
   endtask
+
+  // Accesses still outstanding at the end: the port never answered everything it granted.
+  function void check_phase(uvm_phase phase);
+    if (pending.size() != 0) begin
+      `uvm_error("OBI_MON", $sformatf("%s: %0d access(es) still outstanding at the end",
+                                      get_full_name(), pending.size()))
+    end
+  endfunction
 
 endclass

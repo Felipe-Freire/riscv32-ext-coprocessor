@@ -109,11 +109,13 @@ Simulation
   TB                    Directed testbench verif/unit/<block>/<TB>.sv
   UVM, TEST             UVM environment verif/uvm/<UVM>/ and its test class
   SEED                  Random seed, or random (default: 1)
+  TAG                   Optional run-directory / covtest tag (avoids collisions with PLUSARGS)
   VERBOSITY             UVM verbosity (default: UVM_MEDIUM)
   PLUSARGS              Extra plusargs, e.g. PLUSARGS="+JOBS=10 +BIG_K"
   WAVES=1               Record every signal to waves.shm (open with simvision)
   GUI=1                 Run inside SimVision
   COV=1                 Collect code and functional coverage
+  COV_FILE              Xcelium coverage config file (.ccf; default: verif/uvm/<block>/<block>.ccf)
   XRUN_OPTS             Extra xrun options
   GLS=1                 Gate level, what gls does; with SDF=1, the delays of SDF_FILE
   SDF_FILE              SDF to annotate (default: the one make syn wrote for TOP)

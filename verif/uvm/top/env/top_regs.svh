@@ -1,5 +1,5 @@
 // Register model of the timer, the DMA and the GPIO of soc_top (rtl/periph/README.md,
-// rtl/dma/README.md), kept by uvm_reg_predictor from the AXI4-Lite monitors on their ports: every
+// rtl/dma/README.md), kept by top_reg_predictor from the AXI4-Lite monitors on their ports: every
 // read of a field that is not volatile is checked against the mirror (check_on_read). The
 // coprocessor registers are not here: coproc_scoreboard checks each access to them against its
 // model. Registers software may write by byte are made of byte fields, which the predictor updates
@@ -63,7 +63,7 @@ class top_reg_block extends uvm_reg_block;
       uvm_reg_addr_t base = soc_pkg::DMA_BASE - soc_pkg::TIMER_BASE + 'h20 * ch;
       foreach (DmaCfgRegs[i]) begin
         r = add_reg(map, $sformatf("dma%0d_%s", ch, DmaCfgRegs[i]), base + 4 * i);
-        r.make_field("value", 32, 0, "RW", 0, '0);
+        r.make_bytes("RW", 0, '0);
       end
       r = add_reg(map, $sformatf("dma%0d_ctrl", ch), base + 'h18);
       r.make_field("start", 1, 0, "WO", 0, 0);
@@ -81,6 +81,51 @@ class top_reg_block extends uvm_reg_block;
 
     map.set_check_on_read(1);
     lock_model();
+  endfunction
+
+endclass
+
+// Predictor aware of DMA BUSY write-protection (DMA-01): writes to a busy DMA channel's
+// configuration/CTRL registers complete with OKAY on AXI4-Lite but are ignored by dma_regs.sv,
+// so they must not update the RAL mirror.
+class top_reg_predictor extends uvm_reg_predictor #(axil_item);
+
+  top_env_cfg cfg;
+  bit [2:0]   wr_busy_q[$];
+
+  `uvm_component_utils(top_reg_predictor)
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    virtual axil_if dma_vif;
+    if (cfg == null || cfg.tb_vif == null || cfg.periph_cfg[soc_pkg::CTRL_SLV_DMA] == null) return;
+    dma_vif = cfg.periph_cfg[soc_pkg::CTRL_SLV_DMA].vif;
+    forever begin
+      @(dma_vif.cb);
+      if (dma_vif.cb.rst_ni !== 1'b1 || dma_vif.rst_ni !== 1'b1) begin
+        wr_busy_q.delete();
+      end else if (dma_vif.cb.awvalid && dma_vif.cb.awready) begin
+        wr_busy_q.push_back(cfg.tb_vif.cb.dma_busy);
+      end
+    end
+  endtask
+
+  virtual function void write(axil_item tr);
+    if (tr.kind == AxilWrite &&
+        tr.addr >= soc_pkg::DMA_BASE && tr.addr < soc_pkg::DMA_BASE + 32'h1000) begin
+      bit [2:0]    busy_at_wr = (wr_busy_q.size() != 0) ? wr_busy_q.pop_front() : 3'b000;
+      bit [11:0]   off        = {tr.addr[11:2], 2'b00};
+      int unsigned ch         = off[6:5];
+      bit [4:0]    reg_off    = off[4:0];
+      if (tr.resp == 2'b00 && off[11:7] == 5'd0 && ch < 3 && reg_off != 5'h1C && busy_at_wr[ch]) begin
+        // Ignored by RTL while channel was BUSY at wr_fire: keep the previous mirror value.
+        return;
+      end
+    end
+    super.write(tr);
   endfunction
 
 endclass

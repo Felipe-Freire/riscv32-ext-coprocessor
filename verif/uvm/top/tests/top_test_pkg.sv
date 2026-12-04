@@ -24,5 +24,13 @@ package top_test_pkg;
   `include "soc_matmul_irq_test.svh"
   `include "soc_watchdog_test.svh"
   `include "soc_concurrent_test.svh"
+  `include "soc_dma_err_test.svh"
+  `include "soc_dma_3d_test.svh"
+  `include "soc_dma_zero_len_test.svh"
+  `include "soc_bus_stress_test.svh"
+  `include "soc_irq_stress_test.svh"
+  `include "soc_cop_stress_test.svh"
+  `include "soc_reset_test.svh"
+  `include "soc_gpio_ext_test.svh"
 
 endpackage

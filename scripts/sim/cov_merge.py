@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Merge the coverage of xrun runs in IMC, then write a summary and an HTML report.
+"""Merge the coverage of xrun runs in IMC, then write summary, functional, and HTML reports.
 
-Usage: cov_merge.py --out DIR <run dir> [<run dir> ...]
+Usage: cov_merge.py --out DIR [--refine FILE] <run dir> [<run dir> ...]
 
 Called by `make regress COV=1` with the run directories of the runs that passed, one call per
 block; can also be run by hand. Each run directory is a build/sim/xrun/<run>/ in which xrun wrote
@@ -9,10 +9,14 @@ cov_work/scope/<test>/ (-coverage all -covtest). The runs are merged with -initi
 so runs of different testbenches of the block (soc_top and bus_top, RTL and another MEM_TECH) add
 up instead of being dropped. Writes in DIR:
 
-    merged/        the merged database (imc -load DIR/merged opens it)
-    summary.txt    coverage per metric and instance
-    html/          the detailed report
-    imc.log        the log of IMC, and merge.tcl, runs.txt, the commands and inputs it got
+    merged/          the merged database (imc -load DIR/merged opens it)
+    summary.txt      coverage per metric and instance
+    dut_summary.txt  coverage summary scoped to tb_top.dut (when present)
+    functional.txt   detailed covergroup / coverpoint / bin hit report
+    uncovered.txt    uncovered functional bins (closure checklist)
+    assertions.txt   SVA assertion coverage summary
+    html/            the detailed HTML report
+    imc.log          the log of IMC, and merge.tcl, runs.txt, the commands and inputs it got
 
 Exits 1 when no run has coverage or IMC fails.
 """
@@ -30,10 +34,26 @@ def test_dirs(run_dir):
                   if os.path.isdir(d) and not os.path.basename(d).startswith("icc"))
 
 
+def print_brief_summary(out):
+    """Print top-level lines from dut_summary.txt / summary.txt and covergroup totals."""
+    for label, fname in (("DUT", "dut_summary.txt"), ("All", "summary.txt")):
+        path = os.path.join(out, fname)
+        if not os.path.isfile(path):
+            continue
+        with open(path, errors="replace") as f:
+            lines = [l.rstrip() for l in f if l.strip()]
+        if lines:
+            print(f"[cov] --- {label} summary ({os.path.relpath(path)}) ---")
+            for l in lines[:24]:
+                print(f"[cov]   {l}")
+            break
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("runs", nargs="+", help="run directories (build/sim/xrun/<run>/)")
     parser.add_argument("--out", required=True, help="output directory")
+    parser.add_argument("--refine", help="optional IMC refinement/exclusion file (.vRefine)")
     parser.add_argument("--imc", default=os.environ.get("IMC", "imc"), help="IMC executable")
     args = parser.parse_args()
 
@@ -53,12 +73,28 @@ def main():
     merged = os.path.join(out, "merged")
     with open(os.path.join(out, "runs.txt"), "w") as f:
         f.write("\n".join(tests) + "\n")
+
+    refine_cmd = ""
+    if args.refine and os.path.isfile(args.refine):
+        refine_cmd = f"load -refinement {os.path.abspath(args.refine)}\n"
+
     with open(os.path.join(out, "merge.tcl"), "w") as f:
-        f.write(f"merge -runfile {out}/runs.txt -out {merged} -overwrite -initial_model union_all\n"
-                f"load -run {merged}\n"
-                f"report -summary -inst -metrics all -out {out}/summary.txt\n"
-                f"report_metrics -out {out}/html -overwrite -detail -metrics all\n"
-                "exit\n")
+        f.write(
+            f"merge -runfile {out}/runs.txt -out {merged} -overwrite -initial_model union_all\n"
+            f"load -run {merged}\n"
+            f"{refine_cmd}"
+            f"report -summary -inst -metrics all -out {out}/summary.txt\n"
+            f"catch {{report -summary -inst -cumulative on -local off -metrics all -out {out}/dut_summary.txt "
+            f"tb_top.dut tb_top.dut.u_core tb_top.dut.u_bus tb_top.dut.u_dma tb_top.dut.u_coproc "
+            f"tb_top.dut.u_timer tb_top.dut.u_gpio tb_top.dut.u_fetch tb_top.dut.u_bootrom "
+            f"tb_top.dut.u_itcm tb_top.dut.u_dtcm {{tb_top.dut.gen_l2[0]}} {{tb_top.dut.gen_l2[1]}} "
+            f"uvm_pkg.uvm_test_top.env}}\n"
+            f"catch {{report -detail -type -metrics covergroup -all -out {out}/functional.txt}}\n"
+            f"catch {{report -detail -type -metrics covergroup -uncovered -out {out}/uncovered.txt}}\n"
+            f"catch {{report -summary -inst -metrics assertion -out {out}/assertions.txt}}\n"
+            f"report_metrics -out {out}/html -overwrite -detail -metrics all\n"
+            "exit\n"
+        )
 
     print(f"[cov] Merging {len(tests)} runs -> {os.path.relpath(merged)}", flush=True)
     with open(os.path.join(out, "imc.log"), "w") as log:
@@ -72,8 +108,9 @@ def main():
         print(f"[cov] FAIL: IMC exit status {proc.returncode}, see {os.path.relpath(out)}/imc.log",
               file=sys.stderr)
         return 1
-    print(f"[cov] {os.path.relpath(out)}/summary.txt, html/index.html; "
-          f"open with: imc -load {os.path.relpath(merged)}")
+    print_brief_summary(out)
+    print(f"[cov] Reports: {os.path.relpath(out)}/{{summary,dut_summary,functional,uncovered,assertions}}.txt, "
+          f"html/index.html; open with: imc -load {os.path.relpath(merged)}")
     return 0
 
 

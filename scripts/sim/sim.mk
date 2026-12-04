@@ -19,11 +19,13 @@ TB        ?=
 UVM       ?=
 TEST      ?=
 SEED      ?= 1
+TAG       ?=
 VERBOSITY ?= UVM_MEDIUM
 PLUSARGS  ?=
 WAVES     ?= 0
 GUI       ?= 0
 COV       ?= 0
+COV_FILE  ?=
 GLS       ?= 0
 SDF       ?= 0
 TIER      ?= smoke
@@ -107,11 +109,11 @@ endif
 ifneq ($(strip $(UVM)),)
 SIM_BLOCK   = $(firstword $(subst _, ,$(UVM)))
 SIM_TOP     = tb_$(UVM)
-SIM_NAME    = $(TEST)$(if $(strip $(PROG)),_$(PROG))_s$(SEED)
+SIM_NAME    = $(TEST)$(if $(strip $(PROG)),_$(PROG))$(if $(strip $(TAG)),_$(TAG))_s$(SEED)
 else
 SIM_BLOCK   = $(notdir $(patsubst %/,%,$(dir $(SIM_TB_FILE))))
 SIM_TOP     = $(shell sed -n 's/^\s*module\s\+\(\w\+\).*/\1/p' $(SIM_TB_FILE) | tail -1)
-SIM_NAME    = $(if $(strip $(SW)),cosim_$(SW)$(COSIM_WAITS),$(TB))
+SIM_NAME    = $(if $(strip $(SW)),cosim_$(SW)$(COSIM_WAITS),$(TB)$(if $(strip $(TAG)),_$(TAG))$(if $(filter-out 1,$(SEED)),_s$(SEED)))
 endif
 
 # A run with MEM_TECH set gets its own directory, so the same testbench on both memory primitives
