@@ -76,6 +76,8 @@ Simulation (Xcelium, or Verilator with SIM=verilator), see scripts/README.md
   sim-list        List the testbenches, the UVM environments, their tests and the programs
   regress         Run a tier of one block (BLOCK=) or of every block, then a PASS/FAIL table
                                                              -> build/regress/<sim>/<block>/<tier>/
+  cov             Open a coverage database in Cadence IMC (GUI by default, GUI=0 for CLI)
+  cov-report      Print merged (BLOCK= TIER=) or single-run coverage summary and uncovered bins
 
   venv            Python packages and EDA tools (ngspice, KLayout, Boost, dtc, Verilator) -> .venv/
   riscv-tools     RISC-V GCC (xPack) and Spike, built on the venv, no root -> .venv/riscv/
@@ -116,6 +118,8 @@ Simulation
   GUI=1                 Run inside SimVision
   COV=1                 Collect code and functional coverage
   COV_FILE              Xcelium coverage config file (.ccf; default: verif/uvm/<block>/<block>.ccf)
+  COV_DB, COV_REFINE    IMC database path (default: auto from BLOCK=/TIER= or sim run) and .vRefine
+  IMC                   Cadence IMC executable (default: imc)
   XRUN_OPTS             Extra xrun options
   GLS=1                 Gate level, what gls does; with SDF=1, the delays of SDF_FILE
   SDF_FILE              SDF to annotate (default: the one make syn wrote for TOP)
@@ -155,7 +159,9 @@ Examples
   make sim UVM=top TEST=soc_program_test PROG=crc32
   make gls TB=tb_rv32_core SDF=1
   make regress JOBS=4
-  make regress BLOCK=top TIER=nightly JOBS=4
+  make regress BLOCK=top TIER=nightly COV=1 JOBS=4
+  make cov BLOCK=top TIER=nightly
+  make cov-report BLOCK=top TIER=nightly
   make regress BLOCK=core TIER=cosim JOBS=8 SIM=verilator
   make regress BLOCK=top TIER=gls
 endef

@@ -79,6 +79,8 @@ make sim UVM=top TEST=soc_reset_test PLUSARGS="+RST_DELAY=90"
 make sim UVM=top TEST=soc_program_test PROG=crc32
 make regress BLOCK=top TIER=smoke COV=1 JOBS=4
 make regress BLOCK=top TIER=nightly COV=1 JOBS=4
+make cov BLOCK=top TIER=nightly              # IMC GUI (use GUI=0 for interactive CLI)
+make cov-report BLOCK=top TIER=nightly       # text summary + uncovered functional bins
 make regress BLOCK=top TIER=gls JOBS=2
 ```
 

@@ -80,8 +80,11 @@ prints a table by block; the logs go to `build/regress/<sim>/<block or all>/<tie
 With `COV=1` (Xcelium), each run writes its `cov_work/` and, after the table,
 [`cov_merge.py`](sim/cov_merge.py) merges in IMC the coverage of the runs that passed, one database
 per block (`-initial_model union_all`, so different testbenches of a block add up), into
-`build/cov/<sim>/<block or all>/<tier>/<block>/`: `merged/` (`imc -load` it), `summary.txt`,
-`html/` and `imc.log`. `cov_merge.py --out <dir> <run dirs>` merges any runs by hand.
+`build/cov/<sim>/<block or all>/<tier>/<block>/`: `merged/`, `dut_summary.txt`, `summary.txt`,
+`functional.txt`, `uncovered.txt`, `assertions.txt`, `html/` and `imc.log`. Inspect them with
+`make cov BLOCK=<block> TIER=<tier>` (opens IMC GUI, or `GUI=0` for interactive CLI; also accepts
+single runs via `UVM= TEST=` or `TB=`), or `make cov-report BLOCK=<block> TIER=<tier>` for a
+terminal summary. `cov_merge.py --out <dir> <run dirs>` merges any runs by hand.
 
 ## Conventions
 

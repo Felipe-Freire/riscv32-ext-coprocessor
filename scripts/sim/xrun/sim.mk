@@ -47,7 +47,7 @@ SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
 
 # ---- Targets ------------------------------------------------------------------------------------
 
-.PHONY: sim gls
+.PHONY: sim gls cov cov-report
 
 # The memory primitives (syn/tech/tech.mk): generic at RTL unless MEM_TECH says otherwise, those of
 # the synthesis at gate level, so the netlist finds the models of its macros.
@@ -86,3 +86,78 @@ endif
 
 gls:
 	@$(MAKE) --no-print-directory sim GLS=1
+
+# ---- Coverage analysis (Cadence IMC) ------------------------------------------------------------
+#
+# Opens an IMC coverage database (GUI by default, or interactive CLI with GUI=0), or prints the
+# merged/single-run text reports (cov-report):
+#   make cov BLOCK=top TIER=nightly            # merged regression DB in IMC GUI
+#   make cov BLOCK=top TIER=nightly GUI=0      # interactive IMC CLI (no X11 needed)
+#   make cov UVM=top TEST=soc_dma_3d_test      # single run (after make sim ... COV=1)
+#   make cov-report BLOCK=top TIER=nightly     # print DUT summary + uncovered bins in terminal
+
+COV_BLOCK   = $(or $(REGRESS_BLOCK),$(BLOCK))
+COV_REG_DIR = $(firstword $(wildcard $(BUILD_DIR)/cov/$(SIM)/$(COV_BLOCK)/$(TIER)/$(COV_BLOCK) \
+                                     $(BUILD_DIR)/cov/$(SIM)/all/$(TIER)/$(COV_BLOCK)))
+COV_SINGLE  = $(if $(strip $(TB)$(UVM)$(SW)),1)
+COV_RUN_DB  = $(firstword $(wildcard $(SIM_RUN_DIR)/cov_work/scope/$(SIM_NAME) \
+                                     $(filter-out %/icc*,$(wildcard $(SIM_RUN_DIR)/cov_work/*/*))))
+COV_LOAD_DB = $(or $(strip $(COV_DB)),$(if $(COV_SINGLE),$(COV_RUN_DB),$(if $(COV_REG_DIR),$(COV_REG_DIR)/merged)))
+COV_RF_BLK  = $(if $(COV_SINGLE),$(SIM_BLOCK),$(COV_BLOCK))
+IMC_REFINE  = $(or $(strip $(COV_REFINE)),$(wildcard $(PROJ_ROOT)/verif/uvm/$(COV_RF_BLK)/$(COV_RF_BLK).vRefine))
+IMC_MODE    = $(if $(filter 0,$(if $(filter command line environment override,$(origin GUI)),$(GUI),1)),-batch,-gui)
+
+define COV_CHECK_DB
+	@if [ -z "$(strip $(COV_LOAD_DB))" ] || [ ! -d "$(COV_LOAD_DB)" ]; then \
+	  echo "[cov] No IMC coverage database found." >&2; \
+	  if [ -n "$(COV_SINGLE)" ]; then \
+	    echo "[cov] Run simulation with COV=1 first, e.g.:" >&2; \
+	    echo "[cov]   make sim $(if $(UVM),UVM=$(UVM) TEST=$(TEST),$(if $(SW),SW=$(SW),TB=$(TB))) COV=1" >&2; \
+	  else \
+	    echo "[cov] Run regression with COV=1 first, e.g.:" >&2; \
+	    echo "[cov]   make regress BLOCK=$(COV_BLOCK) TIER=$(TIER) COV=1 JOBS=4" >&2; \
+	  fi; \
+	  avail=$$(find $(BUILD_DIR)/cov/$(SIM) -maxdepth 4 -type d -name merged 2>/dev/null | sort); \
+	  if [ -n "$$avail" ]; then \
+	    echo "[cov] Available merged databases:" >&2; \
+	    echo "$$avail" | sed 's/^/[cov]   /' >&2; \
+	  fi; \
+	  exit 1; \
+	fi
+endef
+
+cov:
+	$(COV_CHECK_DB)
+	@command -v "$(IMC)" >/dev/null 2>&1 || \
+	  { echo "[cov] $(IMC) not found in PATH (Cadence IMC)" >&2; exit 1; }
+	@echo "[cov] Loading $(COV_LOAD_DB) in IMC ($(IMC_MODE))"
+	$(IMC) $(IMC_MODE) -licqueue -load $(COV_LOAD_DB) $(if $(IMC_REFINE),-load_refinement $(IMC_REFINE))
+
+cov-report:
+	$(COV_CHECK_DB)
+	@if [ -n "$(strip $(COV_DB))" ] || [ -n "$(COV_SINGLE)" ]; then \
+	  out=$$(if [ -n "$(COV_SINGLE)" ]; then echo "$(SIM_RUN_DIR)/cov_report"; else echo "$(dir $(abspath $(COV_LOAD_DB)))report"; fi); \
+	  if [ -n "$(COV_SINGLE)" ]; then \
+	    $(PYTHON) $(PROJ_ROOT)/scripts/sim/cov_merge.py --out "$$out" \
+	      $(if $(IMC_REFINE),--refine $(IMC_REFINE)) "$(SIM_RUN_DIR)"; \
+	  else \
+	    $(IMC) -batch -licqueue -execcmd "load -run $(COV_LOAD_DB); $(if $(IMC_REFINE),load -refinement $(IMC_REFINE); )report -summary -inst -cumulative on -local off -metrics all; exit"; \
+	  fi; \
+	else \
+	  if [ -s "$(COV_REG_DIR)/dut_summary.txt" ]; then \
+	    echo "=== DUT & Functional Summary ($(COV_REG_DIR)/dut_summary.txt) ==="; \
+	    cat "$(COV_REG_DIR)/dut_summary.txt"; \
+	  elif [ -s "$(COV_REG_DIR)/summary.txt" ]; then \
+	    echo "=== Coverage Summary ($(COV_REG_DIR)/summary.txt) ==="; \
+	    cat "$(COV_REG_DIR)/summary.txt"; \
+	  fi; \
+	  if [ -s "$(COV_REG_DIR)/uncovered.txt" ]; then \
+	    echo ""; \
+	    echo "=== Uncovered Functional Bins ($(COV_REG_DIR)/uncovered.txt) ==="; \
+	    awk '/^Uncovered CoverGroup Detail Report/{p=1} p' "$(COV_REG_DIR)/uncovered.txt"; \
+	  fi; \
+	  echo ""; \
+	  echo "[cov] Full reports in $(COV_REG_DIR):"; \
+	  echo "[cov]   dut_summary.txt, summary.txt, functional.txt, uncovered.txt, assertions.txt, html/index.html"; \
+	  echo "[cov] Interactive IMC: make cov BLOCK=$(COV_BLOCK) TIER=$(TIER) [GUI=0]"; \
+	fi

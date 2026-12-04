@@ -27,7 +27,7 @@ VL_UNSUPPORTED = $(strip $(if $(UVM),UVM=) $(if $(filter 1,$(GLS)),GLS=1) $(if $
                  $(if $(filter 1,$(WAVES)),WAVES=1) $(if $(filter 1,$(GUI)),GUI=1) \
                  $(if $(filter openram45,$(MEM_TECH)),MEM_TECH=openram45))
 
-.PHONY: sim sim-build gls
+.PHONY: sim sim-build gls cov cov-report
 
 $(VL_MODEL): $(VL_DEPS)
 	@mkdir -p $(VL_BUILD)
@@ -55,3 +55,6 @@ endif
 
 gls:
 	@echo "[sim] SIM=verilator has no gate-level flow: use SIM=xrun" >&2; exit 1
+
+cov cov-report:
+	@echo "[sim] SIM=verilator has no IMC coverage flow: use SIM=xrun" >&2; exit 1
