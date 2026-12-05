@@ -78,16 +78,19 @@ module rv32_csr
       CSR_MCYCLEH:   csr_rdata_o = mcycle_q[63:32];
       CSR_MINSTRET:  csr_rdata_o = minstret_q[31:0];
       CSR_MINSTRETH: csr_rdata_o = minstret_q[63:32];
-      CSR_MVENDORID, CSR_MARCHID, CSR_MIMPID, CSR_MHARTID: csr_rdata_o = '0;
+      // Read-only zero: mstatush has no field this core implements (MBE = 0, little endian), and
+      // there is no configuration structure.
+      CSR_MVENDORID, CSR_MARCHID, CSR_MIMPID, CSR_MHARTID, CSR_MCONFIGPTR,
+      CSR_MSTATUSH:  csr_rdata_o = '0;
       default: begin
         csr_rdata_o = '0;
-        implemented = 1'b0;
+        implemented = is_hpm_csr(csr_addr_i);
       end
     endcase
   end
 
   // Addresses with bits 11:10 = 11 are read-only. Writes to read-only fields of a read/write CSR
-  // (misa, mtval, mip) are ignored.
+  // (misa, mtval, mip, and all of mstatush and the HPM CSRs) are ignored.
   assign illegal = csr_i & (~implemented | (csr_write_i & (csr_addr_i[11:10] == 2'b11)));
 
   always_comb begin : write_value

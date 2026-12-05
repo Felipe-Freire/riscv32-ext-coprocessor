@@ -56,6 +56,8 @@ scalar multiplications, and matrix multiplications go to the coprocessor
 | `0x301` | `misa` | `0x4000_0100` (RV32I); writes ignored |
 | `0x304` | `mie` | `MTIE` (7), `MEIE` (11) |
 | `0x305` | `mtvec` | `BASE` (31:2); `MODE` reads 0 (direct) |
+| `0x310` | `mstatush` | Reads 0 (`MBE` = 0: little endian); writes ignored |
+| `0x323`–`0x33F` | `mhpmevent3`–`mhpmevent31` | Read 0; writes ignored |
 | `0x340` | `mscratch` | 31:0 |
 | `0x341` | `mepc` | 31:2; bits 1:0 read 0 |
 | `0x342` | `mcause` | `Interrupt` (31), exception code (3:0) |
@@ -63,10 +65,15 @@ scalar multiplications, and matrix multiplications go to the coprocessor
 | `0x344` | `mip` | `MTIP` (7), `MEIP` (11); writes ignored |
 | `0xB00` / `0xB80` | `mcycle` / `mcycleh` | 64-bit cycle counter |
 | `0xB02` / `0xB82` | `minstret` / `minstreth` | 64-bit retired-instruction counter |
-| `0xF11`–`0xF14` | `mvendorid` `marchid` `mimpid` `mhartid` | Read-only 0 |
+| `0xB03`–`0xB1F` / `0xB83`–`0xB9F` | `mhpmcounter3`–`31` / `mhpmcounter3h`–`31h` | Read 0; writes ignored |
+| `0xF11`–`0xF15` | `mvendorid` `marchid` `mimpid` `mhartid` `mconfigptr` | Read-only 0 |
 
 Unlisted fields read 0. Accessing any other CSR, or writing one in the read-only range
-`0xC00`–`0xFFF`, raises an illegal-instruction exception.
+`0xC00`–`0xFFF`, raises an illegal-instruction exception. `mstatush`, the HPM CSRs and `mconfigptr`
+hold nothing in this core, but privileged spec 1.12 requires them to exist (hardwired to 0 is
+allowed, trapping is not), and the riscv-arch-test boot code accesses them
+([`verif/arch-test`](../../verif/arch-test/README.md)). There is no `mcountinhibit`, `mcounteren`,
+`menvcfg` or user-level counter (`cycle`, `instret`): they are optional, or exist only with U mode.
 
 ## Traps
 

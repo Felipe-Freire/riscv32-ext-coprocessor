@@ -61,6 +61,7 @@ package rv32_pkg;
     CSR_MISA      = 12'h301,
     CSR_MIE       = 12'h304,
     CSR_MTVEC     = 12'h305,
+    CSR_MSTATUSH  = 12'h310,
     CSR_MSCRATCH  = 12'h340,
     CSR_MEPC      = 12'h341,
     CSR_MCAUSE    = 12'h342,
@@ -73,8 +74,17 @@ package rv32_pkg;
     CSR_MVENDORID = 12'hF11,
     CSR_MARCHID   = 12'hF12,
     CSR_MIMPID    = 12'hF13,
-    CSR_MHARTID   = 12'hF14
+    CSR_MHARTID   = 12'hF14,
+    CSR_MCONFIGPTR = 12'hF15
   } csr_num_e;
+
+  // Hardware performance monitor, read-only zero: mhpmevent3..31, mhpmcounter3..31 and
+  // mhpmcounter3h..31h (privileged spec 1.12 requires them, and allows them to be hardwired to 0).
+  function automatic logic is_hpm_csr(logic [11:0] addr);
+    return (addr >= 12'h323 && addr <= 12'h33F) ||
+           (addr >= 12'hB03 && addr <= 12'hB1F) ||
+           (addr >= 12'hB83 && addr <= 12'hB9F);
+  endfunction
 
   parameter logic [XLEN-1:0] MISA_VALUE = 32'h4000_0100;  // MXL = 32 bits, extension I
   parameter logic [1:0]      PRIV_LVL_M = 2'b11;          // the only privilege level
