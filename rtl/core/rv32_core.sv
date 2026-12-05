@@ -4,6 +4,9 @@
 // The top only connects the stages. Its own logic is the freeze, which holds the whole pipeline
 // while MEM waits for a data response or EX waits for a grant, and the register file write enable,
 // which WB qualifies with the MEM/WB valid bit.
+//
+// With `define RVFI (simulation only, scripts/sim/sim.mk) the core also has the RVFI retirement
+// port of rv32_rvfi.
 module rv32_core
   import rv32_pkg::*;
 #(
@@ -32,6 +35,31 @@ module rv32_core
   // Interrupts
   input  logic            irq_timer_i,
   input  logic            irq_external_i
+
+`ifdef RVFI
+  ,
+  // Retirement trace (rv32_rvfi)
+  output logic            rvfi_valid,
+  output logic [63:0]     rvfi_order,
+  output logic [31:0]     rvfi_insn,
+  output logic            rvfi_trap,
+  output logic            rvfi_halt,
+  output logic            rvfi_intr,
+  output logic [1:0]      rvfi_mode,
+  output logic [1:0]      rvfi_ixl,
+  output logic [4:0]      rvfi_rd_addr,
+  output logic [XLEN-1:0] rvfi_rd_wdata,
+  output logic [XLEN-1:0] rvfi_pc_rdata,
+  output logic [XLEN-1:0] rvfi_pc_wdata,
+  output logic [XLEN-1:0] rvfi_mem_addr,
+  output logic [3:0]      rvfi_mem_rmask,
+  output logic [3:0]      rvfi_mem_wmask,
+  output logic [XLEN-1:0] rvfi_mem_rdata,
+  output logic [XLEN-1:0] rvfi_mem_wdata,
+  output logic [XLEN-1:0] rvfi_ext_mip,
+  output logic            rvfi_ext_fetch_fault,
+  output logic            rvfi_ext_mem_fault
+`endif
 );
 
   // IF
@@ -57,6 +85,10 @@ module rv32_core
   logic            memwb_valid, memwb_rd_we;
   logic [4:0]      memwb_rd;
   logic [XLEN-1:0] memwb_data;
+
+  // MEM commit decision, for the trace only
+  logic            mem_kill, mem_irq;
+  logic [XLEN-1:0] mem_mip, mem_wb_data, mem_rsp_data;
 
   logic            freeze;
 
@@ -150,7 +182,54 @@ module rv32_core
     .memwb_valid_o (memwb_valid),
     .memwb_rd_o    (memwb_rd),
     .memwb_rd_we_o (memwb_rd_we),
-    .memwb_data_o  (memwb_data)
+    .memwb_data_o  (memwb_data),
+    .kill_o        (mem_kill),
+    .irq_o         (mem_irq),
+    .mip_o         (mem_mip),
+    .wb_data_o     (mem_wb_data),
+    .rsp_data_o    (mem_rsp_data)
   );
+
+`ifdef RVFI
+  rv32_rvfi u_rvfi (
+    .clk_i                 (clk_i),
+    .rst_ni                (rst_ni),
+    .freeze_i              (freeze),
+    .mem_wait_i            (mem_wait),
+    .ifid_instr_i          (ifid_instr),
+    .exmem_valid_i         (exmem_valid),
+    .exmem_i               (exmem),
+    .data_addr_i           (data_addr_o),
+    .data_be_i             (data_be_o),
+    .data_wdata_i          (data_wdata_o),
+    .data_rvalid_i         (data_rvalid_i),
+    .data_err_i            (data_err_i),
+    .kill_i                (mem_kill),
+    .irq_i                 (mem_irq),
+    .mip_i                 (mem_mip),
+    .wb_data_i             (mem_wb_data),
+    .rsp_data_i            (mem_rsp_data),
+    .rvfi_valid_o          (rvfi_valid),
+    .rvfi_order_o          (rvfi_order),
+    .rvfi_insn_o           (rvfi_insn),
+    .rvfi_trap_o           (rvfi_trap),
+    .rvfi_halt_o           (rvfi_halt),
+    .rvfi_intr_o           (rvfi_intr),
+    .rvfi_mode_o           (rvfi_mode),
+    .rvfi_ixl_o            (rvfi_ixl),
+    .rvfi_rd_addr_o        (rvfi_rd_addr),
+    .rvfi_rd_wdata_o       (rvfi_rd_wdata),
+    .rvfi_pc_rdata_o       (rvfi_pc_rdata),
+    .rvfi_pc_wdata_o       (rvfi_pc_wdata),
+    .rvfi_mem_addr_o       (rvfi_mem_addr),
+    .rvfi_mem_rmask_o      (rvfi_mem_rmask),
+    .rvfi_mem_wmask_o      (rvfi_mem_wmask),
+    .rvfi_mem_rdata_o      (rvfi_mem_rdata),
+    .rvfi_mem_wdata_o      (rvfi_mem_wdata),
+    .rvfi_ext_mip_o        (rvfi_ext_mip),
+    .rvfi_ext_fetch_fault_o(rvfi_ext_fetch_fault),
+    .rvfi_ext_mem_fault_o  (rvfi_ext_mem_fault)
+  );
+`endif
 
 endmodule

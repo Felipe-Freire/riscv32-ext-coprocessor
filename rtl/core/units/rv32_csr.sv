@@ -34,7 +34,11 @@ module rv32_csr
   output logic [XLEN-1:0] csr_rdata_o,
   output logic            kill_o,         // exception or interrupt: the instruction does not retire
   output logic            trap_o,         // redirect the fetch: exception, interrupt or MRET
-  output logic [XLEN-1:2] trap_target_o
+  output logic [XLEN-1:2] trap_target_o,
+
+  // Trace (rv32_rvfi). Nothing in the core reads them, so synthesis removes them.
+  output logic            irq_o,          // kill_o is an interrupt, not an exception
+  output logic [XLEN-1:0] mip_o           // mip as the trap decision sees it
 );
 
   logic            mie_q, mpie_q;          // mstatus.MIE, mstatus.MPIE
@@ -109,6 +113,8 @@ module rv32_csr
   assign mret_take = valid_i & mret_i & ~exc_take & ~irq_take;
 
   assign kill_o        = exc_take | irq_take;
+  assign irq_o         = irq_take;
+  assign mip_o         = mix_t'{mei: meip_q, mti: mtip_q, default: '0};
   assign trap_o        = kill_o | mret_take;
   assign trap_target_o = mret_take ? mepc_q : mtvec_q;
 

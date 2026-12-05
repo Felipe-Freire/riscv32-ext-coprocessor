@@ -40,3 +40,11 @@ TB=tb_bus_dma_coproc SEED=random PLUSARGS=+RAND=8
 TB=tb_prim_ram_1p SEED=random MEM_TECH=openram45 PLUSARGS=+OPS=100000
 TB=tb_mem_tcm SEED=random MEM_TECH=openram45 PLUSARGS=+OPS=100000
 TB=tb_mem_l2_bank SEED=random MEM_TECH=openram45 PLUSARGS=+TXNS=10000
+
+# UVM: rv32_core, random traffic and bus errors in lock-step with Spike
+UVM=core TEST=core_rand_test SW=crc32 SEED=random
+UVM=core TEST=core_rand_test SW=matmul SEED=random
+UVM=core TEST=core_rand_test SW=sort SEED=random
+UVM=core TEST=core_buserr_test SW=crc32 SEED=random
+UVM=core TEST=core_buserr_test SW=matmul SEED=random
+UVM=core TEST=core_buserr_test SW=sort SEED=random

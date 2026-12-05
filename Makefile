@@ -112,12 +112,13 @@ Simulation
 Software and co-simulation against Spike
   SW                    Program sw/tests/<SW>, random<seed> (gen_random_test.py) or
                         rdv-<test>-<seed> (riscv-dv, verif/riscv-dv/testlist.yaml); with sim,
-                        runs on TB (default: tb_rv32_core_cosim) and on Spike, traces compared
+                        runs on TB (default: tb_rv32_core_cosim) and on Spike, traces compared;
+                        with UVM=core, runs in the UVM environment in lock-step with Spike
   RANDOM_COUNT          Instructions of a random<seed> program (default: 2000)
   RDV_OPTS              Extra riscv-dv generator plusargs, e.g. RDV_OPTS=+instr_cnt=2000
   RISCV                 Spike install prefix, see setup.sh (default: build/riscv)
   RISCV_PREFIX          GCC prefix (default: riscv64-unknown-elf-)
-  COSIM_TIMEOUT         Cycles before the testbench gives up (default: 1000000)
+  COSIM_TIMEOUT         Cycles before the testbench or the UVM test gives up (default: 1000000)
   COSIM_GNT_WAIT        Cycles a data request waits for its grant (default: 0)
   COSIM_RSP_WAIT        Cycles from grant to response (default: 0)
   COSIM_WAIT_SEED       Nonzero: random waits up to those maxima (default: 0)
@@ -134,10 +135,12 @@ Examples
   make sim SW=sort COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
   make sim SW=rdv-riscv_rand_instr_test-7
   make sim UVM=coproc TEST=coproc_matmul_rand_test SEED=random PLUSARGS=+JOBS=10
+  make sim UVM=core TEST=core_irq_test SW=crc32 SEED=random COV=1
   make gls TB=tb_rv32_core SDF=1
   make regress LIST=verif/regress/smoke.list JOBS=4
   make regress LIST=verif/regress/cosim.list JOBS=8 SIM=verilator
   make regress LIST=verif/regress/riscv_dv.list JOBS=8
+  make regress LIST=verif/regress/core.list JOBS=8
 endef
 export HELP_TEXT
 

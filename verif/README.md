@@ -6,8 +6,8 @@ goals are in the [verification plan](../docs/README.md#verification).
 | Directory | Contents |
 |---|---|
 | [`unit/`](unit/) | Directed, self-checking testbenches: `unit/<block>/tb_<module>.sv` |
-| [`uvm/`](uvm/) | UVM agents (`agents/`) and environments (`core/`, `core_pc/` for `rv32_pc`, [`coproc/`](uvm/coproc/README.md), `top/`) |
-| [`models/`](models/) | Reference models: the coprocessor golden model in `models/coproc/` |
+| [`uvm/`](uvm/) | UVM agents (`agents/`) and environments ([`core/`](uvm/core/README.md), `core_pc/` for `rv32_pc`, [`coproc/`](uvm/coproc/README.md), `top/`) |
+| [`models/`](models/) | Reference models: the coprocessor golden model in `models/coproc/`, the Spike lock-step co-simulation in [`models/riscv/`](models/README.md) |
 | [`assertions/`](assertions/) | SVA properties, attached to the RTL through `bind` files; `<block>.f` lists those of a block, compiled through `SIM_FLIST_<block>` |
 | [`regress/`](regress/) | Regression lists |
 
@@ -85,8 +85,11 @@ checks the OBI rule that a request stays unchanged until it is granted.
 
 ### What is compared, and what cannot be
 
-The retirement stream: PC, instruction word and register write. Not the CSR *state*, not store
-data; that needs the RVFI lock-step co-simulation in [`models/riscv/`](models/riscv/README.md).
+The retirement stream: PC, instruction word and register write. The trace comes from the core's
+RVFI port ([`rv32_rvfi.sv`](../rtl/core/rv32_rvfi.sv)), and every instruction word it reports is
+checked against the program image. Store data, load addresses, next PCs and trap entries are not
+compared; the UVM environment [`uvm/core`](uvm/core/README.md) checks those by running Spike in
+lock-step through RVFI. It also adds interrupts, bus errors and random memory latency.
 
 Three exceptions, all of them genuine differences rather than bugs:
 
@@ -112,10 +115,12 @@ architectural test suite in `vendor/riscv-arch-test`. Prepared, not yet run: the
 
 Each `uvm/<block>/` has `tb/`, `env/`, `seq/` and `tests/`. Classes go one per file (`.svh`),
 named after the class and included by one package per agent or environment. Tests and the run
-command of the coprocessor environment: [`uvm/coproc`](uvm/coproc/README.md).
+commands: [`uvm/core`](uvm/core/README.md) (the core in lock-step with Spike, programs from
+`sw/` with `SW=`) and [`uvm/coproc`](uvm/coproc/README.md).
 
 Run a test with `make sim UVM=core_pc TEST=core_pc_smoke_test SEED=random COV=1`. Each environment
 has `<env>.f` and the top `tb_<env>`, and its name starts with its block (`core_pc` → `core`).
+An optional `<env>.mk` adds what the run needs, such as a DPI library (`uvm/core/core.mk`).
 UVM ends with exit status 0 even after `UVM_ERROR` or `UVM_FATAL`, so every top has the `final`
 block `exit_status` of [`tb_coproc.sv`](uvm/coproc/tb/tb_coproc.sv), which turns them into `$error`.
 Regression lists, one `make sim` argument line per run, are in [`regress/`](regress/):
