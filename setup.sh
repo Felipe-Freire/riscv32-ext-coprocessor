@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build and install Spike (vendor/riscv-isa-sim), the RISC-V ISA simulator used as
-# reference model, a bare-metal RISC-V GCC if none is installed, and the Python environment of
-# riscv-dv (vendor/riscv-dv, the random program generator) in build/venv. Run it from any directory:
+# reference model, a bare-metal RISC-V GCC if none is installed, the Python environment of
+# riscv-dv (vendor/riscv-dv, the random program generator) in build/venv, and what the
+# riscv-arch-test framework (vendor/riscv-arch-test) needs: mise (which brings uv, Ruby and
+# Bundler for the UDB gem) and the Sail reference model. Run it from any directory:
 #
 #   ./setup.sh [--prefix DIR] [--jobs N] [--skip-deps] [--clean]
 #
@@ -27,12 +29,44 @@ APT_PACKAGES=(build-essential device-tree-compiler libboost-regex-dev libboost-s
 DNF_PACKAGES=(gcc-c++ make dtc boost-devel xz curl tar python3)
 
 # xPack riscv-none-elf-gcc: bare-metal, rv32i/ilp32 multilib included, installs without root.
-XPACK_VERSION="14.2.0-3"
+# GCC 15 is the oldest the riscv-arch-test framework accepts.
+XPACK_VERSION="15.2.0-1"
+GCC_MIN_MAJOR=15
 XPACK_NAME="xpack-riscv-none-elf-gcc-${XPACK_VERSION}"
 XPACK_URL="https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_VERSION}/${XPACK_NAME}-linux-x64.tar.gz"
 
+# riscv-arch-test framework tools, see step 5. Versions and checksums are pinned: mise is a single
+# static binary, and Sail 0.16 is the model version the framework supports.
+MISE_VERSION="2026.11.2"
+SAIL_VERSION="0.16"
+case "$(uname -m)" in
+  x86_64)
+    MISE_ARCH="x64"
+    MISE_SHA256="62cad463c1413f05398ca339168a8f655120b6f0b0b8adce3bc6758bafaf0602"
+    SAIL_ARCH="x86_64"
+    SAIL_SHA256="f9bb8a32b8f3eddbdf69b3a29d96dff4ba1e77f45877165e0478418367da6bee" ;;
+  aarch64|arm64)
+    MISE_ARCH="arm64"
+    MISE_SHA256="18bf3ac02033c2a50b772b411e35528cd1888386b4316895fcae626db6ad96f3"
+    SAIL_ARCH="aarch64"
+    SAIL_SHA256="92163c1b02b416ae6a031283e0b2085674daed5dfa2d79b1c929ef23da51da73" ;;
+  *)
+    MISE_ARCH=""; SAIL_ARCH="" ;;
+esac
+MISE_URL="https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-${MISE_ARCH}"
+SAIL_URL="https://github.com/riscv/sail-riscv/releases/download/${SAIL_VERSION}/sail-riscv-Linux-${SAIL_ARCH}.tar.gz"
+ACT_SRC="${PROJ_ROOT}/vendor/riscv-arch-test"
+
 die()  { echo "setup.sh: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
+
+# Download $1 to $2 and check it against the SHA-256 $3.
+fetch_checked() {
+  curl -fL --retry 3 -o "$2" "$1"
+  local actual
+  actual="$(sha256sum "$2" | awk '{ print $1 }')"
+  [[ "${actual}" == "$3" ]] || { rm -f "$2"; die "$1: checksum mismatch (expected '$3', got '${actual}')"; }
+}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -105,15 +139,20 @@ else
 fi
 
 # --- 3. Bare-metal RISC-V GCC ------------------------------------------------
-# sw/sw.mk calls riscv64-unknown-elf-gcc, from the PATH or from ${PREFIX}/bin. Without one, the
-# xPack riscv-none-elf-gcc is unpacked into ${PREFIX} and linked under the riscv64-unknown-elf-
-# names, so the Makefile and the arch-test scripts work unchanged.
-if command -v riscv64-unknown-elf-gcc >/dev/null 2>&1; then
-  info "RISC-V GCC: $(command -v riscv64-unknown-elf-gcc)"
-elif [[ -x "${PREFIX}/bin/riscv64-unknown-elf-gcc" ]]; then
+# sw/sw.mk calls riscv64-unknown-elf-gcc, from the PATH or from ${PREFIX}/bin. Without one of at
+# least GCC ${GCC_MIN_MAJOR}, the xPack riscv-none-elf-gcc is unpacked into ${PREFIX} and linked
+# under the riscv64-unknown-elf- names, so the Makefile and the arch-test scripts work unchanged.
+# An older GCC elsewhere on the PATH (the distribution package) then has to come after
+# ${PREFIX}/bin, as the closing message says.
+gcc_major() { "$1" -dumpversion 2>/dev/null | cut -d. -f1; }
+gcc_ok() { [[ -x "$1" ]] && [[ "$(gcc_major "$1")" -ge "${GCC_MIN_MAJOR}" ]] 2>/dev/null; }
+
+if gcc_ok "${PREFIX}/bin/riscv64-unknown-elf-gcc"; then
   info "RISC-V GCC: ${PREFIX}/bin/riscv64-unknown-elf-gcc"
+elif gcc_ok "$(command -v riscv64-unknown-elf-gcc 2>/dev/null)"; then
+  info "RISC-V GCC: $(command -v riscv64-unknown-elf-gcc)"
 else
-  info "Installing ${XPACK_NAME} into ${PREFIX}"
+  info "Installing ${XPACK_NAME} into ${PREFIX} (no RISC-V GCC ${GCC_MIN_MAJOR} or later found)"
   mkdir -p "${PREFIX}/bin" "${BUILD_DIR}"
   tarball="${BUILD_DIR}/${XPACK_NAME}.tar.gz"
   curl -fL --retry 3 -o "${tarball}" "${XPACK_URL}"
@@ -141,7 +180,55 @@ else
   "${VENV}/bin/python3" -m pip install -q PyYAML bitstring
 fi
 
-# --- 5. Configure and build (out of tree, under build/) ----------------------
+# --- 5. riscv-arch-test framework: mise (uv, Ruby, Bundler) and Sail ---------
+# The framework (verif/arch-test/README.md) is a uv workspace that also calls the UDB Ruby gem,
+# and it computes each test's expected signature with the Sail model. Everything goes into
+# ${PREFIX}; mise keeps its tools under ~/.local/share/mise and is never activated in a shell rc.
+[[ -n "${MISE_ARCH}" ]] || die "no prebuilt mise or Sail for $(uname -m)"
+mkdir -p "${PREFIX}/bin" "${BUILD_DIR}"
+
+if command -v mise >/dev/null 2>&1; then
+  MISE="$(command -v mise)"
+elif [[ -x "${PREFIX}/bin/mise" ]]; then
+  MISE="${PREFIX}/bin/mise"
+else
+  info "Installing mise ${MISE_VERSION} into ${PREFIX}/bin"
+  fetch_checked "${MISE_URL}" "${PREFIX}/bin/mise" "${MISE_SHA256}"
+  chmod +x "${PREFIX}/bin/mise"
+  MISE="${PREFIX}/bin/mise"
+fi
+info "mise: ${MISE} ($("${MISE}" --version | head -1))"
+
+# The submodule's .mise.toml pins uv, Ruby and Bundler. Trusting it is what `mise trust` would ask
+# interactively on the first `make` in the submodule.
+info "Installing the riscv-arch-test tools (uv, Ruby, Bundler) with mise"
+(
+  cd "${ACT_SRC}"
+  export MISE_YES=1
+  "${MISE}" trust "${ACT_SRC}/.mise.toml"
+  "${MISE}" install
+  # Fetch the Python packages and the UDB gem now, so the first `make` needs no network.
+  "${MISE}" exec -- uv sync --locked
+  "${MISE}" exec -- bundle install --gemfile "${ACT_SRC}/framework/src/act/data/Gemfile"
+)
+
+if command -v sail_riscv_sim >/dev/null 2>&1; then
+  info "Sail: $(command -v sail_riscv_sim)"
+elif [[ -x "${PREFIX}/bin/sail_riscv_sim" ]]; then
+  info "Sail: ${PREFIX}/bin/sail_riscv_sim"
+else
+  info "Installing Sail ${SAIL_VERSION} into ${PREFIX}"
+  tarball="${BUILD_DIR}/sail-riscv-${SAIL_VERSION}.tar.gz"
+  fetch_checked "${SAIL_URL}" "${tarball}" "${SAIL_SHA256}"
+  sail_dir="${PREFIX}/sail-riscv-${SAIL_VERSION}"
+  rm -rf "${sail_dir}" && mkdir -p "${sail_dir}"
+  tar -xzf "${tarball}" -C "${sail_dir}" --strip-components=1
+  rm -f "${tarball}"
+  ln -sf "${sail_dir}/bin/sail_riscv_sim" "${PREFIX}/bin/sail_riscv_sim"
+  "${PREFIX}/bin/sail_riscv_sim" --version | head -1
+fi
+
+# --- 6. Configure and build Spike (out of tree, under build/) ----------------
 if [[ "${CLEAN}" -eq 1 ]]; then
   info "Removing ${BUILD_DIR}"
   rm -rf "${BUILD_DIR}"
@@ -160,7 +247,7 @@ fi
 info "Building with ${JOBS} jobs"
 make "-j${JOBS}"
 
-# --- 6. Install --------------------------------------------------------------
+# --- 7. Install --------------------------------------------------------------
 # Only ask for sudo when the prefix is not writable by the current user.
 install_sudo=("${SUDO[@]}")
 mkdir -p "${PREFIX}" 2>/dev/null || true
@@ -173,8 +260,8 @@ info "Installing into ${PREFIX}"
 
 cat <<EOF
 
-Spike installed: ${PREFIX}/bin/spike
-Add it to your environment with:
+Installed in ${PREFIX}/bin: spike, mise, sail_riscv_sim (and the RISC-V GCC if it was missing).
+Add them to your environment with:
 
   export RISCV="${PREFIX}"
   export PATH="\$RISCV/bin:\$PATH"
