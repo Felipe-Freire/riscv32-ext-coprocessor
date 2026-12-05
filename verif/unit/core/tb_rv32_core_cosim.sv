@@ -20,9 +20,11 @@
 // retirement trace must come out identical whatever the memory does.
 //
 // Trace format, one line per retired instruction: `<pc> <instr> <rd> <rd_value>`, all hex, with
-// rd = 0 when the instruction writes no register. MEM is the commit point: the instruction in
-// MEM/WB retires on the clock edge where the stage advances, so its PC is registered here exactly
-// as rv32_mem_stage registers the rest of the MEM/WB payload.
+// rd = 0 when the instruction writes no register. It comes from the RVFI port of the core
+// (rtl/core/rv32_rvfi.sv, compiled with `define RVFI), which trails the commit by one
+// instruction; trapping instructions are left out, as Spike's commit log leaves them out. The
+// instruction word is the one RVFI reports, and a word that differs from the program image at that
+// PC is an error: it would mean the trace port lost track of the pipeline.
 module tb_rv32_core_cosim;
   import rv32_pkg::*;
 
@@ -38,6 +40,9 @@ module tb_rv32_core_cosim;
   logic        data_req, data_gnt, data_we, data_rvalid, data_err;
   logic [31:0] data_addr, data_wdata, data_rdata;
   logic [3:0]  data_be;
+  logic        rvfi_valid, rvfi_trap;
+  logic [31:0] rvfi_insn, rvfi_rd_wdata, rvfi_pc_rdata;
+  logic [4:0]  rvfi_rd_addr;
 
   always #5 clk = ~clk;
 
@@ -60,7 +65,27 @@ module tb_rv32_core_cosim;
     .data_rdata_i  (data_rdata),
     .data_err_i    (data_err),
     .irq_timer_i   (1'b0),
-    .irq_external_i(1'b0)
+    .irq_external_i(1'b0),
+    .rvfi_valid    (rvfi_valid),
+    .rvfi_order    (),
+    .rvfi_insn     (rvfi_insn),
+    .rvfi_trap     (rvfi_trap),
+    .rvfi_halt     (),
+    .rvfi_intr     (),
+    .rvfi_mode     (),
+    .rvfi_ixl      (),
+    .rvfi_rd_addr  (rvfi_rd_addr),
+    .rvfi_rd_wdata (rvfi_rd_wdata),
+    .rvfi_pc_rdata (rvfi_pc_rdata),
+    .rvfi_pc_wdata (),
+    .rvfi_mem_addr (),
+    .rvfi_mem_rmask(),
+    .rvfi_mem_wmask(),
+    .rvfi_mem_rdata(),
+    .rvfi_mem_wdata(),
+    .rvfi_ext_mip  (),
+    .rvfi_ext_fetch_fault(),
+    .rvfi_ext_mem_fault()
   );
 
   // ---- Memory, shared by both ports
@@ -169,26 +194,24 @@ module tb_rv32_core_cosim;
 
   // ---- Retirement trace
 
-  int              trace_fd = 0;
-  int              retired  = 0;
-  logic [XLEN-1:2] wb_pc_q;
-
-  // Same enable as the MEM/WB register in rv32_mem_stage, so wb_pc_q is the PC of the instruction
-  // whose payload is on memwb_*.
-  always_ff @(posedge clk) begin : wb_pc_reg
-    if (!dut.freeze) wb_pc_q <= dut.exmem.pc;
-  end
+  int trace_fd = 0;
+  int retired  = 0;
+  int rvfi_errors = 0;
 
   // Plain always, not always_ff: retired is also read and initialised outside this block.
   always @(posedge clk) begin : trace
-    logic [XLEN-1:0] pc;
-    if (rst_n && dut.memwb_valid && !dut.freeze) begin
-      pc = {wb_pc_q, 2'b00};
+    logic [31:0] image_word;
+    if (rst_n && rvfi_valid && !rvfi_trap) begin
       retired++;
+      image_word = in_ram(rvfi_pc_rdata) ? ram[word_of(rvfi_pc_rdata)] : 32'h0;
+      if (rvfi_insn !== image_word) begin
+        rvfi_errors++;
+        $error("RVFI insn %08h at pc %08h, the image holds %08h", rvfi_insn, rvfi_pc_rdata,
+               image_word);
+      end
       if (trace_fd != 0) begin
-        $fdisplay(trace_fd, "%08h %08h %0d %08h", pc, in_ram(pc) ? ram[word_of(pc)] : 32'h0,
-                  dut.memwb_rd_we ? dut.memwb_rd : 5'd0,
-                  dut.memwb_rd_we ? dut.memwb_data : 32'h0);
+        $fdisplay(trace_fd, "%08h %08h %0d %08h", rvfi_pc_rdata, rvfi_insn, rvfi_rd_addr,
+                  rvfi_rd_wdata);
       end
     end
   end
@@ -233,6 +256,8 @@ module tb_rv32_core_cosim;
       $fatal(1, "program exited with code %0d (tohost 0x%08h)", tohost >> 1, tohost);
     end else if (obi_errors != 0) begin
       $fatal(1, "%0d OBI protocol errors", obi_errors);
+    end else if (rvfi_errors != 0) begin
+      $fatal(1, "%0d RVFI instruction words differ from the image", rvfi_errors);
     end else begin
       $display("PASS: program exited with code 0, %0d instructions retired in %0d cycles",
                retired, cycles);

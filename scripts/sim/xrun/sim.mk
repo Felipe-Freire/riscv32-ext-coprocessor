@@ -41,12 +41,12 @@ SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
 XRUN_TB    = $(if $(strip $(UVM)),-f $(SIM_UVM_DIR)/$(UVM).f,$(SIM_TB_FILE))
 
 SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
-           $(SIM_DESIGN) $(XRUN_TB) -top $(SIM_TOP) \
+           $(addprefix -define ,$(SIM_DEFINES)) $(SIM_DESIGN) $(XRUN_TB) -top $(SIM_TOP) \
            $(if $(strip $(UVM)),-uvm -uvmhome CDNS-1.2 +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(VERBOSITY)) \
            $(if $(filter 1,$(WAVES)),-access +r -input $(PROJ_ROOT)/scripts/sim/xrun/waves.tcl) \
            $(if $(filter 1,$(GUI)),-gui -access +rwc) \
            $(if $(filter 1,$(COV)),-coverage all -covoverwrite -covtest $(SIM_NAME)) \
-           $(COSIM_ARGS) $(PLUSARGS) $(XRUN_OPTS)
+           $(if $(strip $(UVM)),$(UVM_SIM_ARGS)) $(COSIM_ARGS) $(PLUSARGS) $(XRUN_OPTS)
 
 # ---- Targets ------------------------------------------------------------------------------------
 
@@ -76,6 +76,9 @@ ifeq ($(GLS),1)
 	@test -n "$(TECH_MODELS)" && test -r "$(TECH_MODELS)" || { echo "[sim] No Verilog cell" \
 	  "models for $(TECH_NAME): set CELL_MODELS=<file.v>" >&2; exit 1; }
 endif
+ifneq ($(strip $(UVM)),)
+	$(UVM_PREPARE)
+endif
 ifneq ($(strip $(SW)),)
 	$(COSIM_PREPARE)
 endif
@@ -89,24 +92,7 @@ ifeq ($(SDF),1)
 	  "$(SIM_RUN_DIR)/$(GLS_TOP).sdf.X" "$(SDF_SCOPE)" > $(SIM_RUN_DIR)/sdf.cmd
 endif
 endif
-	cd $(SIM_RUN_DIR) && { $(XRUN) $(SIM_ARGS); \
-	  $(PYTHON) $(PROJ_ROOT)/scripts/sim/check_sim.py xrun.log $$? $(notdir $(SIM_RUN_DIR)) \
-	    $(if $(strip $(UVM)),--uvm); }
-	$(call SIM_RUN,$(XRUN) $(SIM_ARGS),xrun.log)
-gls:
-	@$(MAKE) --no-print-directory sim GLS=1
-
-sim-list:
-	@echo "Directed testbenches (TB=):"
-	@$(foreach d,$(wildcard $(PROJ_ROOT)/verif/unit/*/),echo "  $(notdir $(patsubst %/,%,$(d))):" \
-	  $(basename $(notdir $(wildcard $(d)tb_*.sv)));)
-	@echo "UVM environments (UVM=) and their tests (TEST=):"
-	@$(foreach f,$(wildcard $(PROJ_ROOT)/verif/uvm/*/*.f),echo "  $(notdir $(basename $(f))):" \
-	  $(filter-out %_base_test,$(basename $(notdir $(wildcard $(dir $(f))tests/*_test.svh))));)
-	@echo "Regression lists (LIST=):" $(patsubst $(PROJ_ROOT)/%,%,$(wildcard $(PROJ_ROOT)/verif/regress/*.list))
-
-regress:
-	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress $(LIST)
+	$(call SIM_RUN,$(if $(strip $(UVM)),$(UVM_SIM_ENV)) $(XRUN) $(SIM_ARGS),xrun.log)
 
 gls:
 	@$(MAKE) --no-print-directory sim GLS=1

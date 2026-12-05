@@ -57,8 +57,14 @@ Nov 2026), installed with `make install`, and a C++20 compiler (Spike headers
 require it).
 
 ```sh
-make SPIKE_PREFIX=/opt/spike SVDPI_INCLUDE=$VCS_HOME/include
+make -C verif/models                      # Spike from build/riscv, Xcelium's svdpi.h, into build/models
+make -C verif/models SPIKE_PREFIX=/opt/spike SVDPI_INCLUDE=$VCS_HOME/include OUT=/tmp/cosim
 ```
+
+`make sim UVM=core ...` builds it on demand ([`verif/uvm/core/core.mk`](../uvm/core/core.mk)).
+Under Xcelium the library needs the system `libstdc++` preloaded
+(`LD_PRELOAD=$(g++ -print-file-name=libstdc++.so.6)`), because the one Xcelium ships is older
+than the one Spike's headers require (`GLIBCXX_3.4.29`).
 
 The lowRISC `ibex-cosim` Spike fork is **not** supported. It has a different
 `processor_t` constructor and `simif_t`.
