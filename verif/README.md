@@ -108,8 +108,8 @@ them in `misa` (`0x40140100` instead of `0x40000100`).
 ### Architectural tests
 
 [`arch-test/`](arch-test/README.md) holds the target configuration for the official RISC-V
-architectural test suite in `vendor/riscv-arch-test`. Prepared, not yet run: the framework needs
-`uv`, UDB and a Sail reference model, none of which are installed here.
+architectural test suite in `vendor/riscv-arch-test`. The framework builds 84 self-checking ELFs
+for the core (I, Zicsr, Sm, exceptions, interrupts), and `make arch-test` runs them on the RTL.
 
 ## UVM environments
 

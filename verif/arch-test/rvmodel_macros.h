@@ -1,9 +1,8 @@
 /* DUT macros for the riscv-arch-test (ACT4) framework, for rv32_core on tb_rv32_core_cosim.
  *
  * The framework needs a handful of target-specific definitions: how a test ends, how it prints,
- * which address faults, and what to do instead of FENCE.I. Everything interrupt or peripheral
- * related is deliberately absent, because the testbench has no CLINT, no PLIC and no UART; the
- * suites that need them have to be excluded (see README.md).
+ * which address faults, what to do instead of FENCE.I, and how to raise each interrupt the core
+ * implements (see the interrupt section at the end, and README.md for what that means on the DUT).
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -54,5 +53,29 @@
 /* Nothing is mapped outside the 4 MiB RAM at 0x8000_0000, so this address faults on both the core
  * and the reference (sw/tests/trap/trap.S uses it for the same purpose). */
 #define RVMODEL_ACCESS_FAULT_ADDRESS 0x40000000
+
+/* Interrupts. The core implements the machine timer and external interrupts (MTI_INTR_IMPL and
+ * MEI_INTR_IMPL in rv32-coproc.yaml), so the framework requires a way to raise each one. The
+ * signature build for Sail replaces these with its own (tests/env/sail_macros.h); these go into
+ * the ELFs that run on the DUT. They use the same devices and addresses as Sail (sail.json): the
+ * CLINT (mtime, mtimecmp) and the simple interrupt generator (MEIP). tb_rv32_core_cosim models
+ * neither, so on the DUT these stores reach unmapped addresses and the testcases that wait for an
+ * interrupt fail; they pass once the testbench models both devices at these addresses. In the SoC
+ * the timer is at 0x4000_0000 instead (rtl/top/README.md). */
+#define RVMODEL_INTERRUPT_LATENCY     10
+#define RVMODEL_TIMER_INT_SOON_DELAY  100
+#define RVMODEL_MTIMECMP_ADDRESS      0x02004000
+#define RVMODEL_MTIME_ADDRESS         0x0200BFF8
+
+/* Simple interrupt generator, register at base + 4: bit 31 set/clear, low bits the mip bit. */
+#define RVMODEL_SET_MEXT_INT(_R1, _R2)  \
+  li _R1, 0x80000800             ;\
+  li _R2, 0x0C000004             ;\
+  sw _R1, 0(_R2)
+
+#define RVMODEL_CLR_MEXT_INT(_R1, _R2)  \
+  li _R1, 0x00000800             ;\
+  li _R2, 0x0C000004             ;\
+  sw _R1, 0(_R2)
 
 #endif /* _RVMODEL_MACROS_H */

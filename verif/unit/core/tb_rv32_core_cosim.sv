@@ -6,6 +6,18 @@
 // contents and the same base address as Spike's memory, so the only difference between the two
 // runs is the hardware. The run ends when the program writes the HTIF tohost word (sw/common/crt0.S).
 //
+// Two devices on the data port drive the interrupt inputs, at the addresses the Sail and Spike
+// platforms use, so that riscv-arch-test programs (verif/arch-test) can raise interrupts:
+//   CLINT at 0x0200_0000: mtimecmp at +0x4000, mtime at +0xBFF8, 64 bits each. mtime counts clock
+//     cycles, and irq_timer_i is high while mtime >= mtimecmp. mtimecmp resets to all ones, so a
+//     program that never writes it never sees a timer interrupt. MSIP (+0) reads 0: the core has no
+//     software interrupt.
+//   Interrupt generator at 0x0C00_0000 (Sail's simple_interrupt_generator): a store to +4 with
+//     bit 31 set sets the mip bits given in bits 30:0, with bit 31 clear it clears them; bit 11
+//     (MEIP) drives irq_external_i.
+// Anything else in those two windows reads 0 and ignores writes; any other address outside RAM
+// answers with an access fault.
+//
 // Plusargs:
 //   +HEX=<path>       memory image, one 32-bit word per line ($readmemh), word 0 at 0x8000_0000
 //   +TOHOST=<hex>     address of the tohost word, from `nm` on the ELF
@@ -34,6 +46,13 @@ module tb_rv32_core_cosim;
   localparam int              RamWords = 1024 * 1024;
   localparam logic [XLEN-1:0] RamEnd   = RamBase + 4 * RamWords;
 
+  localparam logic [XLEN-1:0] ClintBase    = 32'h0200_0000;
+  localparam logic [XLEN-1:0] ClintEnd     = 32'h020C_0000;
+  localparam logic [XLEN-1:0] MtimecmpAddr = ClintBase + 32'h4000;
+  localparam logic [XLEN-1:0] MtimeAddr    = ClintBase + 32'hBFF8;
+  localparam logic [XLEN-1:0] SigBase      = 32'h0C00_0000;
+  localparam logic [XLEN-1:0] SigEnd       = SigBase + 32'h20;
+
   logic        clk = 1'b0, rst_n = 1'b0;
   logic        instr_req, instr_err;
   logic [31:0] instr_addr, instr_rdata;
@@ -43,6 +62,7 @@ module tb_rv32_core_cosim;
   logic        rvfi_valid, rvfi_trap;
   logic [31:0] rvfi_insn, rvfi_rd_wdata, rvfi_pc_rdata;
   logic [4:0]  rvfi_rd_addr;
+  logic        irq_timer, irq_external;
 
   always #5 clk = ~clk;
 
@@ -64,8 +84,8 @@ module tb_rv32_core_cosim;
     .data_rvalid_i (data_rvalid),
     .data_rdata_i  (data_rdata),
     .data_err_i    (data_err),
-    .irq_timer_i   (1'b0),
-    .irq_external_i(1'b0),
+    .irq_timer_i   (irq_timer),
+    .irq_external_i(irq_external),
     .rvfi_valid    (rvfi_valid),
     .rvfi_order    (),
     .rvfi_insn     (rvfi_insn),
@@ -96,6 +116,10 @@ module tb_rv32_core_cosim;
     return (addr >= RamBase) && (addr < RamEnd);
   endfunction
 
+  function automatic logic in_dev(logic [XLEN-1:0] addr);
+    return ((addr >= ClintBase) && (addr < ClintEnd)) || ((addr >= SigBase) && (addr < SigEnd));
+  endfunction
+
   function automatic int unsigned word_of(logic [XLEN-1:0] addr);
     return (addr - RamBase) >> 2;
   endfunction
@@ -124,6 +148,29 @@ module tb_rv32_core_cosim;
   logic        tohost_valid;
   logic [31:0] tohost, tohost_addr;
 
+  // Interrupt devices, see the header.
+  logic [63:0] mtime_q, mtimecmp_q;
+  logic [30:0] sig_pending_q;
+  logic [31:0] dev_rdata, be_mask;
+
+  assign irq_timer    = (mtime_q >= mtimecmp_q);
+  assign irq_external = sig_pending_q[11];
+
+  for (genvar b = 0; b < 4; b++) begin : g_be_mask
+    assign be_mask[8*b +: 8] = {8{data_be[b]}};
+  end
+
+  always_comb begin
+    unique case (data_addr & ~32'h3)
+      MtimecmpAddr:     dev_rdata = mtimecmp_q[31:0];
+      MtimecmpAddr + 4: dev_rdata = mtimecmp_q[63:32];
+      MtimeAddr:        dev_rdata = mtime_q[31:0];
+      MtimeAddr + 4:    dev_rdata = mtime_q[63:32];
+      SigBase + 4:      dev_rdata = {1'b0, sig_pending_q};
+      default:          dev_rdata = '0;
+    endcase
+  end
+
   // Fixed waits count the cycles; random waits ask the LFSR, which advances every cycle.
   assign grant_ok    = (wait_seed == 0) ? (gnt_cnt_q >= unsigned'(gnt_wait_max))
                                         : ((lfsr_q % unsigned'(gnt_wait_max + 1)) == 0);
@@ -147,8 +194,12 @@ module tb_rv32_core_cosim;
       gnt_cnt_q    <= 0;
       rsp_cnt_q    <= 0;
       tohost_valid <= 1'b0;
+      mtime_q       <= '0;
+      mtimecmp_q    <= '1;
+      sig_pending_q <= '0;
     end else begin
       lfsr_q    <= {lfsr_q[30:0], lfsr_q[31] ^ lfsr_q[21] ^ lfsr_q[1] ^ lfsr_q[0]};
+      mtime_q   <= mtime_q + 1;
       gnt_cnt_q <= (data_req && !data_gnt) ? gnt_cnt_q + 1 : 0;
 
       if (rsp_now)        pending_q <= 1'b0;
@@ -157,8 +208,21 @@ module tb_rv32_core_cosim;
       if (data_req && data_gnt) begin
         pending_q <= 1'b1;
         rsp_cnt_q <= draw(rsp_wait_max);
-        rsp_err_q <= ~in_ram(data_addr);
-        if (in_ram(data_addr)) begin
+        rsp_err_q <= ~in_ram(data_addr) & ~in_dev(data_addr);
+        if (in_dev(data_addr)) begin
+          rsp_data_q <= dev_rdata;
+          if (data_we) begin
+            unique case (data_addr & ~32'h3)
+              MtimecmpAddr:     mtimecmp_q[31:0]  <= (mtimecmp_q[31:0]  & ~be_mask) | (data_wdata & be_mask);
+              MtimecmpAddr + 4: mtimecmp_q[63:32] <= (mtimecmp_q[63:32] & ~be_mask) | (data_wdata & be_mask);
+              MtimeAddr:        mtime_q[31:0]     <= (mtime_q[31:0]     & ~be_mask) | (data_wdata & be_mask);
+              MtimeAddr + 4:    mtime_q[63:32]    <= (mtime_q[63:32]    & ~be_mask) | (data_wdata & be_mask);
+              SigBase + 4:      sig_pending_q     <= data_wdata[31] ? (sig_pending_q | data_wdata[30:0])
+                                                                    : (sig_pending_q & ~data_wdata[30:0]);
+              default: ;
+            endcase
+          end
+        end else if (in_ram(data_addr)) begin
           rsp_data_q <= ram[data_word[$clog2(RamWords)-1:0]];
           if (data_we) begin
             for (int b = 0; b < 4; b++) begin

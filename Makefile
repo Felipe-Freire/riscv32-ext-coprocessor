@@ -47,6 +47,7 @@ include $(PROJ_ROOT)/syn/syn.mk
 include $(PROJ_ROOT)/syn/sta.mk
 include $(PROJ_ROOT)/sw/sw.mk
 include $(PROJ_ROOT)/scripts/sim/sim.mk
+include $(PROJ_ROOT)/verif/arch-test/arch-test.mk
 
 define HELP_TEXT
 Usage: make <target> [VAR=value ...]
@@ -67,6 +68,9 @@ Simulation (Xcelium, or Verilator with SIM=verilator), see scripts/README.md
   gls             Same as sim, on the synthesized netlist of TOP (run syn first)
   sim-list        List the testbenches, the UVM environments, their tests and the programs
   regress         Run every line of a regression list, then a PASS/FAIL table
+  arch-test       Build the riscv-arch-test ELFs and run them on the core (Verilator), see
+                  verif/arch-test/README.md               -> build/arch-test/summary.md
+  arch-test-elfs  Only build the riscv-arch-test ELFs     -> build/arch-test/work/
 
   venv            Python packages and EDA tools (ngspice, KLayout) -> .venv/
 Software, see sw/README.md
@@ -123,6 +127,12 @@ Software and co-simulation against Spike
   COSIM_RSP_WAIT        Cycles from grant to response (default: 0)
   COSIM_WAIT_SEED       Nonzero: random waits up to those maxima (default: 0)
 
+Architectural tests (riscv-arch-test)
+  ACT_EXTENSIONS        Suites to build and run, e.g. I,Zicsr (default: all the core supports)
+  ACT_EXCLUDE           Suites to leave out, e.g. InterruptsSm
+  ACT_TIMEOUT           Cycles before a test is declared hung (default: 2000000)
+  JOBS                  Tests run at a time (default: 1)
+
 Examples
   make syn BLOCK=coproc CLK_PERIOD=5 ACC_CLK_PERIOD=2.5
   make syn BLOCK=core TOP=rv32_alu
@@ -141,6 +151,8 @@ Examples
   make regress LIST=verif/regress/cosim.list JOBS=8 SIM=verilator
   make regress LIST=verif/regress/riscv_dv.list JOBS=8
   make regress LIST=verif/regress/core.list JOBS=8
+  make arch-test JOBS=8
+  make arch-test ACT_EXTENSIONS=I JOBS=8
 endef
 export HELP_TEXT
 
