@@ -6,8 +6,8 @@ goals are in the [verification plan](../docs/README.md#verification).
 | Directory | Contents |
 |---|---|
 | [`unit/`](unit/) | Directed, self-checking testbenches: `unit/<block>/tb_<module>.sv` |
-| [`uvm/`](uvm/) | UVM agents (`agents/`) and environments (`core/`, `core_pc/` for `rv32_pc`, [`coproc/`](uvm/coproc/README.md), `top/`) |
-| [`models/`](models/) | Reference models: the coprocessor golden model in `models/coproc/` |
+| [`uvm/`](uvm/) | UVM agents (`agents/`) and environments ([`core/`](uvm/core/README.md), `core_pc/` for `rv32_pc`, [`coproc/`](uvm/coproc/README.md), `top/`) |
+| [`models/`](models/) | Reference models: the coprocessor golden model in `models/coproc/`, the Spike lock-step co-simulation in [`models/riscv/`](models/README.md) |
 | [`assertions/`](assertions/) | SVA properties, attached to the RTL through `bind` files; `<block>.f` lists those of a block, compiled through `SIM_FLIST_<block>` |
 | [`regress/`](regress/) | Regression lists |
 
@@ -119,6 +119,7 @@ interface. Tests: [`uvm/coproc`](uvm/coproc/README.md), [`uvm/top`](uvm/top/READ
 
 Run a test with `make sim UVM=core_pc TEST=core_pc_smoke_test SEED=random COV=1`. Each environment
 has `<env>.f` and the top `tb_<env>`, and its name starts with its block (`core_pc` → `core`).
+An optional `<env>.mk` adds what the run needs, such as a DPI library (`uvm/core/core.mk`).
 UVM ends with exit status 0 even after `UVM_ERROR` or `UVM_FATAL`, so every top has the `final`
 block `exit_status` of [`tb_coproc.sv`](uvm/coproc/tb/tb_coproc.sv), which turns them into `$error`.
 Regression lists, one `make sim` argument line per run, are in [`regress/`](regress/), one

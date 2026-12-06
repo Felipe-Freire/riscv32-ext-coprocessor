@@ -1,0 +1,59 @@
+# Smoke regression: every directed testbench and every UVM test once, with a fixed seed.
+# Run it with `make regress` (this is the default list).
+
+# Directed testbenches: technology primitives, generic and on the OpenRAM macros
+TB=tb_prim_ram_1p
+TB=tb_prim_ram_1p MEM_TECH=openram45
+
+# Directed testbenches: memories (TCMs, L2 bank), generic and on the OpenRAM macros
+TB=tb_mem_tcm
+TB=tb_mem_tcm MEM_TECH=openram45
+TB=tb_mem_l2_bank
+TB=tb_mem_l2_bank MEM_TECH=openram45
+
+# Directed testbenches: core
+TB=tb_rv32_alu
+TB=tb_rv32_branch_cond
+TB=tb_rv32_decoder
+TB=tb_rv32_regfile
+TB=tb_rv32_pc
+TB=tb_rv32_redirect_logic
+TB=tb_rv32_if_stage
+TB=tb_rv32_id_stage
+TB=tb_rv32_core
+
+# Directed testbenches: coprocessor
+TB=tb_coproc_pe_array
+TB=tb_coproc_top
+
+# Directed testbenches: DMA
+TB=tb_dma_regs
+TB=tb_dma_addr_gen
+TB=tb_dma_top
+TB=tb_dma_coproc
+
+# Directed testbenches: interconnect
+TB=tb_soc_pkg
+TB=tb_bus_axi_xbar
+TB=tb_bus_obi2axi
+TB=tb_bus_top
+
+# Directed testbenches: SoC integration
+TB=tb_bus_dma_coproc
+
+# UVM: rv32_core, in lock-step with Spike (the full list is core.list)
+UVM=core TEST=core_base_test SW=sort
+UVM=core TEST=core_stall_test SW=crc32
+UVM=core TEST=core_irq_test SW=crc32
+UVM=core TEST=core_buserr_test SW=crc32
+
+# UVM: rv32_pc
+UVM=core_pc TEST=core_pc_smoke_test
+UVM=core_pc TEST=core_pc_stress_test
+
+# UVM: coproc_top
+UVM=coproc TEST=coproc_regs_test
+UVM=coproc TEST=coproc_matmul_directed_test
+UVM=coproc TEST=coproc_matmul_rand_test
+UVM=coproc TEST=coproc_cdc_test
+UVM=coproc TEST=coproc_reset_test

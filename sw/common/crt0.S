@@ -1,11 +1,26 @@
-// Startup for the bare-metal test programs: stack, .bss, main, exit.
+// Startup for the bare-metal test programs: stack, .bss, trap handler, main, exit.
 //
 // Exit goes through HTIF, the protocol Spike already understands: tohost = (code << 1) | 1 stops
 // Spike with that exit code, and the testbench stops on the same store. main's return value is the
 // code, so 0 means pass.
+//
+// trap_default is the trap handler unless the program installs its own (trap, csr):
+//   * an access fault (mcause 1, 5, 7) is retried: the UVM test core_buserr_test injects bus errors,
+//     and a faulting access changed nothing, so running the instruction again is safe;
+//   * an interrupt is acknowledged through irq_ack (bit 0 timer, bit 1 external), which the UVM
+//     environment watches to drop the line, and counted in irq_count;
+//   * any other trap is a bug in the program or the core: exit with code 0x100 + mcause.
+// It preserves every register: t0 goes through mscratch, t1 through the stack.
+//
+// Interrupts stay disabled unless irq_enable is nonzero. It is 0 in the image; the UVM test
+// core_irq_test sets it in both the core's memory and Spike's before the run.
   .section .text.init, "ax"
   .globl _start
 _start:
+  // The handler first, so that even a fault injected into the startup code below is handled.
+  la   t0, trap_default
+  csrw mtvec, t0
+
   // Every register to zero, as Spike starts them. The register file has no reset, so on a 4-state
   // simulator a callee-saved register that main saves and restores would otherwise be X on the
   // core and 0 on Spike (Verilator, which is 2-state, hides it).
@@ -24,10 +39,21 @@ _start:
   addi t0, t0, 4
   j    1b
 2:
+  // mie.MTIE | mie.MEIE, then mstatus.MIE, only when the testbench asked for interrupts
+  la   t0, irq_enable
+  lw   t0, 0(t0)
+  beqz t0, 3f
+  li   t0, (1 << 7) | (1 << 11)
+  csrs mie, t0
+  csrsi mstatus, 8
+3:
+  li   t0, 0
   call main
   mv   s0, a0
 
-  // tohost = (main() << 1) | 1
+  // tohost = (code << 1) | 1, code in a0
+  .globl exit
+exit:
   slli a0, a0, 1
   ori  a0, a0, 1
   la   t0, tohost
@@ -52,3 +78,15 @@ tohost:
   .globl fromhost
 fromhost:
   .dword 0
+
+  // Words shared with the UVM environment of the core (verif/uvm/core), outside .bss so the image
+  // holds them and a test can patch them before the run.
+  .globl irq_enable
+irq_enable:
+  .word 0
+  .globl irq_ack
+irq_ack:
+  .word 0
+  .globl irq_count
+irq_count:
+  .word 0

@@ -12,7 +12,8 @@
 # Program on the SoC (UVM=top PROG=): sw/tests/<PROG> built with PLATFORM=soc, loaded by the test
 # (verif/uvm/top/README.md).
 # Co-simulation (SW=): a program from sw/tests runs on the testbench (tb_rv32_core_cosim by default)
-# and on Spike, and the two retirement traces are compared.
+# and on Spike, and the two retirement traces are compared. With UVM= the program runs in the UVM
+# environment instead (UVM=core), whose scoreboard steps Spike in lock-step itself.
 
 SIM       ?= xrun
 TB        ?=
@@ -59,6 +60,11 @@ COSIM_RSP_WAIT  ?= 0
 COSIM_WAIT_SEED ?= 0
 
 ifneq ($(strip $(SW)),)
+ifneq ($(strip $(UVM)),)
+# The UVM environment loads the image and the symbol table itself, and compares against Spike
+# while it runs, so there is no Spike log and no trace to compare afterwards.
+COSIM_ARGS   = +HEX=$(SW_HEX) +SYM=$(SW_SYM) +TIMEOUT=$(COSIM_TIMEOUT)
+else
 TB          := $(or $(TB),tb_rv32_core_cosim)
 COSIM_WAITS  = $(if $(filter-out 0,$(COSIM_GNT_WAIT) $(COSIM_RSP_WAIT) $(COSIM_WAIT_SEED)),_w$(COSIM_GNT_WAIT)-$(COSIM_RSP_WAIT)-$(COSIM_WAIT_SEED))
 # The testbench writes the trace into its run directory; TOHOST is read from the symbol table
@@ -68,12 +74,13 @@ COSIM_ARGS   = +HEX=$(SW_HEX) +TRACE=trace.txt +TIMEOUT=$(COSIM_TIMEOUT) \
                +TOHOST=$$(awk '$$3 == "tohost" { print $$1 }' $(SW_SYM))
 COSIM_CHECK  = --cosim $(SPIKE_LOG) trace.txt --start $(RAM_BASE)
 endif
+endif
 
 # Builds the program and its Spike log. Parallel regression runs of the same program would race on
 # build/sw, so the build is a sub-make under a lock per program.
 define COSIM_PREPARE
 	@mkdir -p $(SW_BUILD)
-	@flock $(SW_BUILD)/.$(SW).lock $(MAKE) --no-print-directory SW=$(SW) sw-build cosim-spike
+	@flock $(SW_BUILD)/.$(SW).lock $(MAKE) --no-print-directory SW=$(SW) sw-build $(if $(strip $(UVM)),,cosim-spike)
 endef
 
 .PHONY: cosim-spike
@@ -122,6 +129,11 @@ endif
 # A run with MEM_TECH set gets its own directory, so the same testbench on both memory primitives
 # can run side by side in a regression.
 SIM_RUN_DIR = $(BUILD_DIR)/sim/$(SIM)/$(SIM_NAME)$(if $(MEM_TECH),_$(MEM_TECH))$(if $(filter 1,$(GLS)),_gls$(if $(filter 1,$(SDF)),_sdf))
+
+# Macros for the RTL and the testbenches. RVFI gives rv32_core its retirement trace port
+# (rtl/core/rv32_rvfi.sv), which tb_rv32_core_cosim and the UVM environment of the core read; a
+# netlist has no such port.
+SIM_DEFINES = $(if $(filter 1,$(GLS)),,RVFI)
 
 # Checks shared by every simulator, run first by its sim recipe.
 define SIM_CHECK

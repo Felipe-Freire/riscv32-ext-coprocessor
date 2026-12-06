@@ -133,12 +133,13 @@ Software and co-simulation against Spike
   PLATFORM              sw: cosim (flat RAM at 0x8000_0000, the default) or soc (soc_top)
   SW                    Program sw/tests/<SW>, random<seed> (gen_random_test.py) or
                         rdv-<test>-<seed> (riscv-dv, verif/riscv-dv/testlist.yaml); with sim,
-                        runs on TB (default: tb_rv32_core_cosim) and on Spike, traces compared
+                        runs on TB (default: tb_rv32_core_cosim) and on Spike, traces compared;
+                        with UVM=core, runs in the UVM environment in lock-step with Spike
   RANDOM_COUNT          Instructions of a random<seed> program (default: 2000)
   RDV_OPTS              Extra riscv-dv generator plusargs, e.g. RDV_OPTS=+instr_cnt=2000
   RISCV                 GCC and Spike install prefix, see setup.sh (default: .venv/riscv)
   RISCV_PREFIX          GCC prefix (default: riscv64-unknown-elf-)
-  COSIM_TIMEOUT         Cycles before the testbench gives up (default: 1000000)
+  COSIM_TIMEOUT         Cycles before the testbench or the UVM test gives up (default: 1000000)
   COSIM_GNT_WAIT        Cycles a data request waits for its grant (default: 0)
   COSIM_RSP_WAIT        Cycles from grant to response (default: 0)
   COSIM_WAIT_SEED       Nonzero: random waits up to those maxima (default: 0)

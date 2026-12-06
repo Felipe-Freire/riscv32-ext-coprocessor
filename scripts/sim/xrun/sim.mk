@@ -63,6 +63,9 @@ ifeq ($(GLS),1)
 	@test -n "$(TECH_MODELS)" && test -r "$(TECH_MODELS)" || { echo "[sim] No Verilog cell" \
 	  "models for $(TECH_NAME): set CELL_MODELS=<file.v>" >&2; exit 1; }
 endif
+ifneq ($(strip $(UVM)),)
+	$(UVM_PREPARE)
+endif
 ifneq ($(strip $(SW)),)
 	$(COSIM_PREPARE)
 endif

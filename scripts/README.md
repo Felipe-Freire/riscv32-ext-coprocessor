@@ -49,7 +49,9 @@ and `make regress SIM=verilator` passes it on to every run. Each run compiles an
 `build/verilator/<TB>/`, and supports neither UVM, gate level, coverage, waves nor the GUI. The block of a testbench is its
 directory under `verif/unit/`, or the first word of the UVM environment (`core_pc` → `core`); its
 RTL file lists come from the block table in the [`Makefile`](../Makefile), vendor IP included.
-The memory primitives are the generic models unless `MEM_TECH=openram45` asks for the OpenRAM
+Simulation compiles with `` `define RVFI `` (gate level does not), which gives `rv32_core` its
+retirement trace port. A UVM environment may add a `verif/uvm/<env>/<env>.mk` for what its runs
+need (the core's builds and loads the Spike library). The memory primitives are the generic models unless `MEM_TECH=openram45` asks for the OpenRAM
 macros, whose Verilog models then come in as a library (`-v`); a run with `MEM_TECH` set gets its
 own directory, `build/sim/<run>_<mem_tech>/` ([`rtl/prim`](../rtl/prim/README.md#memory-technology-mem_tech)). At
 gate level the RTL is replaced by the netlist of `make syn`, the block's packages and interfaces

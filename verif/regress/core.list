@@ -1,0 +1,142 @@
+# UVM environment of the core (verif/uvm/core): every program in lock-step with Spike, then with
+# memory delays, interrupts and bus errors. Run it with `make regress LIST=verif/regress/core.list JOBS=8`.
+#
+# trap and csr install their own trap handler, so they run only without interrupts and bus errors.
+# core_buserr_test needs programs long enough to draw both a fetch and a data fault.
+
+# Zero-wait memories: what tb_rv32_core_cosim runs, checked in lock-step
+UVM=core TEST=core_base_test SW=bitops
+UVM=core TEST=core_base_test SW=branch
+UVM=core TEST=core_base_test SW=compare
+UVM=core TEST=core_base_test SW=crc32
+UVM=core TEST=core_base_test SW=div
+UVM=core TEST=core_base_test SW=fence
+UVM=core TEST=core_base_test SW=fixedpoint
+UVM=core TEST=core_base_test SW=hazard
+UVM=core TEST=core_base_test SW=jump
+UVM=core TEST=core_base_test SW=loadstore
+UVM=core TEST=core_base_test SW=logic
+UVM=core TEST=core_base_test SW=matmul
+UVM=core TEST=core_base_test SW=memcpy
+UVM=core TEST=core_base_test SW=mult
+UVM=core TEST=core_base_test SW=predictor
+UVM=core TEST=core_base_test SW=recursion
+UVM=core TEST=core_base_test SW=sort
+UVM=core TEST=core_base_test SW=sub
+UVM=core TEST=core_base_test SW=sum
+UVM=core TEST=core_base_test SW=upper
+UVM=core TEST=core_base_test SW=trap
+UVM=core TEST=core_base_test SW=csr
+UVM=core TEST=core_base_test SW=random1 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random2 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random3 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random4 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random5 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random6 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random7 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random8 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random9 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=random10 RANDOM_COUNT=3000
+UVM=core TEST=core_base_test SW=rdv-riscv_arithmetic_basic_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_arithmetic_basic_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_arithmetic_basic_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_rand_instr_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_rand_instr_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_rand_instr_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_jump_stress_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_jump_stress_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_jump_stress_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_loop_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_loop_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_loop_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_rand_jump_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_rand_jump_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_rand_jump_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_mmu_stress_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_mmu_stress_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_mmu_stress_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_no_fence_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_no_fence_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_no_fence_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_illegal_instr_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_illegal_instr_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_illegal_instr_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_ebreak_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_ebreak_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_ebreak_test-3
+UVM=core TEST=core_base_test SW=rdv-riscv_misaligned_instr_test-1
+UVM=core TEST=core_base_test SW=rdv-riscv_misaligned_instr_test-2
+UVM=core TEST=core_base_test SW=rdv-riscv_misaligned_instr_test-3
+
+# Random grant and response delays
+UVM=core TEST=core_stall_test SW=bitops
+UVM=core TEST=core_stall_test SW=branch
+UVM=core TEST=core_stall_test SW=compare
+UVM=core TEST=core_stall_test SW=crc32
+UVM=core TEST=core_stall_test SW=div
+UVM=core TEST=core_stall_test SW=fence
+UVM=core TEST=core_stall_test SW=fixedpoint
+UVM=core TEST=core_stall_test SW=hazard
+UVM=core TEST=core_stall_test SW=jump
+UVM=core TEST=core_stall_test SW=loadstore
+UVM=core TEST=core_stall_test SW=logic
+UVM=core TEST=core_stall_test SW=matmul
+UVM=core TEST=core_stall_test SW=memcpy
+UVM=core TEST=core_stall_test SW=mult
+UVM=core TEST=core_stall_test SW=predictor
+UVM=core TEST=core_stall_test SW=recursion
+UVM=core TEST=core_stall_test SW=sort
+UVM=core TEST=core_stall_test SW=sub
+UVM=core TEST=core_stall_test SW=sum
+UVM=core TEST=core_stall_test SW=upper
+UVM=core TEST=core_stall_test SW=trap
+UVM=core TEST=core_stall_test SW=csr
+UVM=core TEST=core_stall_test SW=rdv-riscv_rand_instr_test-1
+UVM=core TEST=core_stall_test SW=rdv-riscv_rand_instr_test-2
+UVM=core TEST=core_stall_test SW=rdv-riscv_rand_instr_test-3
+UVM=core TEST=core_stall_test SW=rdv-riscv_mmu_stress_test-1
+UVM=core TEST=core_stall_test SW=rdv-riscv_mmu_stress_test-2
+UVM=core TEST=core_stall_test SW=rdv-riscv_mmu_stress_test-3
+UVM=core TEST=core_stall_test SW=rdv-riscv_jump_stress_test-1
+UVM=core TEST=core_stall_test SW=rdv-riscv_jump_stress_test-2
+UVM=core TEST=core_stall_test SW=rdv-riscv_jump_stress_test-3
+UVM=core TEST=core_stall_test SW=rdv-riscv_illegal_instr_test-1
+UVM=core TEST=core_stall_test SW=rdv-riscv_illegal_instr_test-2
+UVM=core TEST=core_stall_test SW=rdv-riscv_illegal_instr_test-3
+
+# Random interrupts
+UVM=core TEST=core_irq_test SW=bitops
+UVM=core TEST=core_irq_test SW=branch
+UVM=core TEST=core_irq_test SW=compare
+UVM=core TEST=core_irq_test SW=crc32
+UVM=core TEST=core_irq_test SW=div
+UVM=core TEST=core_irq_test SW=fence
+UVM=core TEST=core_irq_test SW=fixedpoint
+UVM=core TEST=core_irq_test SW=hazard
+UVM=core TEST=core_irq_test SW=jump
+UVM=core TEST=core_irq_test SW=loadstore
+UVM=core TEST=core_irq_test SW=logic
+UVM=core TEST=core_irq_test SW=matmul
+UVM=core TEST=core_irq_test SW=memcpy
+UVM=core TEST=core_irq_test SW=mult
+UVM=core TEST=core_irq_test SW=predictor
+UVM=core TEST=core_irq_test SW=recursion
+UVM=core TEST=core_irq_test SW=sort
+UVM=core TEST=core_irq_test SW=sub
+UVM=core TEST=core_irq_test SW=sum
+UVM=core TEST=core_irq_test SW=upper
+
+# Bus errors on both ports
+UVM=core TEST=core_buserr_test SW=branch
+UVM=core TEST=core_buserr_test SW=crc32
+UVM=core TEST=core_buserr_test SW=fixedpoint
+UVM=core TEST=core_buserr_test SW=matmul
+UVM=core TEST=core_buserr_test SW=memcpy
+UVM=core TEST=core_buserr_test SW=predictor
+UVM=core TEST=core_buserr_test SW=recursion
+UVM=core TEST=core_buserr_test SW=sort
+
+# Delays and interrupt rates from new seeds on every run
+UVM=core TEST=core_rand_test SW=crc32 SEED=random
+UVM=core TEST=core_rand_test SW=matmul SEED=random
+UVM=core TEST=core_rand_test SW=sort SEED=random
