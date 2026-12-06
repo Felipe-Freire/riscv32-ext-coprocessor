@@ -55,6 +55,7 @@ include $(PROJ_ROOT)/syn/syn.mk
 include $(PROJ_ROOT)/syn/sta.mk
 include $(PROJ_ROOT)/sw/sw.mk
 include $(PROJ_ROOT)/scripts/sim/sim.mk
+include $(PROJ_ROOT)/verif/arch-test/arch-test.mk
 
 define HELP_TEXT
 Usage: make <target> [VAR=value ...]
@@ -74,6 +75,9 @@ Simulation (Xcelium, or Verilator with SIM=verilator), see scripts/README.md
                   against Spike (SW=) or on the SoC (UVM=top PROG=) -> build/sim/<sim>/<run>/
   gls             Same as sim, on the synthesized netlist of TOP (run syn first)
   sim-list        List the testbenches, the UVM environments, their tests and the programs
+  arch-test       Build the riscv-arch-test ELFs and run them on the core (Verilator), see
+                  verif/arch-test/README.md               -> build/arch-test/summary.md
+  arch-test-elfs  Only build the riscv-arch-test ELFs     -> build/arch-test/work/
   regress         Run a tier of one block (BLOCK=) or of every block, then a PASS/FAIL table
                                                              -> build/regress/<sim>/<block>/<tier>/
   cov             Open a coverage database in Cadence IMC (GUI by default, GUI=0 for CLI)
@@ -143,6 +147,12 @@ Software and co-simulation against Spike
   COSIM_GNT_WAIT        Cycles a data request waits for its grant (default: 0)
   COSIM_RSP_WAIT        Cycles from grant to response (default: 0)
   COSIM_WAIT_SEED       Nonzero: random waits up to those maxima (default: 0)
+
+Architectural tests (riscv-arch-test)
+  ACT_EXTENSIONS        Suites to build and run, e.g. I,Zicsr (default: all the core supports)
+  ACT_EXCLUDE           Suites to leave out, e.g. InterruptsSm
+  ACT_TIMEOUT           Cycles before a test is declared hung (default: 2000000)
+  JOBS                  Tests run at a time (default: 1)
 
 Examples
   make syn BLOCK=coproc CLK_PERIOD=5 ACC_CLK_PERIOD=2.5
