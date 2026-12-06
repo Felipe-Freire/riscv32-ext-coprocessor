@@ -127,14 +127,18 @@ module tb_bus_dma_coproc;
     .periph_rsp_i(periph_rsp)
   );
 
-  // No timer and no D-TCM yet: nothing may reach them.
+  // No timer, GPIO or D-TCM here: nothing may reach them.
   assign periph_rsp[CTRL_SLV_TIMER] = '0;
+  assign periph_rsp[CTRL_SLV_GPIO]  = '0;
 
   always @(posedge clk) begin : unused_ports
     if (rst_n) begin
       if (dtcm_req.req) check(1'b0, "an access reached the D-TCM port");
       if (periph_req[CTRL_SLV_TIMER].aw_valid || periph_req[CTRL_SLV_TIMER].ar_valid) begin
         check(1'b0, "an access reached the timer port");
+      end
+      if (periph_req[CTRL_SLV_GPIO].aw_valid || periph_req[CTRL_SLV_GPIO].ar_valid) begin
+        check(1'b0, "an access reached the GPIO port");
       end
     end
   end
@@ -502,7 +506,7 @@ module tb_bus_dma_coproc;
       '{"DMA register load",        1'b0, dma_reg(0, dma_pkg::REG_ADDR), 1'b0},
       '{"DMA register store",       1'b1, dma_reg(0, dma_pkg::REG_ADDR), 1'b0},
       '{"coprocessor register load", 1'b0, COP_DIM_M,               1'b0},
-      '{"control window, DECERR",   1'b0, COPROC_BASE + PERIPH_SIZE, 1'b1},
+      '{"control window, DECERR",   1'b0, GPIO_BASE + PERIPH_SIZE,   1'b1},
       '{"unmapped, err from demux", 1'b0, 32'h3000_0000,             1'b1}
     };
     word_t rdata;

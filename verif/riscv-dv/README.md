@@ -14,7 +14,7 @@ retirement traces are compared instruction by instruction ([verif/README.md](../
 make sim SW=rdv-riscv_rand_instr_test-7                         # one program: test, seed 7
 make sim SW=rdv-riscv_rand_instr_test-7 SIM=verilator           # the core on Verilator
 make sim SW=rdv-riscv_loop_test-3 RDV_OPTS=+instr_cnt=2000      # extra generator plusargs
-make regress LIST=verif/regress/riscv_dv.list JOBS=8            # every test that applies, 3 seeds
+make regress BLOCK=core TIER=riscv_dv JOBS=8                    # every test that applies, 3 seeds
 make sim-list                                                   # the test names
 ```
 
@@ -38,7 +38,7 @@ is in `build/venv`, made by [`setup.sh`](../../setup.sh).
 | `support_unaligned_load_store = 0` | misaligned loads and stores trap (causes 4 and 6) |
 | `unsupported_instr = {FENCE_I, WFI}` | cannot be co-simulated against standalone Spike ([sw/README.md](../../sw/README.md#tests)) |
 
-Tests not in [`riscv_dv.list`](../regress/riscv_dv.list): the interrupt test (no interrupt sources
+Tests not in [`riscv_dv.list`](../regress/core/riscv_dv.list): the interrupt test (no interrupt sources
 in the testbench), the debug-mode test, the unaligned load/store test, and `riscv_csr_test`, which
 needs a CSR description file.
 

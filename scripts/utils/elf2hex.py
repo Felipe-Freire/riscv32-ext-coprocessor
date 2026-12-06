@@ -2,6 +2,11 @@
 """ELF -> $readmemh image: one 32-bit little-endian word per line, word 0 at --base.
 
     elf2hex.py build/sw/sum.elf -o build/sw/sum.hex --base 0x80000000
+    elf2hex.py build/sw/soc/sum.elf -o build/sw/soc/sum.dtcm.hex --base 0x10010000 --size 0x8000
+
+With --size, only the bytes of the window [base, base + size) go into the image: one memory of the
+SoC per image (sw/sw.mk, PLATFORM=soc). A window the ELF has nothing in gives an empty image, which
+$readmemh reads as no word at all.
 
 Reads the ELF program headers directly (no objcopy needed) and lays every PT_LOAD segment at its
 physical address, so one $readmemh fills the testbench RAM exactly as the loader would. Gaps are
@@ -41,15 +46,26 @@ def main() -> int:
     ap.add_argument("elf", help="input ELF")
     ap.add_argument("-o", "--output", required=True, help="output hex image")
     ap.add_argument("--base", default="0x80000000", help="address of word 0 (default 0x80000000)")
+    ap.add_argument("--size", help="keep only the bytes of [base, base + size)")
     args = ap.parse_args()
 
     base = int(args.base, 0)
     if base % 4:
         sys.exit(f"elf2hex.py: base {args.base} is not word aligned")
+    size = int(args.size, 0) if args.size else None
 
     segments = sorted(load_segments(args.elf))
     if not segments:
         sys.exit(f"elf2hex.py: {args.elf} has no loadable segment")
+
+    if size is not None:
+        # Clip every segment to the window; drop the ones outside it.
+        clipped = []
+        for paddr, data in segments:
+            lo, hi = max(paddr, base), min(paddr + len(data), base + size)
+            if lo < hi:
+                clipped.append((lo, data[lo - paddr:hi - paddr]))
+        segments = clipped
 
     image = bytearray()
     for paddr, data in segments:

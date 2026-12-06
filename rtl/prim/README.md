@@ -109,7 +109,7 @@ The lab libraries of a commercial kit (GPDK045 has no memories) would come in as
 
 [`tb_prim_ram_1p`](../../verif/unit/prim/tb_prim_ram_1p.sv) runs the contract on the two shapes of
 the SoC, 32 × 8192 (TCMs) and 128 × 2048 (L2 bank), with whichever version `MEM_TECH` compiles
-(the smoke list runs both):
+(`verif/regress/prim/smoke.list` runs both):
 
 - backdoor fill, then front-door reads;
 - random reads, writes with random byte enables and idle cycles, half of them on a few hot words,

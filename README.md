@@ -49,20 +49,24 @@ Diagrams are in [`docs/figures/`](docs/README.md#figures).
 ```bash
 git clone --recurse-submodules git@github.com:Felipe-Freire/riscv32-ext-coprocessor.git
 cd riscv32-ext-coprocessor
-source scripts/setup.sh   # exports PROJ_ROOT
+source scripts/setup.sh   # exports PROJ_ROOT (and activates .venv once it exists)
+make venv riscv-tools     # .venv: Python, conda EDA tools, RISC-V GCC and Spike, no root
+make freepdk45            # FreePDK45 views, for synthesis, STA and gate level
+make regress JOBS=4       # the smoke tier of every block
 make help                 # list available targets
 ```
+
+A new machine, step by step, with the checks and the usual problems:
+[`docs/guides/setup.md`](docs/guides/setup.md).
 
 ### Prerequisites
 
 | Tool | Purpose |
 |---|---|
 | Cadence Xcelium (`xrun`) | Simulation: directed, UVM and gate level ([`scripts/`](scripts/README.md)) |
-| RISC-V GNU toolchain (`riscv64-unknown-elf-gcc`) | Building programs in [`sw/`](sw/README.md) |
+| `g++` 10 or newer | Building Spike and the co-simulation library; the RISC-V GCC and Spike themselves come from `make riscv-tools`, into `.venv/riscv` |
 | Cadence Genus (`genus`) | Synthesis and STA in [`syn/`](syn/README.md): FreePDK45 with the NanGate cells (`make freepdk45`), or GPDK045 |
-| Python 3.9 or newer, `curl` | Flow scripts; `make venv` builds `.venv` with the packages of [`requirements.txt`](requirements.txt) and the tools of [`eda-tools.yml`](eda-tools.yml): OpenRAM, ngspice and KLayout, only to regenerate the SRAM macros (`make openram`), whose views are in git. No root needed |
-
-Detailed setup instructions will live in [`docs/guides/`](docs/README.md#guides).
+| Python 3.9 or newer, `curl`, `flock` | Flow scripts; `make venv` builds `.venv` with the packages of [`requirements.txt`](requirements.txt) and the tools of [`eda-tools.yml`](eda-tools.yml): Boost and `dtc` for Spike, Verilator, and OpenRAM, ngspice and KLayout, only to regenerate the SRAM macros (`make openram`), whose views are in git. No root needed |
 
 ## Documentation
 

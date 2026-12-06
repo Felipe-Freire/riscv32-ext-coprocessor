@@ -7,6 +7,8 @@ class axil_monitor extends uvm_monitor;
 
   axil_agent_cfg                 cfg;
   uvm_analysis_port #(axil_item) ap;
+  bit [31:0]                     aw_q[$], ar_q[$];
+  bit [35:0]                     w_q[$];
 
   `uvm_component_utils(axil_monitor)
 
@@ -20,8 +22,6 @@ class axil_monitor extends uvm_monitor;
   endfunction
 
   task run_phase(uvm_phase phase);
-    bit [31:0] aw_q[$], ar_q[$];
-    bit [35:0] w_q[$];
     axil_item  t;
     forever begin
       @(cfg.vif.cb);
@@ -66,5 +66,13 @@ class axil_monitor extends uvm_monitor;
       end
     end
   endtask
+
+  // Requests still open at the end: a slave never answered everything it accepted.
+  function void check_phase(uvm_phase phase);
+    if (aw_q.size() + w_q.size() + ar_q.size() != 0) begin
+      `uvm_error("AXIL_MON", $sformatf("%s: outstanding transactions at end (AW=%0d W=%0d AR=%0d)",
+                                       get_full_name(), aw_q.size(), w_q.size(), ar_q.size()))
+    end
+  endfunction
 
 endclass

@@ -1,0 +1,2 @@
+# prim: random accesses with new seeds, on the OpenRAM macros.
+TB=tb_prim_ram_1p SEED=random MEM_TECH=openram45 PLUSARGS=+OPS=100000

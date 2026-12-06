@@ -8,7 +8,7 @@ BUILD_DIR ?= $(PROJ_ROOT)/build
 # gate-level simulation pick one with BLOCK=<name>; simulation finds it from the testbench.
 # SIM_FLIST_<block>: file lists only the testbenches of the block compile, after its RTL (verification
 # IP, or the RTL of another block a testbench runs against). Synthesis never reads them.
-BLOCKS           := prim core coproc dma bus mem
+BLOCKS           := prim core coproc dma bus mem periph top
 # Technology primitives (SRAM wrappers), in the version of MEM_TECH (PRIM_FLIST, syn/tech/tech.mk):
 # generic for RTL simulation, the OpenRAM macros for synthesis. The lists that hold them are
 # expanded late (=), so each flow gets its own.
@@ -16,12 +16,12 @@ RTL_FLIST_prim    = $(PRIM_FLIST)
 RTL_TOP_prim     := prim_ram_1p
 RTL_FLIST_core   := $(PROJ_ROOT)/rtl/core/core.f
 RTL_TOP_core     := rv32_core
-RTL_FLIST_coproc := $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/rtl/coproc/coproc.f
+RTL_FLIST_coproc  = $(PROJ_ROOT)/vendor/common_cells.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/coproc/coproc.f
 RTL_TOP_coproc   := coproc_top
 RTL_FLIST_dma    := $(PROJ_ROOT)/rtl/dma/dma.f
 RTL_TOP_dma      := dma_top
 # tb_dma_coproc runs the DMA against coproc_top.
-SIM_FLIST_dma    := $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/rtl/coproc/coproc.f
+SIM_FLIST_dma     = $(PROJ_ROOT)/vendor/common_cells.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/coproc/coproc.f
 RTL_FLIST_bus    := $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/vendor/axi.f \
                     $(PROJ_ROOT)/rtl/common/common.f $(PROJ_ROOT)/rtl/bus/bus.f
 RTL_TOP_bus      := bus_top
@@ -31,9 +31,17 @@ SIM_FLIST_bus    := $(PROJ_ROOT)/vendor/common_verification.f $(PROJ_ROOT)/vendo
 RTL_FLIST_mem     = $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/vendor/axi.f \
                     $(PROJ_ROOT)/rtl/common/common.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/mem/mem.f
 RTL_TOP_mem      := mem_tcm
-SIM_FLIST_mem    := $(PROJ_ROOT)/vendor/common_verification.f $(PROJ_ROOT)/vendor/axi_sim.f
-# top joins BLOCKS when its top, soc_top, exists; until then its testbenches compile the whole RTL.
+# tb_mem_fetch runs the Boot ROM and the I-TCM behind the fetch demux of rtl/bus, with its assertion.
+SIM_FLIST_mem    := $(PROJ_ROOT)/vendor/common_verification.f $(PROJ_ROOT)/vendor/axi_sim.f \
+                    $(PROJ_ROOT)/rtl/bus/bus.f $(PROJ_ROOT)/verif/assertions/bus.f
+# Peripherals of the control bus: timer and GPIO.
+RTL_FLIST_periph  = $(PROJ_ROOT)/vendor/common_cells.f $(PROJ_ROOT)/vendor/axi.f \
+                    $(PROJ_ROOT)/rtl/common/common.f $(PRIM_FLIST) $(PROJ_ROOT)/rtl/periph/periph.f
+RTL_TOP_periph   := periph_timer
+# The SoC: the whole RTL (rtl/rtl.f, which reads PRIM_FLIST). Its testbenches get the verification IP
+# of the bus (axi_sim_mem, the OBI assertions) and the fetch assertions.
 RTL_FLIST_top    := $(PROJ_ROOT)/rtl/rtl.f
+RTL_TOP_top      := soc_top
 SIM_FLIST_top    := $(SIM_FLIST_bus)
 
 .DEFAULT_GOAL := help
@@ -63,18 +71,23 @@ Synthesis and timing (Genus), see syn/README.md
                                                              -> lib/openram45/<macro>/spice/
 
 Simulation (Xcelium, or Verilator with SIM=verilator), see scripts/README.md
-  sim             Run a directed testbench (TB=), a UVM test (UVM= TEST=) or a program
-                  against Spike (SW=)                        -> build/sim/<sim>/<run>/
+  sim             Run a directed testbench (TB=), a UVM test (UVM= TEST=), a program
+                  against Spike (SW=) or on the SoC (UVM=top PROG=) -> build/sim/<sim>/<run>/
   gls             Same as sim, on the synthesized netlist of TOP (run syn first)
   sim-list        List the testbenches, the UVM environments, their tests and the programs
-  regress         Run every line of a regression list, then a PASS/FAIL table
   arch-test       Build the riscv-arch-test ELFs and run them on the core (Verilator), see
                   verif/arch-test/README.md               -> build/arch-test/summary.md
   arch-test-elfs  Only build the riscv-arch-test ELFs     -> build/arch-test/work/
+  regress         Run a tier of one block (BLOCK=) or of every block, then a PASS/FAIL table
+                                                             -> build/regress/<sim>/<block>/<tier>/
+  cov             Open a coverage database in Cadence IMC (GUI by default, GUI=0 for CLI)
+  cov-report      Print merged (BLOCK= TIER=) or single-run coverage summary and uncovered bins
 
-  venv            Python packages and EDA tools (ngspice, KLayout) -> .venv/
+  venv            Python packages and EDA tools (ngspice, KLayout, Boost, dtc, Verilator) -> .venv/
+  riscv-tools     RISC-V GCC (xPack) and Spike, built on the venv, no root -> .venv/riscv/
 Software, see sw/README.md
-  sw              Build a program (SW=)                      -> build/sw/
+  sw              Build a program (SW=, PLATFORM=)           -> build/sw/[soc/]
+  bootrom         Boot ROM words from sw/boot/boot.S         -> rtl/mem/mem_bootrom_rom.svh
 
   clean           Remove $(BUILD_DIR)
 
@@ -102,25 +115,33 @@ Simulation
   TB                    Directed testbench verif/unit/<block>/<TB>.sv
   UVM, TEST             UVM environment verif/uvm/<UVM>/ and its test class
   SEED                  Random seed, or random (default: 1)
+  TAG                   Optional run-directory / covtest tag (avoids collisions with PLUSARGS)
   VERBOSITY             UVM verbosity (default: UVM_MEDIUM)
   PLUSARGS              Extra plusargs, e.g. PLUSARGS="+JOBS=10 +BIG_K"
   WAVES=1               Record every signal to waves.shm (open with simvision)
   GUI=1                 Run inside SimVision
   COV=1                 Collect code and functional coverage
+  COV_FILE              Xcelium coverage config file (.ccf; default: verif/uvm/<block>/<block>.ccf)
+  COV_DB, COV_REFINE    IMC database path (default: auto from BLOCK=/TIER= or sim run) and .vRefine
+  IMC                   Cadence IMC executable (default: imc)
   XRUN_OPTS             Extra xrun options
   GLS=1                 Gate level, what gls does; with SDF=1, the delays of SDF_FILE
   SDF_FILE              SDF to annotate (default: the one make syn wrote for TOP)
   CELL_MODELS           Verilog models of the cells (default: found in the kit)
-  LIST, JOBS            Regression lists and runs at a time (default: smoke.list, 1)
+  BLOCK, TIER           regress: verif/regress/<BLOCK>/<TIER>.list; no BLOCK: every block
+                        (TIER: smoke, nightly, gls, cosim, riscv_dv; default: smoke)
+  LIST, JOBS            Regression lists instead of BLOCK and TIER, and runs at a time (default: 1)
+  PROG                  UVM=top: program of sw/tests the test runs (default: the test's own)
 
 Software and co-simulation against Spike
+  PLATFORM              sw: cosim (flat RAM at 0x8000_0000, the default) or soc (soc_top)
   SW                    Program sw/tests/<SW>, random<seed> (gen_random_test.py) or
                         rdv-<test>-<seed> (riscv-dv, verif/riscv-dv/testlist.yaml); with sim,
                         runs on TB (default: tb_rv32_core_cosim) and on Spike, traces compared;
                         with UVM=core, runs in the UVM environment in lock-step with Spike
   RANDOM_COUNT          Instructions of a random<seed> program (default: 2000)
   RDV_OPTS              Extra riscv-dv generator plusargs, e.g. RDV_OPTS=+instr_cnt=2000
-  RISCV                 Spike install prefix, see setup.sh (default: build/riscv)
+  RISCV                 GCC and Spike install prefix, see setup.sh (default: .venv/riscv)
   RISCV_PREFIX          GCC prefix (default: riscv64-unknown-elf-)
   COSIM_TIMEOUT         Cycles before the testbench or the UVM test gives up (default: 1000000)
   COSIM_GNT_WAIT        Cycles a data request waits for its grant (default: 0)
@@ -145,14 +166,15 @@ Examples
   make sim SW=sort COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
   make sim SW=rdv-riscv_rand_instr_test-7
   make sim UVM=coproc TEST=coproc_matmul_rand_test SEED=random PLUSARGS=+JOBS=10
-  make sim UVM=core TEST=core_irq_test SW=crc32 SEED=random COV=1
+  make sim UVM=top TEST=soc_matmul_irq_test SEED=random PLUSARGS="+MAX_DIM=88 +JOBS=3"
+  make sim UVM=top TEST=soc_program_test PROG=crc32
   make gls TB=tb_rv32_core SDF=1
-  make regress LIST=verif/regress/smoke.list JOBS=4
-  make regress LIST=verif/regress/cosim.list JOBS=8 SIM=verilator
-  make regress LIST=verif/regress/riscv_dv.list JOBS=8
-  make regress LIST=verif/regress/core.list JOBS=8
-  make arch-test JOBS=8
-  make arch-test ACT_EXTENSIONS=I JOBS=8
+  make regress JOBS=4
+  make regress BLOCK=top TIER=nightly COV=1 JOBS=4
+  make cov BLOCK=top TIER=nightly
+  make cov-report BLOCK=top TIER=nightly
+  make regress BLOCK=core TIER=cosim JOBS=8 SIM=verilator
+  make regress BLOCK=top TIER=gls
 endef
 export HELP_TEXT
 

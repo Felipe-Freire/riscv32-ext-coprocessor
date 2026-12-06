@@ -28,8 +28,11 @@ class axil_reg_adapter extends uvm_reg_adapter;
       `uvm_fatal("ADAPTER", "Not an axil_item")
     end
     rw.kind   = (t.kind == AxilWrite) ? UVM_WRITE : UVM_READ;
-    rw.addr   = t.addr;
+    // Registers are words: a byte or halfword access carries its lane in addr[1:0] and WSTRB.
+    rw.addr   = {t.addr[31:2], 2'b00};
     rw.data   = t.data;
+    // A predictor updates only the bytes a write enabled (byte-wide fields).
+    rw.byte_en = (t.kind == AxilWrite) ? uvm_reg_byte_en_t'(t.strb) : '1;
     rw.status = (t.resp == 2'b00) ? UVM_IS_OK : UVM_NOT_OK;
   endfunction
 

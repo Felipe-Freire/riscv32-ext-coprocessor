@@ -21,6 +21,15 @@
 #define CAUSE_STORE_ACCESS_FAULT 7
 #define CAUSE_ECALL_M           11
 
+// An address with nothing behind it, for the access faults: on the co-simulation platform
+// (sw/common/linker.ld) everything outside the RAM at 0x8000_0000; on soc_top (PLATFORM=soc)
+// 0x4000_0000 is the timer, so a hole of its map instead.
+#ifdef SOC_PLATFORM
+#define UNMAPPED 0x30000000
+#else
+#define UNMAPPED 0x40000000
+#endif
+
 // Checks mcause against \cause and mepc against \at, then counts the check.
 .macro CHECK_TRAP cause, at
   li   t0, \cause
@@ -101,11 +110,11 @@ sw_at:
 resume6:
   CHECK_TRAP CAUSE_STORE_MISALIGNED, sw_at
 
-  // 7. Load access fault: nothing is mapped at 0x4000_0000 for either side
+  // 7. Load access fault: nothing is mapped at UNMAPPED for either side
   addi a0, a0, 1
   la   s0, resume7
   li   s1, -1
-  li   t1, 0x40000000
+  li   t1, UNMAPPED
 lw_fault_at:
   lw   t2, 0(t1)
 resume7:
@@ -115,7 +124,7 @@ resume7:
   addi a0, a0, 1
   la   s0, resume8
   li   s1, -1
-  li   t1, 0x40000000
+  li   t1, UNMAPPED
 sw_fault_at:
   sw   t2, 0(t1)
 resume8:
@@ -136,13 +145,13 @@ resume9:
   addi a0, a0, 1
   la   s0, resume10
   li   s1, -1
-  li   t1, 0x40000000
+  li   t1, UNMAPPED
 jump_fault_at:
   jalr x0, 0(t1)
 resume10:
   li   t0, CAUSE_INSTR_ACCESS_FAULT
   bne  s1, t0, fail
-  li   t0, 0x40000000
+  li   t0, UNMAPPED
   bne  s2, t0, fail
 
   // 11. A trap clears mstatus.MIE and keeps the old value in MPIE; MRET puts it back

@@ -1,0 +1,7 @@
+# core: gate level, on the netlist of `make syn BLOCK=core CORNER=slow`.
+# The SDF runs need the slow corner: at typical, the clock-to-Q of a flop that drives another flop
+# directly (the stages of a synchronizer, the release of a synchronized reset) is shorter than the
+# hold and removal time of the second one. Genus fixes no hold; place and route does, with buffers.
+# Before that, the slow delays check the netlist with every flop's own timing checks.
+TB=tb_rv32_core GLS=1
+TB=tb_rv32_core GLS=1 SDF=1
