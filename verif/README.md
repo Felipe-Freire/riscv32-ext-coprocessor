@@ -111,8 +111,8 @@ architectural test suite in `vendor/riscv-arch-test`. Prepared, not yet run: the
 
 ## UVM environments
 
-Each `uvm/<block>/` has `tb/`, `env/`, `seq/` and `tests/` (the SoC environment has no
-sequences: its stimulus is the program). Classes go one per file (`.svh`), named after the class
+Each `uvm/<block>/` has `tb/`, `env/`, `seq/` and `tests/` (on the SoC, the primary stimulus is the
+program, complemented by external pin stimulus objects in `seq/`). Classes go one per file (`.svh`), named after the class
 and included by one package per agent or environment. Agents shared by the environments are in
 `uvm/agents/`: OBI, AXI4, AXI4-Lite, AXI4-Stream, each with its protocol assertions in its
 interface. Tests: [`uvm/core`](uvm/core/README.md), [`uvm/coproc`](uvm/coproc/README.md), [`uvm/dma`](uvm/dma/README.md), [`uvm/top`](uvm/top/README.md).

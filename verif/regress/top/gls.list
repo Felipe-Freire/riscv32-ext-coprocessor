@@ -6,9 +6,15 @@
 UVM=top TEST=soc_boot_test GLS=1
 UVM=top TEST=soc_program_test GLS=1
 UVM=top TEST=soc_matmul_poll_test GLS=1
+UVM=top TEST=soc_dma_zero_len_test GLS=1
+UVM=top TEST=soc_dma_err_test GLS=1
+UVM=top TEST=soc_dma_3d_test GLS=1
 UVM=top TEST=soc_reset_test GLS=1
 UVM=top TEST=soc_gpio_ext_test GLS=1
 UVM=top TEST=soc_boot_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
 UVM=top TEST=soc_matmul_irq_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
+UVM=top TEST=soc_dma_zero_len_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
+UVM=top TEST=soc_dma_err_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
+UVM=top TEST=soc_dma_3d_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
 UVM=top TEST=soc_gpio_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10
 UVM=top TEST=soc_gpio_ext_test GLS=1 SDF=1 PLUSARGS=+ACC_PERIOD=10

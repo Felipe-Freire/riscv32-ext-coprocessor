@@ -14,6 +14,7 @@ typedef enum int {
   ProgGpio,
   ProgDmaErr,
   ProgDma3d,
+  ProgDmaZeroLen,
   ProgBusStress,
   ProgIrqStress,
   ProgCopStress,
@@ -74,9 +75,10 @@ class top_coverage extends uvm_component;
       "soc_faults":     return ProgFaults;
       "soc_timer":      return ProgTimer;
       "soc_gpio":       return ProgGpio;
-      "soc_dma_err":    return ProgDmaErr;
-      "soc_dma_3d":     return ProgDma3d;
-      "soc_bus_stress": return ProgBusStress;
+      "soc_dma_err":      return ProgDmaErr;
+      "soc_dma_3d":       return ProgDma3d;
+      "soc_dma_zero_len": return ProgDmaZeroLen;
+      "soc_bus_stress":   return ProgBusStress;
       "soc_irq_stress": return ProgIrqStress;
       "soc_cop_stress": return ProgCopStress;
       "soc_reset":      return ProgReset;

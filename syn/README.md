@@ -71,7 +71,7 @@ macros, 4 each: 373 596 µm² of their area, and the cells count them. Their mac
 analytical TT timing at `slow` too, and GPDK045 has no memories to compare with.
 `make sta` gives the same slack as the synthesis. `check_design` has no unresolved references,
 undriven or multidriven ports, and every cell has its LEF. The gate-level regression
-([`core/gls.list`](../verif/regress/core/gls.list), [`coproc/gls.list`](../verif/regress/coproc/gls.list), [`top/gls.list`](../verif/regress/top/gls.list)) runs on the `slow` netlists, with and without SDF: no hold
+([`core/gls.list`](../verif/regress/core/gls.list), [`coproc/gls.list`](../verif/regress/coproc/gls.list), [`dma/gls.list`](../verif/regress/dma/gls.list), [`top/gls.list`](../verif/regress/top/gls.list)) runs on the `slow` netlists, with and without SDF: no hold
 is fixed before place and route, so at `typical` the flops that drive other flops directly
 (synchronizers, reset release) break the hold time of the next one.
 
