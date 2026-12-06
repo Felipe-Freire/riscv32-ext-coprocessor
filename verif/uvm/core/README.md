@@ -42,7 +42,13 @@ and have no `irq_ack`.
 make sim UVM=core TEST=core_base_test SW=sort
 make sim UVM=core TEST=core_irq_test SW=crc32 SEED=random COV=1
 make sim UVM=core TEST=core_stall_test SW=rdv-riscv_rand_instr_test-1
-make regress BLOCK=core TIER=uvm JOBS=8
+make regress BLOCK=core TIER=unit SIM=verilator JOBS=8  # unit TBs + Spike trace cosim (TAGS=tb|cosim)
+make regress BLOCK=core TIER=uvm JOBS=8                 # core_pc + UVM=core + integrated arch-test
+make regress BLOCK=core TIER=uvm COV=1 JOBS=8           # single merged IMC DB -> build/cov/xrun/core/uvm/
+make regress BLOCK=core TIER=uvm TAGS=rdv JOBS=8        # subset filter (pc|sw|random|rdv|stall|irq|buserr|rand|arch)
+make regress BLOCK=core TIER=arch JOBS=8                # standalone riscv-arch-test (84 ELFs)
+make regress BLOCK=core TIER=smoke JOBS=8               # fast @smoke sanity
+make cov-report BLOCK=core TIER=uvm
 ```
 
 `SW=` builds the program, and the run gets `+HEX=` and `+SYM=` for its image and symbol table.
@@ -63,6 +69,27 @@ core #64 pc 800001a8 insn 0017b793 -> 800001ac x15=00000000
 ```
 
 The run stops after 10 mismatches.
+
+## Coverage
+
+[`core.ccf`](core.ccf) scores block, branch, expression, FSM and toggle coverage on `rv32_*`
+(excluding simulation-only `rv32_rvfi`), enables all functional covergroups and scores protocol
+assertions on `obi_if`, `rvfi_if`, `ibus_if` and `irq_if`. Raw IMC metrics (no `.vRefine`):
+
+- **`core/uvm` (`127/127` pass, `COV=1`):** `tb_core.dut` reaches **98.43% Block** (376/382),
+  **98.04% Branch** (300/306), **99.27% Expression** (136/137), **86.85% Toggle** (4998/5755), and
+  **100.00% Assertion** (7/7: `obi_if_i` 6/6, `rvfi_if_i` 1/1, 0 failures). Functional coverage:
+  **79.53% (307/386 bins, avg 96.24%)** — `cg_branch` 20/20, `cg_trap` 7/7, `cg_irq` 10/10,
+  `cg_obi` 53/53 (all 100.00%), `cg_instr` 47/48 (only `I_WFI`, treated as NOP and incompatible
+  with standalone Spike), `cg_hazard` 79/98 (80.61%), `cg_csr` 91/150 (60.67%; `cp_addr` 20/22,
+  missing `mip` and `marchid`).
+- **Integrated with `arch-test` (`ARCH_TEST=1` inside `core/uvm.list`, or standalone `TIER=arch`):**
+  `make regress BLOCK=core TIER=uvm COV=1` automatically runs all 84 ACT4 ELFs on Xcelium and
+  projects `tb_rv32_core_cosim.dut` → `tb_core.dut` via IMC `merge_config`, closing `u_csr`
+  (67/67) and `WFI`/`marchid` inside a **single** database (`build/cov/xrun/core/uvm/`):
+  **99.48% Block** (380/382), **99.35% Branch** (304/306), **100.00% Expression** (137/137) and
+  **90.30% Toggle** (5197/5755). The sole 2 uncovered blocks/branches are defensive `default: ;`
+  arms on exhaustive 3-bit `funct3` cases (`rv32_decoder.sv:126,144`).
 
 ## Compared with `tb_rv32_core_cosim`
 

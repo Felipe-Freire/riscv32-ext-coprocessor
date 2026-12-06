@@ -9,7 +9,9 @@ goals are in the [verification plan](../docs/README.md#verification).
 | [`uvm/`](uvm/) | UVM agents (`agents/`) and environments ([`core/`](uvm/core/README.md), `core_pc/` for `rv32_pc`, [`coproc/`](uvm/coproc/README.md), [`dma/`](uvm/dma/README.md), [`top/`](uvm/top/README.md)) |
 | [`models/`](models/) | Reference models: the coprocessor golden model in `models/coproc/`, the Spike lock-step co-simulation in [`models/riscv/`](models/README.md) |
 | [`assertions/`](assertions/) | SVA properties, attached to the RTL through `bind` files; `<block>.f` lists those of a block, compiled through `SIM_FLIST_<block>` |
-| [`regress/`](regress/) | Regression lists |
+| [`arch-test/`](arch-test/README.md) | `riscv-arch-test` (ACT4) target config (`rv32-coproc.yaml`, `sail.json`), 84 self-checking ELFs vs. Sail |
+| [`riscv-dv/`](riscv-dv/README.md) | `riscv-dv` random instruction generator config (`riscv_core_setting.sv`, `testlist.yaml`) |
+| [`regress/`](regress/) | Uniform per-block fixed-seed regression lists (`unit.list`, `uvm.list`, `gls.list`, `core/arch.list`) |
 
 All outputs (logs, waveforms, coverage) go to `build/`, never into this directory.
 
@@ -37,7 +39,7 @@ through `SIM_FLIST_bus`; their list is in [`rtl/bus`](../rtl/bus/README.md#verif
 
 The testbenches of the primitives and memories, `unit/prim/` and `unit/mem/`, run on whichever
 memory primitives `MEM_TECH` compiles: the generic models by default, the OpenRAM macros with
-`make sim TB=tb_mem_tcm MEM_TECH=openram45`. Their smoke lists run each one both ways
+`make sim TB=tb_mem_tcm MEM_TECH=openram45`. Their `unit.list` files run each one both ways
 ([`rtl/prim`](../rtl/prim/README.md#verification), [`rtl/mem`](../rtl/mem/README.md#verification)).
 
 ## Comparing the core against Spike
@@ -52,9 +54,9 @@ its context instead of showing up as a wrong result at the end.
 make sim SW=sum                                    # one program: build it, run both, compare
 make sim SW=sum SIM=verilator                      # the same on Verilator
 make sim SW=random7 RANDOM_COUNT=3000              # a generated program, seed 7
-make regress BLOCK=core TIER=cosim JOBS=8         # every program, with and without wait states
+make regress BLOCK=core TIER=unit TAGS=cosim JOBS=8 # every program, with and without wait states
 make sim SW=rdv-riscv_rand_instr_test-7            # a riscv-dv program, seed 7 (riscv-dv/)
-make regress BLOCK=core TIER=riscv_dv JOBS=8
+make regress BLOCK=core TIER=uvm TAGS=rdv JOBS=8   # riscv-dv suite in lock-step UVM
 ```
 
 `SW=` is part of `make sim`, so it works on every simulator and in any regression list. It builds
@@ -86,8 +88,8 @@ checks the OBI rule that a request stays unchanged until it is granted.
 ### What is compared, and what cannot be
 
 The retirement stream: PC, instruction word and register write. Not the CSR *state*, not store
-data; that is the lock-step co-simulation in [`models/riscv/`](models/riscv/README.md), which runs
-on `soc_top` in every test of [`uvm/top`](uvm/top/README.md).
+data; that is the lock-step co-simulation in [`models/`](models/README.md), which runs
+both at block level in [`uvm/core`](uvm/core/README.md) and on `soc_top` in every test of [`uvm/top`](uvm/top/README.md).
 
 Three exceptions, all of them genuine differences rather than bugs:
 
@@ -123,8 +125,10 @@ An optional `<env>.mk` adds what the run needs, such as a DPI library (`uvm/core
 UVM ends with exit status 0 even after `UVM_ERROR` or `UVM_FATAL`, so every top has the `final`
 block `exit_status` of [`tb_coproc.sv`](uvm/coproc/tb/tb_coproc.sv), which turns them into `$error`.
 Regression lists, one `make sim` argument line per run, are in [`regress/`](regress/), one
-directory per block with a list per tier: `make regress BLOCK=top TIER=nightly JOBS=4`, or
-`make regress` for the smoke tier of every block ([`scripts/`](../scripts/README.md#regressions)).
+directory per block with uniform tiers (`unit` default, `uvm`, `gls`, `core/arch`, plus virtual `smoke`):
+`make regress BLOCK=top TIER=uvm COV=1 JOBS=4`, `make regress BLOCK=core TIER=smoke JOBS=4`, or
+`make regress BLOCK=dma JOBS=4` (`BLOCK=` is required; [`scripts/`](../scripts/README.md#regressions)).
+All `.list` files use fixed integer seeds (`SEED=random` is rejected in regressions).
 
 ---
 [← Back to project root](../README.md)

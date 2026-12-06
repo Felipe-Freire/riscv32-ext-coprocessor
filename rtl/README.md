@@ -14,7 +14,7 @@ and ports, and [`top/`](top/README.md) holds the memory map and the interfaces b
 |---|---|---|---|
 | [`common/`](common/) | Project-wide packages: memory map, shared types | `<name>_pkg` | — |
 | [`prim/`](prim/README.md) | Technology primitives (SRAM and ROM macros, clock gating, synchronizers, async FIFOs) | `prim_` | Contract of each primitive |
-| [`core/`](core/README.md) | RV32 core: `rv32_pkg`, units (ALU, decoder, register file, ...) in `units/`, pipeline stages in `stage/` | `rv32_` | Instructions, CSRs, traps, ports |
+| [`core/`](core/README.md) | RV32 core: `rv32_pkg`, units (`units/`), pipeline stages (`stage/`), optional simulation-only RVFI tracer (`rv32_rvfi.sv`, under `` `define RVFI ``) | `rv32_` | Instructions, CSRs, traps, ports |
 | [`coproc/`](coproc/README.md) | Systolic-array coprocessor: PE array, skew and drain, tile sequencer, registers, CDC | `coproc_` | Operation, matrix layout, registers, ports |
 | [`dma/`](dma/README.md) | DMA: registers, 3D address generators, AXI4 burst engine, stream ports | `dma_` | Channels, registers, ports |
 | [`bus/`](bus/README.md) | Interconnect `bus_top`: core data-port demux, OBI → AXI4 and OBI → AXI4-Lite bridges, AXI4 2×2 data crossbar, AXI4-Lite 1×4 control crossbar; the core fetch demux | `bus_` | Address decode, errors, latency, timing; SoC view in [`top/`](top/README.md#interfaces-between-blocks) |
@@ -22,15 +22,15 @@ and ports, and [`top/`](top/README.md) holds the memory map and the interfaces b
 | [`periph/`](periph/README.md) | Timer, GPIO | `periph_` | Registers |
 | [`top/`](top/README.md) | SoC top `soc_top`: block integration, reset synchronizer, boot, test protocol | `soc_` | Memory map, interrupts, clocks, interfaces |
 
-Each directory has a file list `<dir>/<dir>.f`. [`rtl.f`](rtl.f) is the master file list: it
-includes the block lists in compile order (`common` and `prim` first, because the other blocks
-use them). Paths inside file lists are written as `${PROJ_ROOT}/rtl/...`; the primitives come in
-as `${PRIM_FLIST}`, the list of the memory technology the Makefile picks (`MEM_TECH`,
-[`prim/`](prim/README.md)).
+Each directory has a file list `<dir>/<dir>.f`, registered in [`blocks.mk`](blocks.mk) (included by
+the top-level [`Makefile`](../Makefile)). [`rtl.f`](rtl.f) is the master file list: it includes the
+block lists in compile order (`common` and `prim` first, because the other blocks use them). Paths
+inside file lists are written as `${PROJ_ROOT}/rtl/...`; the primitives come in as `${PRIM_FLIST}`,
+the list of the memory technology the Makefile picks (`MEM_TECH`, [`prim/`](prim/README.md)).
 
 ## Technology independence
 
-The target is an ASIC and the PDK is not chosen yet, so `rtl/` stays technology-independent:
+The target is an ASIC supporting multiple PDKs (`freepdk45` default with OpenRAM macros, `gpdk045` in standby), so `rtl/` stays technology-independent:
 
 - Anything that maps to a specific cell or macro (SRAM, ROM, clock-gating cell, clock mux,
   synchronizer, pad) is instantiated only through a `prim_` module. `prim/` holds a generic

@@ -64,16 +64,21 @@ class core_coverage extends uvm_component;
   covergroup cg_csr;
     cp_addr: coverpoint csr_addr {
       bins mstatus = {12'h300}; bins misa = {12'h301}; bins mie = {12'h304};
-      bins mtvec = {12'h305}; bins mscratch = {12'h340}; bins mepc = {12'h341};
+      bins mtvec = {12'h305}; bins mstatush = {12'h310};
+      bins mhpmevent = {[12'h323:12'h33F]};
+      bins mscratch = {12'h340}; bins mepc = {12'h341};
       bins mcause = {12'h342}; bins mtval = {12'h343}; bins mip = {12'h344};
-      bins mcycle = {12'hB00}; bins minstret = {12'hB02}; bins mcycleh = {12'hB80};
-      bins minstreth = {12'hB82}; bins mvendorid = {12'hF11}; bins marchid = {12'hF12};
-      bins mimpid = {12'hF13}; bins mhartid = {12'hF14};
+      bins mcycle = {12'hB00}; bins minstret = {12'hB02};
+      bins mhpmcounter = {[12'hB03:12'hB1F]};
+      bins mcycleh = {12'hB80}; bins minstreth = {12'hB82};
+      bins mhpmcounterh = {[12'hB83:12'hB9F]};
+      bins mvendorid = {12'hF11}; bins marchid = {12'hF12};
+      bins mimpid = {12'hF13}; bins mhartid = {12'hF14}; bins mconfigptr = {12'hF15};
     }
     cp_op: coverpoint op { bins c[] = {I_CSRRW, I_CSRRS, I_CSRRC, I_CSRRWI, I_CSRRSI, I_CSRRCI}; }
     x_addr_op: cross cp_addr, cp_op {
       // Writes to the read-only ones trap; only reads (CSRRS/C with x0) retire.
-      ignore_bins ro_write = binsof(cp_addr) intersect {12'hF11, 12'hF12, 12'hF13, 12'hF14} &&
+      ignore_bins ro_write = binsof(cp_addr) intersect {12'hF11, 12'hF12, 12'hF13, 12'hF14, 12'hF15} &&
                              binsof(cp_op) intersect {I_CSRRW, I_CSRRWI};
     }
   endgroup
@@ -147,9 +152,13 @@ class core_coverage extends uvm_component;
       if (t.ext_fetch_fault)                   trap_kind = T_FETCH_FAULT;
       else if (t.ext_mem_fault && is_load(op)) trap_kind = T_LOAD_FAULT;
       else if (t.ext_mem_fault)                trap_kind = T_STORE_FAULT;
-      else if (op == I_ECALL)                  trap_kind = T_ECALL;
-      else if (op == I_EBREAK)                 trap_kind = T_EBREAK;
-      else if (op == I_ILLEGAL || producer(op) == P_CSR) trap_kind = T_ILLEGAL;
+      else if (op == I_ECALL) begin
+        trap_kind = T_ECALL;
+        cg_instr.sample();   // ECALL always traps, so sample before early return
+      end else if (op == I_EBREAK) begin
+        trap_kind = T_EBREAK;
+        cg_instr.sample();   // EBREAK always traps, so sample before early return
+      end else if (op == I_ILLEGAL || producer(op) == P_CSR) trap_kind = T_ILLEGAL;
       else                                     trap_kind = T_MISALIGNED;
       cg_trap.sample();
       hist_op.delete();   // the pipeline restarts at the handler

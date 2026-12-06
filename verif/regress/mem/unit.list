@@ -1,0 +1,15 @@
+# mem: TCMs, L2 bank and fetch path (Boot ROM, I-TCM, fetch demux), generic and OpenRAM macros.
+
+# [base]
+TB=tb_mem_tcm                                                               # @smoke
+TB=tb_mem_tcm MEM_TECH=openram45                                            # @smoke
+TB=tb_mem_l2_bank                                                           # @smoke
+TB=tb_mem_l2_bank MEM_TECH=openram45                                        # @smoke
+TB=tb_mem_fetch                                                             # @smoke
+TB=tb_mem_fetch MEM_TECH=openram45                                          # @smoke
+
+# [stress]
+TB=tb_mem_tcm SEED=101 MEM_TECH=openram45 PLUSARGS=+OPS=100000
+TB=tb_mem_l2_bank SEED=102 MEM_TECH=openram45 PLUSARGS=+TXNS=10000
+TB=tb_mem_fetch SEED=103 MEM_TECH=openram45 PLUSARGS=+OPS=100000
+TB=tb_mem_fetch SEED=104 PLUSARGS=+OPS=100000

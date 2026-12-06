@@ -1,0 +1,5 @@
+# coproc: directed unit testbenches (PE array and block top).
+
+# [base]
+TB=tb_coproc_pe_array                                                       # @smoke
+TB=tb_coproc_top                                                            # @smoke

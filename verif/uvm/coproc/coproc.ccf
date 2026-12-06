@@ -1,0 +1,22 @@
+# Xcelium coverage configuration file for the coproc block (verif/uvm/coproc and verif/unit/coproc).
+#
+# Scores block, branch, expression, FSM and toggle coverage strictly on the in-house coprocessor
+# RTL modules (coproc_*) and reset synchronizer (prim_rst_sync), excluding vendor/common_cells
+# CDC primitives, testbench modules and UVM interfaces from code coverage (-betf). Functional
+# covergroups and protocol assertions on the AXI4-Lite and AXI4-Stream interfaces stay enabled (-s).
+
+deselect_coverage -betfs -module *
+select_coverage -betfs -module coproc_* prim_rst_sync
+
+# Keep covergroups enabled everywhere and assertion scoring on agent interfaces
+select_functional
+select_coverage -s -module axil_if axis_if
+
+# Scoring options
+set_parameterized_module_coverage -all_parameters
+set_covergroup -per_instance_default_one
+set_covergroup -new_instance_reporting
+set_fsm_scoring -hold_transition
+set_toggle_scoring -sv_enum -sv_struct_with_enum
+set_expr_scoring -inside
+set_branch_scoring

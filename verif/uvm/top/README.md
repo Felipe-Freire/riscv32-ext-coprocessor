@@ -69,7 +69,7 @@ The co-simulation runs in every test unless `+NO_COSIM`.
 
 - Code coverage (block, branch, expression, FSM, toggle) is scoped to the in-house RTL modules of `soc_top` (excluding `vendor/` IP and testbench code), with `set_parameterized_module_coverage -all_parameters` so `dma_top`, `dma_regs`, `periph_timer` and `periph_gpio` are scored.
 - Functional coverage (`per_instance=1`) scores all 14 covergroups (321 bins) and all in-house RTL/SVA/interface assertions (`vendor/` assertions remain active at runtime, excluded from IMC scoring per VP §1.3.3), reported raw with no `.vRefine` exclusion file.
-- `make regress BLOCK=top TIER=nightly COV=1 JOBS=6` merges all passing runs in IMC via [`scripts/sim/cov_merge.py`](../../../scripts/sim/cov_merge.py) into `build/cov/xrun/top/nightly/top/` (`merged/`, `summary.txt`, `dut_summary.txt`, `functional.txt`, `uncovered.txt`, `assertions.txt`, `html/`). Measured result (**69/69 pass**, no `.vRefine`): **100.00% functional** (321/321 bins across 14 covergroups, 0 uncovered), **94.00% DUT assertions** (`47/50` in `tb_top.dut`, incl. `u_dma` `7/7`; `102/132` = `77.27%` in `tb_top`; `109/142` = `76.76%` merged with `tb_bus_dma_coproc`, **0 failures** — the 33 uncovered items are structurally unreachable write/hold checks such as read-only `u_itcm.u_ram.known_be`, 0-wait D-TCM grant holds, `CUT_SLV_AX`/`CUT_SLV_PORTS` spill-register holds and `l2_axi[*]::b_hold`), **98.21% Block** (1923/1958), **98.18% Branch** (1456/1483), **98.71% Expression** (229/232), **95.24% FSM** (80/84; `u_coproc` 13/13, `u_dma` 67/71 — all 71/71 covered at block level in [`verif/uvm/dma`](../dma/README.md)), **86.74% Toggle** (30607/35285) on `tb_top.dut`.
+- `make regress BLOCK=top TIER=uvm COV=1 JOBS=6` merges all passing runs in IMC via [`scripts/sim/cov_merge.py`](../../../scripts/sim/cov_merge.py) into `build/cov/xrun/top/uvm/` (`merged/`, `summary.txt`, `dut_summary.txt`, `functional.txt`, `uncovered.txt`, `assertions.txt`, `html/`). Measured result (with `tb_bus_dma_coproc`, **69/69 pass**, no `.vRefine`): **100.00% functional** (321/321 bins across 14 covergroups, 0 uncovered), **94.00% DUT assertions** (`47/50` in `tb_top.dut`, incl. `u_dma` `7/7`; `102/132` = `77.27%` in `tb_top`; `109/142` = `76.76%` merged with `tb_bus_dma_coproc`, **0 failures** — the 33 uncovered items are structurally unreachable write/hold checks such as read-only `u_itcm.u_ram.known_be`, 0-wait D-TCM grant holds, `CUT_SLV_AX`/`CUT_SLV_PORTS` spill-register holds and `l2_axi[*]::b_hold`), **98.21% Block** (1923/1958), **98.18% Branch** (1456/1483), **98.71% Expression** (229/232), **95.24% FSM** (80/84; `u_coproc` 13/13, `u_dma` 67/71 — all 71/71 covered at block level in [`verif/uvm/dma`](../dma/README.md)), **86.74% Toggle** (30607/35285) on `tb_top.dut`.
 - Gate-level regression (`make regress BLOCK=top TIER=gls JOBS=4` on `CORNER=slow` 10 ns netlist, `+0.001 ns` slack, 0 latches): **15/15 pass** (8 `GLS=1` zero-delay + 7 `GLS=1 SDF=1` runs, incl. `soc_dma_zero_len_test`, `soc_dma_err_test` and `soc_dma_3d_test`), **0 SDF timing violations** across all 7 annotated runs.
 
 ## Running
@@ -79,10 +79,11 @@ make sim UVM=top TEST=soc_matmul_irq_test SEED=random PLUSARGS="+MAX_DIM=88 +JOB
 make sim UVM=top TEST=soc_cop_stress_test PLUSARGS="+BIG_K +ACC_PERIOD=2.5" COV=1
 make sim UVM=top TEST=soc_reset_test PLUSARGS="+RST_DELAY=90"
 make sim UVM=top TEST=soc_program_test PROG=crc32
+make regress BLOCK=top TIER=unit JOBS=4
 make regress BLOCK=top TIER=smoke COV=1 JOBS=4
-make regress BLOCK=top TIER=nightly COV=1 JOBS=4
-make cov BLOCK=top TIER=nightly              # IMC GUI (use GUI=0 for interactive CLI)
-make cov-report BLOCK=top TIER=nightly       # text summary + uncovered functional bins
+make regress BLOCK=top TIER=uvm COV=1 JOBS=4
+make cov BLOCK=top TIER=uvm                  # IMC GUI (use GUI=0 for interactive CLI)
+make cov-report BLOCK=top TIER=uvm           # text summary + uncovered functional bins
 make regress BLOCK=top TIER=gls JOBS=2
 ```
 

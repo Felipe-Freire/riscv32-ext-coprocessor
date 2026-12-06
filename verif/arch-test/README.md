@@ -37,8 +37,8 @@ framework checks becomes a second opinion rather than the only verdict.
 
 ## Prerequisites
 
-[`setup.sh`](../../setup.sh) installs all three (step 5), and needs network access for it. It puts
-`mise` and `sail_riscv_sim` in `$RISCV/bin` (default `build/riscv/bin`), pinned with checksums;
+[`scripts/install_riscv_tools.sh`](../../scripts/install_riscv_tools.sh) (`make riscv-tools`) installs all three (step 5), and needs network access for it. It puts
+`mise` and `sail_riscv_sim` in `$RISCV/bin` (default `.venv/riscv/bin`), pinned with checksums;
 `mise` then installs the `uv`, Ruby and Bundler versions pinned by the submodule's `.mise.toml`,
 plus the framework's Python packages and the `udb` gem. With `$RISCV/bin` on the `PATH`, the
 submodule's `make` finds everything through `mise`.
@@ -81,10 +81,20 @@ What the configuration already accounts for, and what will still fail on the DUT
 ## Running
 
 ```bash
-make arch-test JOBS=8                       # build the ELFs, run all of them -> build/arch-test/summary.md
-make arch-test ACT_EXTENSIONS=I JOBS=8      # one suite
-make arch-test-elfs                         # only build
+make arch-test JOBS=8                        # Verilator (default, fast) -> build/arch-test/summary.md
+make arch-test ACT_EXTENSIONS=I JOBS=8       # one suite
+make arch-test SIM=xrun COV=1 JOBS=8         # Xcelium + IMC merge -> build/cov/xrun/core/arch/
+make regress BLOCK=core TIER=arch JOBS=8     # same via regression runner (SIM=verilator|xrun, COV=1)
+make regress BLOCK=core TIER=uvm COV=1 JOBS=8 # UVM + arch-test merged into 1 IMC DB (core/uvm/)
+make cov-report BLOCK=core TIER=arch         # view the standalone ACT4 IMC summary
+make arch-test-elfs                          # only build
 ```
+
+With `COV=1` (auto-selects `SIM=xrun` on `make arch-test`), `tb_rv32_core_cosim` is elaborated once with [`verif/uvm/core/core.ccf`](../uvm/core/core.ccf)
+and all 84 ELFs run in parallel via `xrun -R` (raw IMC metrics, no `.vRefine`): **97.38% Block** (372/382),
+**96.73% Branch** (296/306), **99.27% Expression** (136/137), **89.28% Toggle** (5138/5755), with
+`u_csr` (67/67) and `u_alu` (20/20) at **100.00%**. The 8 uncovered pipeline `freeze_i` blocks stay unexercised
+because ACT4 runs with zero-wait memory, and close automatically inside `make regress BLOCK=core TIER=uvm COV=1`.
 
 Each test's log is `build/arch-test/<test>.log`. To see where a test goes wrong, rebuild its suite
 with the framework's `DEBUG=True` (objdumps, and Sail's trace and trap report under
@@ -94,14 +104,13 @@ Sail ran, so the two traces compare directly.
 ## Building the ELFs by hand
 
 With `$RISCV/bin` on the `PATH` (see [Prerequisites](#prerequisites)). The framework requires
-GCC 15 or later; `setup.sh` installs one if needed.
+GCC 15 or later; `make riscv-tools` ([`scripts/install_riscv_tools.sh`](../../scripts/install_riscv_tools.sh)) installs one if needed.
 
 ```bash
 export PROJ_ROOT=$(git rev-parse --show-toplevel)
-export PATH="$PROJ_ROOT/build/riscv/bin:$PATH"
+export PATH="$PROJ_ROOT/.venv/riscv/bin:$PATH"
 cd $PROJ_ROOT/vendor/riscv-arch-test
 
-make tests       # once: generates the privileged test sources (git-ignored in the submodule)
 CONFIG_FILES=$PROJ_ROOT/verif/arch-test/test_config.yaml WORKDIR=$PROJ_ROOT/build/arch-test/work make
 ```
 

@@ -9,7 +9,7 @@
 # Every Python tool of the flows runs on $(PYTHON): the interpreter of the venv once it exists, the
 # python3 on PATH before that. The simulation scripts need only the standard library, so they run
 # either way; the targets whose tools come from the venv (make openram) build it first.
-# `source scripts/setup.sh` activates it in a shell. Each part is rebuilt when its file changes.
+# `source scripts/env.sh` activates it in a shell. Each part is rebuilt when its file changes.
 #
 # The EDA tools are conda packages, installed by a micromamba of fixed version, checked against its
 # published SHA-256. Its package cache ($(VENV)/mamba) is emptied after the install.
@@ -27,8 +27,9 @@ MICROMAMBA_URL     := https://github.com/mamba-org/micromamba-releases/releases/
 MICROMAMBA          = $(VENV)/bin/micromamba
 MAMBA_ENV           = MAMBA_ROOT_PREFIX=$(VENV)/mamba
 
-# RISC-V tools: the bare-metal GCC (xPack) and Spike, built by setup.sh --conda against the Boost
-# and dtc of $(EDA), with no root. sw/sw.mk and scripts/sim/sim.mk take them from $(RISCV)/bin.
+# RISC-V tools: bare-metal GCC (xPack), Spike, mise and Sail, installed by
+# scripts/install_riscv_tools.sh --conda against Boost and dtc of $(EDA), with no root.
+# sw/sw.mk and scripts/sim/sim.mk take them from $(RISCV)/bin.
 RISCV              ?= $(VENV)/riscv
 
 .PHONY: venv riscv-tools
@@ -36,7 +37,7 @@ RISCV              ?= $(VENV)/riscv
 venv: $(VENV_STAMP) $(EDA_STAMP)
 
 riscv-tools: $(VENV_STAMP) $(EDA_STAMP)
-	@RISCV=$(RISCV) $(PROJ_ROOT)/setup.sh --conda
+	@RISCV=$(RISCV) $(PROJ_ROOT)/scripts/install_riscv_tools.sh --conda
 
 $(VENV_STAMP): $(PROJ_ROOT)/requirements.txt
 	@test -x $(VENV)/bin/python3 || { echo "[venv] Creating $(VENV) with $(PYTHON_BOOT)"; \

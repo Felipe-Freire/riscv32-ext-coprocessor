@@ -91,20 +91,18 @@ gls:
 #
 # Opens an IMC coverage database (GUI by default, or interactive CLI with GUI=0), or prints the
 # merged/single-run text reports (cov-report):
-#   make cov BLOCK=top TIER=nightly            # merged regression DB in IMC GUI
-#   make cov BLOCK=top TIER=nightly GUI=0      # interactive IMC CLI (no X11 needed)
+#   make cov BLOCK=top TIER=uvm                # merged regression DB in IMC GUI
+#   make cov BLOCK=top TIER=uvm GUI=0          # interactive IMC CLI (no X11 needed)
 #   make cov UVM=top TEST=soc_dma_3d_test      # single run (after make sim ... COV=1)
-#   make cov-report BLOCK=top TIER=nightly     # print DUT summary + uncovered bins in terminal
+#   make cov-report BLOCK=top TIER=uvm         # print DUT summary + uncovered bins in terminal
 
 COV_BLOCK   = $(or $(REGRESS_BLOCK),$(BLOCK))
-COV_REG_DIR = $(firstword $(wildcard $(BUILD_DIR)/cov/$(SIM)/$(COV_BLOCK)/$(TIER)/$(COV_BLOCK) \
-                                     $(BUILD_DIR)/cov/$(SIM)/all/$(TIER)/$(COV_BLOCK)))
+COV_REG_DIR = $(BUILD_DIR)/cov/$(SIM)/$(COV_BLOCK)/$(TIER)
 COV_SINGLE  = $(if $(strip $(TB)$(UVM)$(SW)),1)
 COV_RUN_DB  = $(firstword $(wildcard $(SIM_RUN_DIR)/cov_work/scope/$(SIM_NAME) \
                                      $(filter-out %/icc*,$(wildcard $(SIM_RUN_DIR)/cov_work/*/*))))
-COV_LOAD_DB = $(or $(strip $(COV_DB)),$(if $(COV_SINGLE),$(COV_RUN_DB),$(if $(COV_REG_DIR),$(COV_REG_DIR)/merged)))
-COV_RF_BLK  = $(if $(COV_SINGLE),$(SIM_BLOCK),$(COV_BLOCK))
-IMC_REFINE  = $(or $(strip $(COV_REFINE)),$(wildcard $(PROJ_ROOT)/verif/uvm/$(COV_RF_BLK)/$(COV_RF_BLK).vRefine))
+COV_LOAD_DB = $(or $(strip $(COV_DB)),$(if $(COV_SINGLE),$(COV_RUN_DB),$(COV_REG_DIR)/merged))
+IMC_REFINE  = $(strip $(COV_REFINE))
 IMC_MODE    = $(if $(filter 0,$(if $(filter command line environment override,$(origin GUI)),$(GUI),1)),-batch,-gui)
 
 define COV_CHECK_DB

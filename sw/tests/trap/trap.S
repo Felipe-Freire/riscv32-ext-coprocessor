@@ -74,7 +74,8 @@ illegal_at:
 resume3:
   CHECK_TRAP CAUSE_ILLEGAL_INSTR, illegal_at
 
-  // 4. An unimplemented CSR is illegal too (0x7C0 is not one of the core's CSRs)
+  // 4. An unimplemented CSR is illegal too (0x7C0 is not one of the core's CSRs), as is writing
+  //    a read-only CSR such as mconfigptr (0xF15, bits [11:10] == 2'b11).
   addi a0, a0, 1
   la   s0, resume4
   li   s1, -1
@@ -82,6 +83,12 @@ badcsr_at:
   csrr t1, 0x7C0
 resume4:
   CHECK_TRAP CAUSE_ILLEGAL_INSTR, badcsr_at
+  la   s0, resume4b
+  li   s1, -1
+rocsr_at:
+  csrw 0xF15, zero
+resume4b:
+  CHECK_TRAP CAUSE_ILLEGAL_INSTR, rocsr_at
 
   // FENCE.I is not checked here. This core does not implement Zifencei and raises an illegal
   // instruction for any MISC_MEM with funct3 != 0, but Spike executes fence.i as a no-op whatever

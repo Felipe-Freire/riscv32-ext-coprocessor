@@ -1,11 +1,18 @@
-# Co-simulation against Spike: every program under sw/tests on tb_rv32_core_cosim, then again with
-# random memory wait states, then generated random programs. Each line builds the program, runs it
-# on Spike and on the RTL core, and compares the two retirement traces (scripts/sim/sim.mk).
-#
-#   make regress BLOCK=core TIER=cosim JOBS=8
-#   make regress BLOCK=core TIER=cosim JOBS=8 SIM=verilator
+# core: directed unit testbenches and tb_rv32_core_cosim trace co-simulation vs Spike.
+# Compatible with both SIM=xrun and SIM=verilator. Filter with TAGS=tb or TAGS=cosim.
 
-# Directed programs, fast memory
+# [tb]
+TB=tb_rv32_alu                                                              # @smoke
+TB=tb_rv32_branch_cond                                                      # @smoke
+TB=tb_rv32_decoder                                                          # @smoke
+TB=tb_rv32_regfile                                                          # @smoke
+TB=tb_rv32_pc                                                               # @smoke
+TB=tb_rv32_redirect_logic                                                   # @smoke
+TB=tb_rv32_if_stage                                                         # @smoke
+TB=tb_rv32_id_stage                                                         # @smoke
+TB=tb_rv32_core                                                             # @smoke
+
+# [cosim, sw]
 SW=bitops
 SW=branch
 SW=compare
@@ -29,7 +36,7 @@ SW=sum
 SW=trap
 SW=upper
 
-# The same with random wait states on the data port: same trace, different cycles
+# [cosim, waits]
 SW=bitops COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
 SW=branch COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
 SW=compare COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
@@ -53,7 +60,8 @@ SW=sum COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
 SW=trap COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
 SW=upper COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
 
-# Generated straight-line programs (scripts/utils/gen_random_test.py), Spike as the oracle
+# [cosim, random]
+# Note: SW=random<N> uses deterministic fixed seed <N> in scripts/utils/gen_random_test.py.
 SW=random1 RANDOM_COUNT=3000
 SW=random2 RANDOM_COUNT=3000
 SW=random3 RANDOM_COUNT=3000

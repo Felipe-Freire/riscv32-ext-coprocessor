@@ -9,6 +9,8 @@ primitive file list.
 | Primitive | Function | Versions |
 |---|---|---|
 | [`prim_ram_1p`](prim_ram_1p.sv) | Single-port RAM: one read or write per cycle, byte enables, read data one cycle later | generic, [`openram45`](openram45/prim_ram_1p.sv) |
+| [`prim_flop_2sync`](prim_flop_2sync.sv) | Two-flop synchronizer for asynchronous inputs (e.g. `gpio_i`) | generic |
+| [`prim_rst_sync`](prim_rst_sync.sv) | Active-low reset synchronizer (async assert, sync release; used in `soc_top` and `coproc_top`) | generic |
 
 ## Memory technology (`MEM_TECH`)
 
@@ -80,9 +82,9 @@ A shape that is not a multiple of the macro leaves part of a tile unused (the de
 uses half of one). The macro keeps the contract with no logic around it: it registers the access
 on the rising edge, reads on the falling edge and drives its output X from 1 ns after every rising
 edge, so `rdata_o` is valid in the cycle after a read and X otherwise. Its read data is ready half a
-period plus about 0.4 ns after the rising edge (analytical TT timing, see the
-[macro](../../syn/tech/openram45/README.md#timing-and-power)), and its model needs a clock period of
-6 ns or more in simulation.
+period plus about 0.36 ns after the rising edge (analytical TT timing via the Verilog `specify`
+block, back-annotated by SDF in GLS; see the
+[macro](../../syn/tech/openram45/README.md#timing-and-power)).
 
 The backdoor reaches the `mem` array of the model of each tile. A hierarchical name cannot index
 generate blocks with a variable, so each tile registers an accessor object, before time 0, in an
@@ -109,7 +111,7 @@ The lab libraries of a commercial kit (GPDK045 has no memories) would come in as
 
 [`tb_prim_ram_1p`](../../verif/unit/prim/tb_prim_ram_1p.sv) runs the contract on the two shapes of
 the SoC, 32 × 8192 (TCMs) and 128 × 2048 (L2 bank), with whichever version `MEM_TECH` compiles
-(`verif/regress/prim/smoke.list` runs both):
+(`verif/regress/prim/unit.list` runs both):
 
 - backdoor fill, then front-door reads;
 - random reads, writes with random byte enables and idle cycles, half of them on a few hot words,

@@ -63,7 +63,7 @@ with the SPICE decks and results and, for `make openram`, the DRC and LVS report
 | `spice/<macro>_TT_1p1V_25C.lib`, `_SS_0p95V_125C.lib`, `_FF_1p25V_0C.lib` | `views/<macro>/spice/`, after `make openram-char` | The same from ngspice at each corner |
 | `<macro>.lef` | `views/<macro>/` | Abstract for the placement estimate (PLE) and a place and route: pins on the edge, supply rings |
 | `<macro>.v` | `views/<macro>/` | Behavioral model for simulation and gate level, written with `VERBOSE = 0` (the generated model prints every access otherwise) |
-| `<macro>.gds` | No, `lib/openram45/<macro>/` (22 MB) | Layout (`klayout <macro>.gds` with `.venv/eda/bin` on `PATH`, see `scripts/setup.sh`) |
+| `<macro>.gds` | No, `lib/openram45/<macro>/` (22 MB) | Layout (`klayout <macro>.gds` with `.venv/eda/bin` on `PATH`, see `scripts/env.sh`) |
 | `<macro>.sp`, `<macro>.lvs.sp` | No, `lib/openram45/<macro>/` (4.5 MB each) | Netlist of the characterization, netlist of the LVS |
 | `<macro>.html` | No, `lib/openram45/<macro>/` | Datasheet: ports, timing and power |
 

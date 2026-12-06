@@ -1,0 +1,11 @@
+# periph: timer and GPIO directed testbenches through AXI4-Lite.
+
+# [base]
+TB=tb_periph_timer                                                          # @smoke
+TB=tb_periph_gpio                                                           # @smoke
+
+# [stress]
+TB=tb_periph_timer SEED=101
+TB=tb_periph_timer SEED=202
+TB=tb_periph_gpio SEED=101
+TB=tb_periph_gpio SEED=202

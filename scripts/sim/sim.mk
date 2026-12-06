@@ -32,7 +32,8 @@ COV_REFINE ?=
 IMC       ?= imc
 GLS       ?= 0
 SDF       ?= 0
-TIER      ?= smoke
+TIER      ?= unit
+TAGS      ?=
 LIST      ?=
 JOBS      ?= 1
 
@@ -90,7 +91,7 @@ cosim-spike: $(SPIKE_LOG)
 # Spike exits with the program's own exit code, which crt0 takes from main: a nonzero one means a
 # CHECK in the program failed on the reference itself, so the program is wrong, not the core.
 $(SPIKE_LOG): $(SW_ELF)
-	@[ -x "$(SPIKE)" ] || { echo "[sim] $(SPIKE) not found, run make riscv-tools (or ./setup.sh) first" >&2; exit 1; }
+	@[ -x "$(SPIKE)" ] || { echo "[sim] $(SPIKE) not found, run make riscv-tools first" >&2; exit 1; }
 	@echo "[sim] Spike: $(SW)"
 	@PATH=$(RISCV)/bin:$$PATH $(SPIKE) --isa=$(SPIKE_ISA) --priv=$(SPIKE_PRIV) --log-commits --log=$@ $< || { \
 	  code=$$?; rm -f $@; \
@@ -191,23 +192,46 @@ sim-list:
 	  $(filter soc_%,$(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/))))
 	@echo "riscv-dv tests (SW=rdv-<test>-<seed>):" \
 	  $$(sed -n 's/^- test: *//p' $(PROJ_ROOT)/verif/riscv-dv/testlist.yaml $(PROJ_ROOT)/vendor/riscv-dv/yaml/base_testlist.yaml 2>/dev/null | sort -u)
-	@echo "Regression lists (BLOCK= TIER=):"
-	@$(foreach d,$(wildcard $(PROJ_ROOT)/verif/regress/*/),echo "  $(notdir $(patsubst %/,%,$(d))):" \
-	  $(basename $(notdir $(wildcard $(d)*.list)));)
+	@echo "Regression lists (BLOCK= TIER=unit|uvm|gls|arch|smoke [TAGS=...]):"
+	@$(foreach d,$(sort $(wildcard $(PROJ_ROOT)/verif/regress/*/)),echo "  $(notdir $(patsubst %/,%,$(d))):" \
+	  $(sort $(basename $(notdir $(wildcard $(d)*.list)))) "(+ virtual smoke)";)
 
-# One list per block and tier, verif/regress/<block>/<tier>.list: BLOCK= runs that block's list
-# alone, no BLOCK the tier of every block that has one. BLOCK counts only when given on the command
-# line (syn.mk has a default). LIST= runs the lists given instead. SIM and every other variable
-# given here reach each run through MAKEFLAGS.
-# COV=1: after the runs, the coverage of those that passed is merged in IMC per block
-# (scripts/sim/cov_merge.py) -> build/cov/<sim>/<block or all>/<tier>/<block>/.
+# One list per block and tier, verif/regress/<block>/<tier>.list (unit, uvm, gls, and core/arch).
+# BLOCK=<block> (or LIST=<files>) is required — regressions always run one block at a time.
+# TIER=smoke is virtual: it selects lines tagged @smoke across unit.list and uvm.list (no extra
+# smoke.list files to keep in sync). Default TIER=unit works on every block.
+# COV=1: passing runs are merged in IMC -> build/cov/<sim>/<block>/<tier>/.
 REGRESS_BLOCK = $(if $(filter command line environment override,$(origin BLOCK)),$(BLOCK))
-REGRESS_LISTS = $(if $(strip $(LIST)),$(LIST),\
-                  $(wildcard $(PROJ_ROOT)/verif/regress/$(or $(REGRESS_BLOCK),*)/$(TIER).list))
-REGRESS_NAME  = $(if $(strip $(LIST)),,--name $(or $(REGRESS_BLOCK),all)/$(TIER))
+ifeq ($(strip $(LIST)),)
+  ifeq ($(TIER),smoke)
+    REGRESS_LISTS = $(if $(REGRESS_BLOCK),$(sort $(wildcard \
+                      $(PROJ_ROOT)/verif/regress/$(REGRESS_BLOCK)/unit.list \
+                      $(PROJ_ROOT)/verif/regress/$(REGRESS_BLOCK)/uvm.list)))
+    REGRESS_TAGS  = $(or $(strip $(TAGS)),smoke)
+    REGRESS_EXTRA = $(if $(filter verilator,$(SIM)),--skip-uvm)
+  else
+    REGRESS_LISTS = $(if $(REGRESS_BLOCK),$(sort $(wildcard \
+                      $(PROJ_ROOT)/verif/regress/$(REGRESS_BLOCK)/$(TIER).list)))
+    REGRESS_TAGS  = $(strip $(TAGS))
+    REGRESS_EXTRA =
+  endif
+  REGRESS_NAME = --name $(REGRESS_BLOCK)/$(TIER) --tier $(TIER)
+else
+  REGRESS_LISTS = $(LIST)
+  REGRESS_TAGS  = $(strip $(TAGS))
+  REGRESS_EXTRA =
+  REGRESS_NAME  =
+endif
 
 regress:
-	@test -n "$(strip $(REGRESS_LISTS))" || { echo "[regress] No list verif/regress/$(or \
-	  $(REGRESS_BLOCK),*)/$(TIER).list (see make sim-list)" >&2; exit 1; }
-	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) \
-	  $(REGRESS_NAME) $(if $(filter 1,$(COV)),--cov-out $(BUILD_DIR)/cov/$(SIM)) $(REGRESS_LISTS)
+	@test -n "$(strip $(REGRESS_BLOCK)$(LIST))" || \
+	  { echo "[regress] Specify BLOCK=<block> ($(BLOCKS)) or LIST=<files> (see make sim-list)" >&2; exit 1; }
+	@test -n "$(strip $(REGRESS_LISTS))" || \
+	  { echo "[regress] No list verif/regress/$(REGRESS_BLOCK)/$(TIER).list (see make sim-list)" >&2; exit 1; }
+	@RISCV="$(RISCV)" BUILD_DIR="$(BUILD_DIR)" ACT_EXTENSIONS="$(ACT_EXTENSIONS)" \
+	  ACT_EXCLUDE="$(ACT_EXCLUDE)" ACT_TIMEOUT="$(ACT_TIMEOUT)" \
+	  $(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --sim $(SIM) \
+	    --out $(BUILD_DIR)/regress/$(SIM) $(REGRESS_NAME) \
+	    $(if $(REGRESS_TAGS),--tags "$(REGRESS_TAGS)") $(REGRESS_EXTRA) \
+	    $(if $(filter 1,$(COV)),--cov-out $(BUILD_DIR)/cov/$(SIM)) \
+	    $(if $(strip $(COV_REFINE)),--cov-refine "$(COV_REFINE)") $(REGRESS_LISTS)

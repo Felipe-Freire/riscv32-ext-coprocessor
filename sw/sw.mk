@@ -8,7 +8,7 @@
 # from sw/common/ are always linked in. SW=random<seed> and SW=rdv-<test>-<seed> are generated
 # instead, see below. The variable is SW and not TEST because TEST names the UVM test of `make sim`.
 
-# From the PATH, or else where ./setup.sh (make riscv-tools) puts it, $(RISCV) (scripts/venv.mk).
+# From the PATH, or else where make riscv-tools (scripts/install_riscv_tools.sh) puts it, $(RISCV).
 RISCV_PREFIX ?= $(if $(shell command -v riscv64-unknown-elf-gcc 2>/dev/null),,$(RISCV)/bin/)riscv64-unknown-elf-
 RISCV_CC     := $(RISCV_PREFIX)gcc
 RISCV_OBJDUMP:= $(RISCV_PREFIX)objdump
@@ -157,7 +157,7 @@ endif
 # under the lock, and the others find it done.
 $(RDV_STAMP): $(PROJ_ROOT)/verif/riscv-dv/riscv_core_setting.sv
 	@[ -x "$(RDV_PYTHON)" ] || { echo "[sw] No $(RDV_PYTHON): run make venv" >&2; exit 1; }
-	@[ -f "$(RDV_ROOT)/run.py" ] || { echo "[sw] No vendor/riscv-dv: run ./setup.sh" >&2; exit 1; }
+	@[ -f "$(RDV_ROOT)/run.py" ] || { echo "[sw] No vendor/riscv-dv: init submodules and run make riscv-tools" >&2; exit 1; }
 	@mkdir -p $(dir $@)
 	@flock $(RDV_GEN_DIR).lock $(MAKE) --no-print-directory rdv-compile
 

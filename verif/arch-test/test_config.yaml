@@ -7,7 +7,7 @@
 name: rv32-coproc
 compiler_exe: riscv64-unknown-elf-gcc
 objdump_exe: riscv64-unknown-elf-objdump
-# Reference model used to produce the expected signatures (installed by setup.sh). The cosim flow
+# Reference model used to produce the expected signatures (installed by make riscv-tools / scripts/install_riscv_tools.sh). The cosim flow
 # uses Spike for a stronger check (every retired instruction), so the signature is a second opinion.
 ref_model_exe: sail_riscv_sim
 # UDB configuration describing the core; sail.json in this directory configures Sail to match.

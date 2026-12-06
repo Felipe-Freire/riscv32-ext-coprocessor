@@ -1,0 +1,23 @@
+# Xcelium coverage configuration file for the core block (verif/uvm/core and verif/unit/core).
+#
+# Scores block, branch, expression, FSM and toggle coverage strictly on the in-house RV32 core
+# RTL modules (rv32_*), excluding the simulation-only RVFI tracer (rv32_rvfi), testbench modules
+# and UVM interfaces from code coverage (-betf). Functional covergroups and protocol assertions on
+# the core agent interfaces stay enabled (-s).
+
+deselect_coverage -betfs -module *
+select_coverage -betfs -module rv32_*
+deselect_coverage -betf -module rv32_rvfi
+
+# Keep covergroups enabled everywhere and assertion scoring on agent interfaces
+select_functional
+select_coverage -s -module obi_if rvfi_if ibus_if irq_if
+
+# Scoring options
+set_parameterized_module_coverage -all_parameters
+set_covergroup -per_instance_default_one
+set_covergroup -new_instance_reporting
+set_fsm_scoring -hold_transition
+set_toggle_scoring -sv_enum -sv_struct_with_enum
+set_expr_scoring -inside
+set_branch_scoring

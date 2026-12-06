@@ -31,12 +31,14 @@ DUT: `dma_top` (`dma_regs`, `dma_addr_gen`, `dma_rd_ch` × 2, `dma_wr_ch` and th
 ```bash
 make sim UVM=dma TEST=dma_regs_test
 make sim UVM=dma TEST=dma_rand_test SEED=random PLUSARGS="+JOBS=60 +RAND_ZERO=1" COV=1
+make regress BLOCK=dma TIER=unit JOBS=4
 make regress BLOCK=dma TIER=smoke JOBS=4
-make regress BLOCK=dma TIER=nightly COV=1 JOBS=4
-make regress BLOCK=dma TIER=gls JOBS=4   # after: make syn BLOCK=dma CORNER=slow
+make regress BLOCK=dma TIER=uvm COV=1 JOBS=4   # -> build/cov/xrun/dma/uvm/
+make regress BLOCK=dma TIER=gls JOBS=4         # after: make syn BLOCK=dma CORNER=slow
+make cov-report BLOCK=dma TIER=uvm
 ```
 
-## Coverage (`dma/nightly`, `COV=1`, 17 runs, no `.vRefine`)
+## Coverage (`dma/uvm`, `COV=1`, no `.vRefine`)
 
 - **Block:** `99.72%` (`361/362` — remaining item: unreachable `default: rd_data = '0;` at `dma_regs.sv:195`)
 - **Branch:** `99.67%` (`303/304`)

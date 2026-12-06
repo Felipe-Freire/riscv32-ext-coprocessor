@@ -16,7 +16,7 @@ compare RTL versions with each other. `make help` shows the technology in use.
 ## Running
 
 ```bash
-source scripts/setup.sh
+source scripts/env.sh
 make freepdk45                                  # once: FreePDK45/NanGate views to lib/freepdk45
 make openram                                    # only to regenerate the SRAM macros, about an hour (builds .venv)
 make openram-char                               # optional, hours: SPICE timing of the macros at every corner
@@ -28,7 +28,7 @@ make sta BLOCK=coproc CORNER=slow               # time the coproc_top netlist at
 make syn BLOCK=core TECH=gpdk045                # the same block on the GPDK045 cells
 ```
 
-`make help` lists every variable. The main ones:
+`make help-syn` lists every synthesis variable. The main ones:
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -62,12 +62,17 @@ the same tops synthesized at FreePDK45 `slow` (0.95 V, 125 °C) and at GPDK045 `
 |---|---|---|---|---|---|---|---|
 | `rv32_core` | +2.786 ns | 21 042 | 5 424 | 1 639 | 45 | +0.430 ns, 21 540 | +0.010 ns, 26 951 |
 | `coproc_top` | +3.381 ns | 97 839 | 24 885 | 6 316 | 52 | +1.929 ns, 109 938 | +1.144 ns, 130 439 |
+| `dma_top` | — | — | 15 654 *(slow)* | 7 545 | 149 | +0.851 ns, 68 732 | — |
 | `bus_top` | +2.569 ns | 14 814 | 4 283 | 900 | 59 | +0.278 ns, 14 768 | +0.025 ns, 17 135 |
 | `mem_tcm` | +0.990 ns | 374 376 | 281 | 4 | 0 | +0.646 ns, 374 376 | — |
 | `mem_l2_bank` | +1.024 ns | 379 176 | 1 451 | 424 | 15 | +0.004 ns, 379 258 | — |
+| `soc_top` | — | — | 62 600 *(slow)* | 17 437 | 352 | +0.001 ns, 1 722 973 | — |
 
 The two memories (`BLOCK=mem`, [`rtl/mem`](../rtl/mem/README.md#synthesis)) are on the OpenRAM
-macros, 4 each: 373 596 µm² of their area, and the cells count them. Their macros keep the
+macros, 4 each (373 596 µm²); `soc_top` instantiates 16 macros (1 494 384 µm² of its 1 722 973 µm²
+total cell area, 0 latches). Note: the `rv32_core` and `soc_top` numbers above predate commit
+`1380671` (which added Priv 1.12 read-only-zero CSRs to `rv32_csr.sv`) and should be re-synthesized
+before final tapeout sign-off. The macros keep their
 analytical TT timing at `slow` too, and GPDK045 has no memories to compare with.
 `make sta` gives the same slack as the synthesis. `check_design` has no unresolved references,
 undriven or multidriven ports, and every cell has its LEF. The gate-level regression
@@ -101,7 +106,7 @@ so `make openram` writes only the TT Liberty file, which every `CORNER` reads un
 
 ## Conventions
 
-- The blocks are in the top-level [`Makefile`](../Makefile): file lists in compile order (vendor
+- The blocks are in [`rtl/blocks.mk`](../rtl/blocks.mk) (included by the top-level [`Makefile`](../Makefile)): file lists in compile order (vendor
   IP first) and default top. To add one, add it to `BLOCKS` with its `RTL_FLIST_<block>` and
   `RTL_TOP_<block>`. The SoC top will read [`rtl/rtl.f`](../rtl/rtl.f), with the technology
   primitive list in place of `rtl/prim/prim.f`.

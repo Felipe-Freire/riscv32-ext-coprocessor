@@ -8,8 +8,8 @@ a `make` target that can run again and only redoes what is missing.
 
 | Requirement | Used for | Check |
 |---|---|---|
-| Linux x86-64, ~7 GB free in the clone | `.venv` takes about 6 GB (conda tools 2.8 GB, RISC-V GCC and Spike 3.1 GB) | `df -h .` |
-| Cadence Xcelium (`xrun`) on `PATH`, with its license | Every simulation; its `svdpi.h` builds the Spike co-simulation library | `xrun -version` |
+| Linux x86-64, ~8 GB free in the clone | `.venv` holds conda EDA tools, GCC 15, Spike, `mise`/Ruby/`udb` and Sail | `df -h .` |
+| Cadence Xcelium (`xrun`) & IMC (`imc`) on `PATH`, with license | Simulation (directed, UVM, GLS) and coverage merge/reports; `svdpi.h` builds `libspike_cosim.so` | `xrun -version` |
 | Cadence Genus (`genus`) on `PATH` | Synthesis and STA (`make syn`, `make sta`), and the netlists of the gate-level runs | `genus -version` |
 | `git`, with access to GitHub | The repository and its submodules (`vendor/`) | `git --version` |
 | `make`, `curl`, `flock`, Python 3.9 or newer | The flows; `curl` downloads the pinned tools, `flock` serializes the program builds of a regression | `python3 --version` |
@@ -35,20 +35,17 @@ git submodule update --init --recursive
 ## 3. Tools
 
 ```bash
-source scripts/setup.sh   # PROJ_ROOT, and .venv once it exists (every new shell)
+source scripts/env.sh     # PROJ_ROOT, .venv and eda/riscv tools on PATH (every new shell)
 make venv                 # .venv: Python packages; .venv/eda: ngspice, KLayout, Boost, dtc, Verilator
-make riscv-tools          # .venv/riscv: RISC-V GCC (xPack) and Spike, built on .venv/eda
+make riscv-tools          # .venv/riscv: RISC-V GCC 15 (xPack), Spike, mise/udb & Sail
 make freepdk45            # lib/freepdk45: FreePDK45 / NanGate views, for syn, sta and gls
-source scripts/setup.sh   # again, to activate the new .venv
+source scripts/env.sh     # again, to activate the new .venv
 ```
 
 - `make venv` downloads micromamba at a fixed version and checks its SHA-256, then builds
   `.venv/eda` from [`eda-tools.yml`](../../eda-tools.yml) with pinned versions
   ([`scripts/venv.mk`](../../scripts/venv.mk)).
-- `make riscv-tools` runs [`setup.sh --conda`](../../setup.sh): the xPack GCC tarball is checked
-  against its SHA-256, and Spike is built from `vendor/riscv-isa-sim` against the Boost and `dtc` of
-  `.venv/eda` (a few minutes). Spike finds those libraries through its rpath, so it runs from any
-  shell.
+- `make riscv-tools` runs [`scripts/install_riscv_tools.sh --conda`](../../scripts/install_riscv_tools.sh): installs xPack RISC-V GCC `15.2.0-1` (SHA-256 verified), builds Spike from `vendor/riscv-isa-sim` against Boost and `dtc` of `.venv/eda`, and installs `mise 2026.11.2` (`uv`, Ruby, Bundler, `udb` gem) and `sail_riscv_sim 0.16` (all SHA-256 verified) into `.venv/riscv/bin` for `riscv-arch-test`. Spike finds its libraries through its rpath, so it runs from any shell.
 - The SRAM macros of OpenRAM are already in git (`syn/tech/openram45/views`): `make openram` is
   only for regenerating them, which takes hours.
 
@@ -61,7 +58,7 @@ to another machine or move the clone: run steps 3 again in each clone instead.
 make sim TB=tb_rv32_alu                           # Xcelium
 make sim SW=sum                                   # GCC and Spike: the core against Spike
 make sim UVM=top TEST=soc_boot_test               # soc_top, Spike in lock-step (builds the library)
-make regress JOBS=4                               # the smoke tier of every block
+make regress BLOCK=core TIER=smoke JOBS=4         # fast @smoke sanity on a block
 make syn BLOCK=core && make gls TB=tb_rv32_core   # Genus and the FreePDK45 cell models
 ```
 

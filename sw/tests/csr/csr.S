@@ -193,7 +193,104 @@ main:
   csrr t1, mie
   bne  t1, zero, fail
 
-  // 19. Left in a clean state: mtvec and mepc back to zero
+  // 19. Privileged 1.12 read-only-zero CSRs: mstatush (0x310), HPM ranges (mhpmevent3..31,
+  //     mhpmcounter3..31, mhpmcounter3h..31h) ignore writes; mvendorid/mimpid/mconfigptr read 0.
+  //     (marchid is omitted here because standalone Spike reports 5 while rv32_core reports 0.)
+  addi a0, a0, 1
+  li   t0, 0xFFFFFFFF
+  csrrw  t1, 0x310, t0         // mstatush: all 6 CSR ops, always reads 0
+  bne  t1, zero, fail
+  csrrs  t1, 0x310, t0
+  bne  t1, zero, fail
+  csrrc  t1, 0x310, t0
+  bne  t1, zero, fail
+  csrrwi t1, 0x310, 31
+  bne  t1, zero, fail
+  csrrsi t1, 0x310, 31
+  bne  t1, zero, fail
+  csrrci t1, 0x310, 31
+  bne  t1, zero, fail
+  csrr   t1, 0x310
+  bne  t1, zero, fail
+
+  // 20. mhpmevent3 (0x323) and mhpmevent31 (0x33F): writes ignored, read 0
+  addi a0, a0, 1
+  csrrw  t1, 0x323, t0
+  bne  t1, zero, fail
+  csrrs  t1, 0x323, t0
+  bne  t1, zero, fail
+  csrrc  t1, 0x323, t0
+  bne  t1, zero, fail
+  csrrwi t1, 0x33F, 31
+  bne  t1, zero, fail
+  csrrsi t1, 0x33F, 31
+  bne  t1, zero, fail
+  csrrci t1, 0x33F, 31
+  bne  t1, zero, fail
+  csrr   t1, 0x323
+  bne  t1, zero, fail
+  csrr   t1, 0x33F
+  bne  t1, zero, fail
+
+  // 21. mhpmcounter3/31 (0xB03/0xB1F) and high halves (0xB83/0xB9F): writes ignored, read 0
+  addi a0, a0, 1
+  csrrw  t1, 0xB03, t0
+  bne  t1, zero, fail
+  csrrs  t1, 0xB03, t0
+  bne  t1, zero, fail
+  csrrc  t1, 0xB03, t0
+  bne  t1, zero, fail
+  csrrwi t1, 0xB1F, 31
+  bne  t1, zero, fail
+  csrrsi t1, 0xB1F, 31
+  bne  t1, zero, fail
+  csrrci t1, 0xB1F, 31
+  bne  t1, zero, fail
+  csrrw  t1, 0xB83, t0
+  bne  t1, zero, fail
+  csrrs  t1, 0xB83, t0
+  bne  t1, zero, fail
+  csrrc  t1, 0xB83, t0
+  bne  t1, zero, fail
+  csrrwi t1, 0xB9F, 31
+  bne  t1, zero, fail
+  csrrsi t1, 0xB9F, 31
+  bne  t1, zero, fail
+  csrrci t1, 0xB9F, 31
+  bne  t1, zero, fail
+  csrr   t1, 0xB03
+  bne  t1, zero, fail
+  csrr   t1, 0xB9F
+  bne  t1, zero, fail
+
+  // 22. mvendorid (0xF11), mimpid (0xF13), mconfigptr (0xF15): read-only 0 (no write ops)
+  addi a0, a0, 1
+  csrrs  t1, 0xF11, x0
+  bne  t1, zero, fail
+  csrrc  t1, 0xF11, x0
+  bne  t1, zero, fail
+  csrrsi t1, 0xF11, 0
+  bne  t1, zero, fail
+  csrrci t1, 0xF11, 0
+  bne  t1, zero, fail
+  csrrs  t1, 0xF13, x0
+  bne  t1, zero, fail
+  csrrc  t1, 0xF13, x0
+  bne  t1, zero, fail
+  csrrsi t1, 0xF13, 0
+  bne  t1, zero, fail
+  csrrci t1, 0xF13, 0
+  bne  t1, zero, fail
+  csrrs  t1, 0xF15, x0
+  bne  t1, zero, fail
+  csrrc  t1, 0xF15, x0
+  bne  t1, zero, fail
+  csrrsi t1, 0xF15, 0
+  bne  t1, zero, fail
+  csrrci t1, 0xF15, 0
+  bne  t1, zero, fail
+
+  // 23. Left in a clean state: mtvec and mepc back to zero
   addi a0, a0, 1
   csrw mtvec, zero
   csrw mepc, zero

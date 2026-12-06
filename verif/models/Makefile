@@ -48,7 +48,7 @@ $(LIB): $(OBJS)
 
 $(OUT)/%.o: %.cc $(HDRS)
 	@test -r $(SPIKE_PREFIX)/lib/pkgconfig/riscv-riscv.pc || \
-	  { echo "No Spike install in $(SPIKE_PREFIX): run ./setup.sh or set SPIKE_PREFIX" >&2; exit 1; }
+	  { echo "No Spike install in $(SPIKE_PREFIX): run make riscv-tools or set SPIKE_PREFIX" >&2; exit 1; }
 	@test -r $(SVDPI_INCLUDE)/svdpi.h || \
 	  { echo "No svdpi.h in $(SVDPI_INCLUDE): set SVDPI_INCLUDE" >&2; exit 1; }
 	@mkdir -p $(OUT)

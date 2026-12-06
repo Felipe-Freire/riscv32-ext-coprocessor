@@ -8,7 +8,7 @@ DUT: `coproc_top`, with the register port, the stream FIFOs and the clock-domain
 | Register model | `env/coproc_reg_block.svh`: CTRL, STATUS, DIM_M/N/K |
 | Golden model | [`verif/models/coproc`](../../models/coproc/coproc_model.h), C++ through DPI-C. Untimed model of the block: registers, A and B in, C out, and the L2 layouts |
 | Scoreboard | Feeds the model with what the monitors saw and checks every C word, register response and read value. Allows for the clock-domain crossing at the end of a job (see the header of `env/coproc_scoreboard.svh`) |
-| Coverage | `cg_cop_cfg` and `cg_cop_flow` of the verification plan |
+| Coverage | `cg_cop_cfg` and `cg_cop_flow` of the verification plan; [`coproc.ccf`](coproc.ccf) scores code coverage on `coproc_*` and `prim_rst_sync` (excluding `vendor/common_cells`) |
 
 Protocol assertions (valid held until ready with a stable payload) live in the agent interfaces.
 
@@ -28,16 +28,26 @@ current RTL) and COP-11 (cycles per tile).
 ## Run
 
 ```bash
-export PROJ_ROOT=$(git rev-parse --show-toplevel)
-mkdir -p $PROJ_ROOT/build/xrun/coproc && cd $PROJ_ROOT/build/xrun/coproc
-xrun -uvm -uvmhome CDNS-1.2 -sv -64bit -timescale 1ns/1ps -coverage functional \
-  -f $PROJ_ROOT/vendor/common_cells.f -f $PROJ_ROOT/rtl/coproc/coproc.f \
-  -f $PROJ_ROOT/verif/uvm/coproc/coproc.f \
-  -top tb_coproc +UVM_TESTNAME=coproc_matmul_rand_test -svseed random
+make sim UVM=coproc TEST=coproc_matmul_rand_test COV=1
+make regress BLOCK=coproc TIER=unit JOBS=4
+make regress BLOCK=coproc TIER=uvm COV=1 JOBS=4      # -> build/cov/xrun/coproc/uvm/
+make regress BLOCK=coproc TIER=smoke JOBS=4
+make regress BLOCK=coproc TIER=gls JOBS=4            # after: make syn BLOCK=coproc CORNER=slow
+make cov-report BLOCK=coproc TIER=uvm
 ```
 
 `coproc.f` lists the golden model source (`coproc_model.cc`); xrun compiles it with g++. The
 model also has its own test: `verif/models/coproc/coproc_model_test.cc`.
+
+## Coverage (`coproc/uvm`, `COV=1`, 15 runs, no `.vRefine`)
+
+- **Block:** `99.50%` (`998/1003`; `u_regs` `58/58 = 100%`, `u_core` `937/942 = 99.47%`)
+- **Branch:** `99.60%` (`742/745`)
+- **Expression:** `100.00%` (`15/15`)
+- **FSM:** `100.00%` (`13/13`)
+- **Toggle:** `98.67%` (`16064/16280`)
+- **DUT Assertions:** `100.00%` (`2/2`), 0 failures
+- **Functional:** `97.67%` (`42/43` bins across `cg_cop_cfg` and `cg_cop_flow`)
 
 ---
 [← Back to verification](../../README.md)

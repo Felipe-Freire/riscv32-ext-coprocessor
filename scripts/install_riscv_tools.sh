@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build and install Spike (vendor/riscv-isa-sim), the RISC-V ISA simulator used as
 # reference model, a bare-metal RISC-V GCC if none is installed, the Python environment of
-# riscv-dv (vendor/riscv-dv, the random program generator) in build/venv, and what the
+# riscv-dv (vendor/riscv-dv, the random program generator) in .venv, and what the
 # riscv-arch-test framework (vendor/riscv-arch-test) needs: mise (which brings uv, Ruby and
 # Bundler for the UDB gem) and the Sail reference model. Run it from any directory:
 #
-#   ./setup.sh [--prefix DIR] [--jobs N] [--skip-deps] [--conda] [--clean]
+#   ./scripts/install_riscv_tools.sh [--prefix DIR] [--jobs N] [--skip-deps] [--conda] [--clean]
 #
 # Installs into $RISCV (default: .venv/riscv, which `make clean` keeps). Debian/Ubuntu (apt) and
 # RHEL/Rocky/Fedora (dnf) install the build dependencies of Spike as system packages. --conda takes
@@ -17,7 +17,7 @@
 
 set -euo pipefail
 
-PROJ_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJ_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SPIKE_SRC="${PROJ_ROOT}/vendor/riscv-isa-sim"
 BUILD_DIR="${PROJ_ROOT}/build/spike"
 
@@ -62,7 +62,7 @@ MISE_URL="https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v$
 SAIL_URL="https://github.com/riscv/sail-riscv/releases/download/${SAIL_VERSION}/sail-riscv-Linux-${SAIL_ARCH}.tar.gz"
 ACT_SRC="${PROJ_ROOT}/vendor/riscv-arch-test"
 
-die()  { echo "setup.sh: $*" >&2; exit 1; }
+die()  { echo "install_riscv_tools.sh: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
 
 # Download $1 to $2 and check it against the SHA-256 $3.

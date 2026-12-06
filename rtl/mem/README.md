@@ -9,7 +9,6 @@ Their addresses are in the [memory map](../top/README.md#memory-map).
 |---|---|---|---|---|---|
 | [`mem_tcm`](mem_tcm.sv) | I-TCM (`HoldRdata = 1`), D-TCM (`HoldRdata = 0`) | 32 KiB each | OBI (`soc_pkg::obi_req_t`, `obi_rsp_t`) | `prim_ram_1p` 32 × 8192 | 4 each |
 | [`mem_l2_bank`](mem_l2_bank.sv) | L2 banks 0 and 1 | 32 KiB each | AXI4 slave of the data crossbar (`soc_pkg::axi_slv_req_t`, `axi_slv_rsp_t`) | `prim_ram_1p` 128 × 2048 | 4 each |
-
 | [`mem_bootrom`](mem_bootrom.sv) | Boot ROM | 4 KiB | Fetch port, behind [`bus_fetch_demux`](../bus/README.md#fetch-port) | Logic | — |
 
 ## `mem_bootrom`
@@ -131,7 +130,7 @@ input to output that `soc_top` puts behind the crossbar, the point to watch in i
 | [`tb_mem_l2_bank`](../../verif/unit/mem/tb_mem_l2_bank.sv) | A monitor checks every response against a reference updated by the W beats in order: random INCR bursts of up to 16 beats, any size, 8 in flight (`axi_test::axi_rand_master`), first reads (every byte checked), then writes (random strobes), then both at once, with `bd_read` of the bank after each; then the bandwidth streams above |
 | [`tb_mem_fetch`](../../verif/unit/mem/tb_mem_fetch.sv) | The fetch path of `soc_top`: `bus_fetch_demux` with the Boot ROM and the I-TCM, driven like the core with random stalls, sequential runs and jumps within, between and outside both memories. Every cycle: the ROM word, the I-TCM word or `err` with 0, one cycle after the request, unchanged while it is low; `fetch_sva` checks the same contract on its own (BUS-05) |
 
-All pass with `MEM_TECH=generic` and `openram45` (`verif/regress/mem/smoke.list` runs both), and
+All pass with `MEM_TECH=generic` and `openram45` (`verif/regress/mem/unit.list` runs both), and
 `tb_mem_tcm` and `tb_mem_l2_bank` fail on a broken index or a missing hold register.
 
 ```bash

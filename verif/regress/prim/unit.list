@@ -1,0 +1,8 @@
+# prim: technology primitive SRAM wrapper (generic arrays and OpenRAM macros).
+
+# [base]
+TB=tb_prim_ram_1p                                                           # @smoke
+TB=tb_prim_ram_1p MEM_TECH=openram45                                        # @smoke
+
+# [stress]
+TB=tb_prim_ram_1p SEED=101 MEM_TECH=openram45 PLUSARGS=+OPS=100000

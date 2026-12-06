@@ -58,10 +58,9 @@
  * MEI_INTR_IMPL in rv32-coproc.yaml), so the framework requires a way to raise each one. The
  * signature build for Sail replaces these with its own (tests/env/sail_macros.h); these go into
  * the ELFs that run on the DUT. They use the same devices and addresses as Sail (sail.json): the
- * CLINT (mtime, mtimecmp) and the simple interrupt generator (MEIP). tb_rv32_core_cosim models
- * neither, so on the DUT these stores reach unmapped addresses and the testcases that wait for an
- * interrupt fail; they pass once the testbench models both devices at these addresses. In the SoC
- * the timer is at 0x4000_0000 instead (rtl/top/README.md). */
+ * CLINT (mtime, mtimecmp) and the simple interrupt generator (MEIP), both modeled at these
+ * addresses in tb_rv32_core_cosim. In the SoC the timer is at 0x4000_0000 instead
+ * (rtl/top/README.md). */
 #define RVMODEL_INTERRUPT_LATENCY     10
 #define RVMODEL_TIMER_INT_SOON_DELAY  100
 #define RVMODEL_MTIMECMP_ADDRESS      0x02004000

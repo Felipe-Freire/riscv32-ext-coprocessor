@@ -7,11 +7,11 @@ CEPEDI — CI Digital · Digital Systems Skills Development Program
 
 | Document | Verification Plan |
 |----------|-------------------|
-| Version  | 0.6 |
+| Version  | 0.7 |
 | Date     | 06/12/2026 |
-| Baseline | Project files (`rtl/`, `verif/`, `sw/`, `syn/`) as of 06/12/2026, with full `dma_top` and `soc_top` UVM coverage closure (100% functional, raw IMC metrics without `.vRefine`) and slow-corner 10 ns SDF GLS sign-off |
+| Baseline | Project files (`rtl/`, `verif/`, `sw/`, `syn/`) as of 06/12/2026: unified fixed-seed regressions (`core/uvm` 132/132 incl. 84 ACT4 ELFs, `coproc/uvm` 15/15, `dma/uvm` 18/18, `top/uvm` 69/69), raw IMC metrics (no `.vRefine`) |
 
-> The figures are in [`figures/`](figures/) in draw.io format and can be edited in diagrams.net or in the Draw.io extension for VS Code.
+> The figures live in [`../figures/`](../figures/) and their editable draw.io sources in [`../diagram/`](../diagram/).
 
 ## Table of contents
 
@@ -39,6 +39,7 @@ CEPEDI — CI Digital · Digital Systems Skills Development Program
 | 0.4 | 03/12/2026 | Top-level verification environment completed assuming block-validated core, DMA and coprocessor (system focus on dataflow, configuration, routing, error handling, CDC, mid-run reset and external pins). Added SYS-09 to SYS-15, `top_dma_scoreboard` (connecting `dma_axi_agt`), `top_obi_coverage`, `top_gpio_monitor`, BUSY-aware `top_reg_predictor`, reset-aware scoreboards and Spike cosim, `soc_top_sva`, external stimulus objects (`verif/uvm/top/seq/`), 7 new `soc_*` tests (T36–T42), `top.ccf` coverage configuration (excluding vendor IP and enabling parameterized RTL modules), and enhanced IMC reporting. |
 | 0.5 | 06/12/2026 | Full block-level DMA UVM environment completed ([`verif/uvm/dma`](../../verif/uvm/dma/README.md)): optional active 128-bit subordinate memory model in `axi_agent` (`UVM_PASSIVE` default), byte-granular RAL + BUSY-aware predictor, cycle-accurate 3D burst/stream scoreboard, 19 covergroups (322 bins), 49 bound DMA SVAs (`dma_sva.sv`), 9 UVM tests (T19–T23d), `dma/{smoke,nightly,gls}.list` and `dma.ccf`. Added DMA-08 to DMA-10. Pre-fix runs caught 3 RTL bugs (`dma_regs.sv:115` zero-length `BUSY` hang, `dma_rd_ch.sv:110` AXI4-Stream `tvalid` drop on read error under backpressure, `dma_wr_ch.sv:111` excess C-stream beat consumption past transfer length), all fixed and verified on both `dma` (IMC coverage & GLS+SDF) and `soc_top` (`soc_dma_zero_len_test` passing). |
 | 0.6 | 06/12/2026 | System-level `soc_top` coverage closure, SVA update, synthesis/STA and SDF GLS sign-off: mapped `soc_dma_zero_len` to explicit `ProgDmaZeroLen` bin in `top_coverage.svh` (321 bins total), added 6 per-channel DMA assertions (`a_done_err_mutex`, `a_busy_clear_on_done_err`) to `soc_top_sva.sv` (`u_dma` now 7/7), removed `top.vRefine` to report raw IMC metrics, and merged `top/nightly COV=1` (**69/69 pass**, **100.00% functional** 321/321 bins, **94.00% DUT assertions** 47/50, 109/142 total, 0 failures). Added IEEE 1364 `specify` block (`DELAY = 0`) to the OpenRAM behavioral model `sram_sp_2048x32_m8.v` so SDF back-annotates the actual `clk0 → dout0` arc (`0.365 ns`) instead of the arbitrary `3 ns` placeholder (eliminating all `SDFNSB` warnings and 10 ns `SDF=1` setup failures). Re-synthesized `soc_top` at FreePDK45 `slow` 10 ns (`+0.001 ns` slack, 62 600 cells, 17 437 FFs, 0 latches; STA `+0.001 ns`), expanded `top/gls.list` to 15 runs (adding `soc_dma_zero_len_test`, `soc_dma_err_test`, `soc_dma_3d_test`), and passed **15/15 `top/gls`** (8 zero-delay + 7 `SDF=1`, **0 timing violations**). |
+| 0.7 | 06/12/2026 | `riscv-arch-test` (ACT4) compliance, `rv32_core`/`coproc_top` coverage & regression/Makefile cleanup (T05 closed): merged PR #21 adding Priv 1.12 read-only-zero CSRs (`mstatush`, `mconfigptr`, `mhpmevent3..31`, `mhpmcounter3..31(h)` in `1380671`), CLINT/interrupt generator in `tb_rv32_core_cosim`, GCC 15.2.0 + `mise` (`uv`, Ruby/`udb`) + `sail_riscv_sim 0.16`, passing **84/84 ACT4 tests** (`I` 39, `Zicsr` 6, `Sm` 27, `Exceptions` 4, `InterruptsSm` 8; 536 365 retired insns vs. Sail). Added [`core.ccf`](../../verif/uvm/core/core.ccf) and [`coproc.ccf`](../../verif/uvm/coproc/coproc.ccf), Priv 1.12 CSR bins & `I_ECALL`/`I_EBREAK` sampling in `core_coverage.svh`, expanded `sw/tests/{csr,trap}`, and fixed soft-constraint overrides in `obi_seq_lib.svh` and `irq_seq_lib.svh`. Consolidated regressions (`23 → 17` lists) into uniform per-block (`BLOCK=` required) `unit` (default), `uvm`, `gls`, `core/arch` and virtual `@smoke` tiers (`TAGS=` filtering), integrated `ARCH_TEST=1` into `core/uvm.list` for **one unified IMC DB** (`build/cov/<sim>/<block>/<tier>/`, projecting `tb_rv32_core_cosim.dut` → `tb_core.dut`), replaced all 48 `SEED=random` entries with fixed seeds (enforced in `regress.py`), unified `ACT_SIM` → `SIM`, consolidated `setup.sh` into `scripts/env.sh` + `scripts/install_riscv_tools.sh`, and split the root `Makefile` with `rtl/blocks.mk` and `scripts/help.mk`. Re-verified raw IMC coverage (no `.vRefine`): `core/uvm` (**132/132** / 215 merged runs: **99.48% Block, 99.35% Branch, 100.00% Expr, 90.30% Toggle, 100.00% Assertion 7/7, 79.53% Functional 307/386**), `coproc/uvm` (**15/15**: **99.50% Block, 99.60% Branch, 100.00% Expr, 100.00% FSM, 100.00% DUT Assertion, 97.67% Functional 42/43**) and `dma/uvm` (**18/18**: **99.72% Block, 100.00% Functional 322/322**). Existing `rv32_core` and `soc_top` synthesized netlists predate `1380671`. |
 
 ---
 
@@ -56,7 +57,7 @@ Traffic is split into three planes: control (32-bit AXI4-Lite), data (128-bit AX
 
 Unlike a project with a single algorithm, this SoC does not have a single reference model. Verification relies on three:
 
-1. **Spike**, the official RISC-V simulator, for the core, instruction by instruction (co-simulation);
+1. **Spike** (instruction-by-instruction trace and DPI-C lock-step co-simulation) and **Sail** (`sail_riscv_sim 0.16`, official golden signatures for `riscv-arch-test` ACT4), for the core;
 2. A *golden model* to validate matrix multiplication with int32 arithmetic with *wrap-around*, for the coprocessor: C++ called through DPI-C ([`verif/models/coproc`](../../verif/models/coproc/coproc_model.h)), used at block and at system level;
 3. SystemVerilog transaction models for the DMA, the buses and the registers: routing and memory scoreboards with a shadow of the memories, and the UVM register model (RAL).
 
@@ -120,7 +121,7 @@ Show, with measurable evidence, that each block implements its specification (de
 - **G3.** Core: exercise the microarchitecture (forwarding, stalls, prediction, simultaneous redirects, freeze) with random instruction generation and random bus latencies.
 - **G4.** Coprocessor: bit-exact equivalence of the C stream with the model for all valid dimensions, with backpressure and varied clock ratios.
 - **G5.** DMA: 3D address patterns, legal AXI4 bursts, 128→64-bit splitting and error handling.
-- **G6.** Buses and peripherals: address decoding, non-posted bridges, error responses and timer.
+- **G6.** Buses and peripherals: address decoding, non-posted bridges, error responses, timer and GPIO.
 - **G7.** System: `sw/tests` programs from boot to the end of the job, with polling and with interrupt, including the timer as a watchdog.
 - **G8.** Coprocessor CDC: structural check and simulation with asynchronous clocks.
 - **G9.** Measure and close code and functional coverage per block, with regression merge in IMC.
@@ -132,7 +133,7 @@ Show, with measurable evidence, that each block implements its specification (de
 | Metric | Target |
 |--------|--------|
 | Plan features ([Table 5](#tab-features)) with an associated, passing test | 100 % |
-| riscv-arch-test (RV32I, Zicsr) via RISCOF | 100 % of signatures equal to Spike's |
+| riscv-arch-test (ACT4: RV32I, Zicsr, Sm 1.12) | 100 % of self-checking signatures matching Sail |
 | Spike co-simulation mismatches in the core random regression (≥ 10 seeds) | 0 |
 | Coprocessor mismatches with the model | 0 |
 | `sw/tests` programs on `soc_top`, Spike in lock-step | 100 % passing, 0 mismatches |
@@ -154,21 +155,21 @@ Timing and area (covered by synthesis and STA); power; physical verification; fo
 
 | Block | RTL | Existing verification |
 |-------|-----|-----------------------|
-| Core (`rv32_core`) | complete | Unit TBs; `core_pc` UVM; every `sw/tests` program, random programs and riscv-dv against Spike (trace comparison), with random memory wait states; gate level with SDF. riscv-arch-test prepared, not yet run. |
-| Coprocessor (`coproc_*`) | complete, top with CDC | Unit TBs; UVM environment with the C++ model (T13–T17); gate level with SDF. |
-| DMA (`dma_top`) | complete | Directed TBs (`tb_dma_regs`, `tb_dma_addr_gen`, `tb_dma_top`, `tb_dma_coproc`); full UVM environment ([`verif/uvm/dma`](../../verif/uvm/dma/README.md): 9 tests T19–T23d, 19 covergroups, 49 bound SVAs, `dma.ccf`, IMC merge); gate level with SDF (`dma/gls`); at system level through `top_dma_scoreboard`. |
-| Buses (`bus_top`) | complete: data-port demux, two bridges, 2×2 AXI4 and 1×4 AXI4-Lite crossbars (PULP IP) | Directed and random TBs (`tb_soc_pkg`, `tb_bus_*`), `bus_obi_sva`. |
-| Memories and `prim_` | complete: TCMs, L2 banks, Boot ROM, fetch demux, on generic arrays or OpenRAM macros (`MEM_TECH`) | Directed TBs on both primitives; `fetch_sva`. |
-| Timer, GPIO | complete | Directed TBs (`tb_periph_timer` with a cycle-exact reference, `tb_periph_gpio`). |
-| `soc_top` | integrated and synthesized (`slow` 10 ns, `+0.001 ns`, 0 latches) | [`verif/uvm/top`](../../verif/uvm/top/README.md): 19 tests (T27–T44 incl. T37b), every `sw/tests` program, Spike in lock-step (reset-aware), passive monitors on all internal buses including DMA AXI4, 14 covergroups (321 bins, 100.00% in `top/nightly` 69/69, no `.vRefine`), `soc_top_sva`, external GPIO/reset stimulus (`seq/`), `top.ccf` + IMC merge; gate level with SDF (`top/gls`, 15/15 pass, 0 timing violations). |
+| Core (`rv32_core`) | complete (Priv 1.12 CSRs added in `1380671`) | Unit TBs & `tb_rv32_core_cosim` (`core/unit`, 63 runs incl. Spike trace cosim with waits, CLINT + IRQ generator); [`verif/uvm/core`](../../verif/uvm/core/README.md) (`core/uvm`: **132/132** entries / 215 merged runs — `core_pc` + 127 Spike lock-step DPI-C runs + 84 ACT4 ELFs in 1 IMC DB via `core.ccf`, **99.48% Block**); standalone [`verif/arch-test`](../../verif/arch-test/README.md) (`core/arch`, **84/84 pass** vs. Sail); gate level with SDF (`core/gls`, netlist predates `1380671`). |
+| Coprocessor (`coproc_*`) | complete, top with CDC | Unit TBs (`coproc/unit`, 2 runs); [`verif/uvm/coproc`](../../verif/uvm/coproc/README.md) (`coproc/uvm`, **15/15 pass**, `coproc.ccf`, C++ model, T13–T17, **99.50% Block / 97.67% Functional**); gate level with SDF (`coproc/gls`). |
+| DMA (`dma_top`) | complete | Directed TBs (`dma/unit`, 4 runs: `tb_dma_regs`, `tb_dma_addr_gen`, `tb_dma_top`, `tb_dma_coproc`); full UVM environment ([`verif/uvm/dma`](../../verif/uvm/dma/README.md): `dma/uvm`, **18/18 pass**, 9 tests T19–T23d, 19 covergroups / 322 bins = **100.00% Functional**, **99.72% Block**, 49 bound SVAs, `dma.ccf`); gate level with SDF (`dma/gls`); at system level through `top_dma_scoreboard`. |
+| Buses (`bus_top`) | complete: data-port demux, two bridges, 2×2 AXI4 and 1×4 AXI4-Lite crossbars (PULP IP) | Directed and fixed-seed random TBs (`bus/unit`, 13 runs: `tb_soc_pkg`, `tb_bus_*`), `bus_obi_sva`. |
+| Memories and `prim_` | complete: TCMs, L2 banks, Boot ROM, fetch demux, on generic arrays or OpenRAM macros (`MEM_TECH`) | Directed TBs on both primitives (`mem/unit` 10 runs, `prim/unit` 3 runs); `fetch_sva`. |
+| Timer, GPIO | complete | Directed TBs (`periph/unit`, 6 runs: `tb_periph_timer` with a cycle-exact reference, `tb_periph_gpio`). |
+| `soc_top` | integrated and synthesized (`slow` 10 ns, `+0.001 ns`, 0 latches; netlist predates `1380671`) | [`verif/uvm/top`](../../verif/uvm/top/README.md): 19 tests (T27–T44 incl. T37b), every `sw/tests` program, Spike in lock-step (reset-aware), passive monitors on all internal buses including DMA AXI4, 14 covergroups (321 bins, 100.00% in `top/uvm`, no `.vRefine`), `soc_top_sva`, external GPIO/reset stimulus (`seq/`), `top.ccf` + IMC merge; gate level with SDF (`top/gls`, 15/15 pass, 0 timing violations). |
 
 ### 1.5 Environment and tools
 
-- **Simulation:** Cadence Xcelium (`xrun`), SystemVerilog, SVA and UVM; Verilator for the directed testbenches. Waveforms in SimVision. UVM environments in `verif/uvm/`, directed testbenches in `verif/unit/`, regressions in `verif/regress/<block>/<tier>.list` (`make regress BLOCK=<block> TIER=<tier>`).
-- **Coverage:** Cadence IMC (regression merge, analysis and exclusions).
-- **Core model:** Spike (`--isa=rv32i_zicsr`, M-mode), built without root by `make riscv-tools` on the conda environment of `.venv` (Boost, dtc). Two forms: at block level, the retirement trace of `tb_rv32_core_cosim` against Spike's commit log; at system level, lock-step through DPI-C ([`verif/models/riscv`](../../verif/models/riscv/spike_cosim_pkg.sv), derived from Ibex's). *Changed in v0.3:* the core has no RVFI interface; a retirement monitor rebuilds each commit from the pipeline (WB stage, exception in MEM, interrupt taken).
+- **Simulation:** Cadence Xcelium (`xrun`), SystemVerilog, SVA and UVM; Verilator for directed unit testbenches and standalone `arch-test`. Waveforms in SimVision. UVM environments in `verif/uvm/`, directed testbenches in `verif/unit/`, fixed-seed regression lists in `verif/regress/<block>/<tier>.list` (`make regress BLOCK=<block> [TIER=unit|uvm|gls|arch|smoke] [TAGS=...]`; `BLOCK=` is required, default `TIER=unit`).
+- **Coverage:** Cadence IMC (per-block merge into `build/cov/<sim>/<block>/<tier>/`, reported raw with no `.vRefine` files unless passed manually via `COV_REFINE=`).
+- **Core models:** **Spike** (`--isa=rv32i_zicsr --priv=m`, built without root by `make riscv-tools`) in two forms: (1) post-run retirement-trace comparison (`tb_rv32_core_cosim` in `core/unit`, driven by the simulation-only RVFI tracer [`rv32_rvfi.sv`](../../rtl/core/rv32_rvfi.sv) enabled under `` `define RVFI ``), and (2) live DPI-C lock-step co-simulation ([`verif/models/README.md`](../../verif/models/README.md), [`spike_cosim_pkg.sv`](../../verif/models/riscv/spike_cosim_pkg.sv)) used both at block level (`verif/uvm/core` via RVFI) and at system level (`verif/uvm/top` via `top_retire_if`). **Sail** (`sail_riscv_sim 0.16`, also installed by `make riscv-tools`) generates expected signatures for `riscv-arch-test` ACT4.
 - **Coprocessor and system model:** C++ through DPI-C ([`verif/models/coproc`](../../verif/models/coproc/coproc_model.h)): registers, A and B beats in, C words out (int8×int8→int32 with wrap-around). The scoreboards call it directly; the system tests also compute C from A and B and compare the L2.
-- **Software:** xPack RISC-V GCC (`-march=rv32i_zicsr -mabi=ilp32`, `make riscv-tools`); riscv-arch-test (prepared in `verif/arch-test`, not yet run); riscv-dv (SV/UVM instruction generator that runs on Xcelium); `sw/tests` programs, built for the flat co-simulation memory or for `soc_top` (`PLATFORM=soc`).
+- **Software:** xPack RISC-V GCC 15.2.0 (`-march=rv32i_zicsr -mabi=ilp32`, `make riscv-tools`, which also installs `mise`, `uv`, Ruby/`udb` and `sail_riscv_sim 0.16` into `.venv/riscv/bin`); `riscv-arch-test` ACT4 ([`verif/arch-test`](../../verif/arch-test/README.md), **84/84 pass**); riscv-dv (SV/UVM instruction generator that runs on Xcelium); `sw/tests` programs, built for the flat co-simulation memory or for `soc_top` (`PLATFORM=soc`).
 
 [Figure 2](#fig-env) shows the two block environments with the most logic of their own, and the system one. Agents are written once and reused: the AXI4-Lite agent with the RAL serves the coprocessor, the DMA and, on `soc_top`, the timer, the DMA and the GPIO; the AXI4-Stream agents serve the coprocessor and the DMA streams; the OBI agent serves `verif/uvm/core` (active) and `soc_top` (passive); the AXI4 agent provides an optional active 128-bit subordinate memory model for `verif/uvm/dma` (`UVM_ACTIVE`, with sparse storage, error injection and `RID` beat interleaving) and defaults to `UVM_PASSIVE` on `soc_top` ([Figure 2c](#fig-env), [`verif/uvm/top`](../../verif/uvm/top/README.md)).
 
@@ -211,7 +212,7 @@ Timing and area (covered by synthesis and STA); power; physical verification; fo
 |----|---------|-------------------------------|--------|:----:|
 | CORE-04 | RV32I instructions | All integer instructions with results equal to Spike: arithmetic, logic, shifts (0, 31, upper bits of `rs2` ignored), signed and unsigned comparisons, LUI, AUIPC, FENCE as a no-op. | D, R, M | H |
 | CORE-05 | Loads and stores | LB, LH, LW, LBU, LHU, SB, SH, SW at all allowed offsets; sign extension; byte enables; data replicated across lanes. | D, R, M | H |
-| CORE-06 | Zicsr | CSRRW/S/C and immediate forms; `rs1=x0` or `zimm=0` does not write; an unimplemented CSR or a write to a read-only CSR raises illegal instruction; read-only fields of `misa`, `mtval` and `mip` ignore writes. | D, R, M | H |
+| CORE-06 | Zicsr | CSRRW/S/C and immediate forms; `rs1=x0` or `zimm=0` does not write; unimplemented CSR or write to read-only `0xC00`–`0xFFF` (incl. `mconfigptr`) raises illegal instruction; read-only fields of `misa`, `mtval`, `mip` and Priv 1.12 hardwired-zero CSRs (`mstatush`, `mhpmevent3..31`, `mhpmcounter3..31(h)`) ignore writes. | D, R, M | H |
 | CORE-07 | Illegal instructions | Undefined opcodes, M extension, invalid `funct3`/`funct7`, SYSTEM with `rd` or `rs1` other than 0 raise `mcause` 2. WFI is a no-op. | D, R, M | H |
 | CORE-08 | Register `x0` | Writes ignored, including as the destination of a load and CSR; it is never a forwarding source. | D, R, M | H |
 
@@ -322,7 +323,7 @@ Timing and area (covered by synthesis and STA); power; physical verification; fo
 The plan combines six strategies, from the most controlled to the broadest.
 
 - **E1. Directed tests:** short assembly programs for the core (each exception, each hazard scenario, interrupt at a known position) and directed UVM sequences for the other blocks (access to each register, 8×8 job with K=1, reset in each state).
-- **E2. Compliance:** riscv-arch-test (`rv32ui`) with RISCOF, comparing signatures with Spike. In the core environment, a single memory model serves both ports, so the tests run without adapting the linker scripts; the real Harvard map is verified on `soc_top`.
+- **E2. Compliance:** `riscv-arch-test` ACT4 (`I`, `Zicsr`, `Sm`, `Exceptions`, `InterruptsSm` — 84 self-checking ELFs with expected signatures generated by `sail_riscv_sim` from [`verif/arch-test/sail.json`](../../verif/arch-test/sail.json) and UDB [`rv32-coproc.yaml`](../../verif/arch-test/rv32-coproc.yaml)). Runs on `tb_rv32_core_cosim` (flat 4 MiB RAM + CLINT at `0x0200_0000` + interrupt generator at `0x0C00_0000`) via `make arch-test` / `make regress BLOCK=core TIER=arch` (`SIM=verilator|xrun`, `COV=1`), and is also integrated inside `core/uvm.list` (`ARCH_TEST=1`) for unified IMC coverage; the real Harvard map is verified on `soc_top`.
 - **E3. Random instructions:** riscv-dv with profiles: general, dependency-rich (hazards), branch-rich, CSR and traps, loads and stores with misalignment. Each program runs in co-simulation with Spike; several seeds per profile until coverage closes.
 - **E4. Constrained-random transactions:** UVM sequences with `rand` for matrix dimensions and values (weighted toward extremes), DMA descriptors, `gnt` and `rvalid` latencies, `tvalid` gaps, `tready`-low periods, clock ratio and phase, and interrupt timing.
 - **E5. System programs:** the `sw/tests` programs (the `soc_*` programs for boot, matmul with polling and with interrupt, watchdog, concurrent traffic, faults, timer and GPIO, and every generic program) compiled with `PLATFORM=soc` and loaded on `soc_top` through the backdoor, with A, B and the parameters (`SOC_ARGS`) written by the UVM test: random dimensions, data weighted toward the extremes.
@@ -345,29 +346,34 @@ The plan combines six strategies, from the most controlled to the broadest.
 
 | Covergroup | Main coverpoints / bins |
 |------------|-------------------------|
-| `cg_isa` | each instruction; `rd = rs1`, `rd = x0`; operands at 0, 1, −1, signed minimum and maximum; shift amount at 0 and 31; load/store offset at each byte. |
-| `cg_hazard` | operand source (register file, EX/MEM, MEM/WB, write-through) × operand (`rs1`, `rs2`, store, CSR); load-use; CSR-use; stall avoided by `rs*_ren`. |
-| `cg_branch` | predicted × resolved (taken, not taken); JAL; JALR; simultaneous redirects (trap+EX, EX+ID, trap+ID); ID redirect during stall; immediate with bit 1 set. |
-| `cg_trap` | each `mcause`; interrupt arriving with each stage occupied; interrupt during freeze; with pending access; MRET with pending interrupt. |
-| `cg_obi`, `cg_obi_l2_lanes` | `gnt` wait (`0`, `2` uncontended L2 write, `>=3` DMA-contended L2 write); `rvalid` wait (`1, 2–4, >=5`); `we × err` (load/store faults); all 7 legal `be` patterns; L2 128-bit lane (`0..3`) × access size (`1, 2, 4`) × `we` (`top_obi_coverage`). |
-| `cg_csr` | each CSR × operation (W, S, C) × form (register, immediate) × zero source (core level). |
+| `cg_instr` (core) | Every RV32I + Zicsr instruction retired (48 bins incl. `ECALL`/`EBREAK` sampled on trap; `core_coverage`). |
+| `cg_hazard` (core) | Producer kind (`ALU, load, CSR, link`) × consumer kind (`ALU, branch, JALR, load/store addr, store data, CSR`) × distance (`1, 2, 3`) (`core_coverage`). |
+| `cg_branch` (core) | Each of the 6 conditional branches (`BEQ/BNE/BLT/BGE/BLTU/BGEU`) × taken / not taken (`core_coverage`). |
+| `cg_trap` (core) | Each trap category (`ECALL, EBREAK, illegal, fetch fault, load fault, store fault, misaligned`; `core_coverage`). |
+| `cg_csr` (core) | All 22 implemented CSR bins (incl. Priv 1.12 `mstatush`, `mconfigptr`, `mhpmevent`, `mhpmcounter(h)`) × all 6 CSR ops (`CSRRW/S/C[I]`, ignoring `CSRRW[I]` on read-only CSRs; `core_coverage`). |
+| `cg_obi` (core), `cg_obi` & `cg_obi_l2_lanes` (SoC) | Core (`core_coverage`): `we`, size (`B/H/W`), offset, `gnt` wait (`0, 1, 2–3, >=4`), `rsp` wait (`0, 1, 2–3, >=4`), `err` and crosses. SoC (`top_obi_coverage`): `gnt` wait (`0, 2, >=3`), `rvalid` wait (`1, 2–4, >=5`), `we × err`, all 7 legal `be` patterns, and L2 128-bit lane (`0..3`) × size (`1, 2, 4`) × `we`. |
 | `cg_cop_cfg` | M/8 and N/8 (`1, 2–4, >=5`); K (`1, 2–7, 8–64, 65–65534, 65535`); shape (`Single, Row, Column, Grid`); `M/8 × N/8` grid (`coproc_coverage`, `per_instance=1`). |
 | `cg_cop_flow` | gap on A, on B, on both; `c_tready` stalls; clock ratio (`faster, equal, slower`); register access while `BUSY`; early A/B beats before `START`; back-to-back consecutive jobs (`coproc_coverage`, `per_instance=1`). |
 | `cg_dma_*` (block, 19 groups, 322 bins) | `cg_dma_regs` (3 ch × 8 regs × R/W, 12 `WSTRB` masks, unaligned `addr[1:0]`), `cg_dma_slverr` (R/W × `ch=3`/upper), `cg_dma_busy_wr` (3 ch × 7 regs + ignored `START`), `cg_dma_w1c`, `cg_dma_w1c_race` (same-cycle `DONE`/`ERR` vs W1C), `cg_dma_cfg` (3D counts, `LEN`, odd 8 B, `STRIDE1` relation, `STRIDE2`, unaligned `addr[3:0]`, 4 KiB, concurrency, `IRQ_EN`), `cg_dma_axi` (burst len, `OKAY`/`SLVERR`/`DECERR`, 4 KiB splits & remainder), `cg_dma_rd_err_pos` (single/first/mid/last/all), `cg_dma_arb`, `cg_dma_r_interleave`, `cg_dma_stream_ab`, `cg_dma_stream_c`, `cg_dma_fifo` (empty/partial/full & idle/push/pop/pushpop), `cg_dma_odd_pop`, `cg_dma_irq_ctrl`, `cg_dma_irq_events` (multi-ch & dynamic `IRQ_EN` toggle), `cg_dma_lifecycle` (back-to-back & `ch × {SLVERR, DECERR}` recovery), `cg_dma_reset` (every active FSM state), `cg_dma_matmul` (`dma_coverage`). |
 | `cg_dma_cfg`, `cg_dma_axi`, `cg_dma_ctrl`, `cg_dma_misc`, `cg_dma_slverr` (SoC) | channel (`0..2`), `CNT1`/`CNT2` (`0, 1, 2–4, >=5`), `STRIDE1`/`STRIDE2` (`0, >0`), `LEN` (`0, 1–64, 65–256, 257–1024, >1024`), 4 KiB crossing & burst splits, burst length (`1, 2–8, 9–15, 16`), simultaneous channels, `ch × DECERR`, `ch × IRQ_EN × {DONE, ERR}`, `BUSY` write attempts, DMA register `SLVERR`, Core×DMA bank overlap (`top_dma_scoreboard`). |
 | `cg_bus` | core target (`D-TCM, L2, Timer, DMA, Coproc, GPIO, DECERR, Unmapped`) × `we` and × size (`1, 2, 4`); response (`OKAY, err`) per target; consecutive target transitions (`dtcm<->l2`, `dtcm<->periph`, `l2<->periph`, `periph<->periph`) (`top_route_scoreboard`). |
-| `cg_irq` | line taken (`timer, external`); both pending (`MEI > MTI`); cycles from pending to taken (`0–1, 2–4, >=5`); held back by an access in flight (`blocked`); line raised while masked (per source); `MRET` immediate re-entry (`top_irq_monitor`). |
+| `cg_irq` (core & SoC) | Core (`core_coverage`): line taken (`timer, external, both`) and interrupted instruction kind. SoC (`top_irq_monitor`): line taken, both pending (`MEI > MTI`), pending-to-taken cycles (`0–1, 2–4, >=5`), blocked by access in flight, masked rises per source, and `MRET` immediate re-entry. |
 | `cg_gpio`, `cg_gpio_strb` | `GPIO_OUT`/`GPIO_IN` R/W, `SLVERR` on `GPIO_IN` write and bad offsets, all 7 legal `WSTRB` patterns, loopback vs external stimulus (`top_gpio_monitor`). |
 | `cg_sys` | each `soc_*` program + generic programs; polling vs interrupt; watchdog fired; concurrent Core×DMA L2 traffic; jobs per run (`0, 1, >=2`); DMA error triggered; mid-run reset recovered; external GPIO stimulus; multi-dimension back-to-back; simultaneous IRQs; clock ratio profile (`<=0.35`, `fast`, `equal`, `slow`, `>=2.50`) (`top_coverage`). |
 
-Code coverage (block, branch, expression, FSM and toggle) is configured via [`verif/uvm/top/top.ccf`](../../verif/uvm/top/top.ccf) and merged in IMC by [`scripts/sim/cov_merge.py`](../../scripts/sim/cov_merge.py) (`make regress BLOCK=top TIER=nightly COV=1`). Key coverage configuration rules and justified exclusions:
+Code coverage (block, branch, expression, FSM and toggle) is configured via block/system `.ccf` files ([`core.ccf`](../../verif/uvm/core/core.ccf), [`coproc.ccf`](../../verif/uvm/coproc/coproc.ccf), [`dma.ccf`](../../verif/uvm/dma/dma.ccf), [`top.ccf`](../../verif/uvm/top/top.ccf)) and merged in IMC by [`scripts/sim/cov_merge.py`](../../scripts/sim/cov_merge.py) into `build/cov/<sim>/<block>/<tier>/` (`make regress BLOCK=<block> TIER=<tier> COV=1`, `make arch-test COV=1`). Key coverage configuration rules and justified exclusions:
 
 - **In-house RTL focus:** code coverage is enabled strictly on the project's RTL modules (`soc_top`, `rv32_*`, `coproc_*`, `dma_*`, `bus_*`, `mem_*`, `periph_*`, `prim_*`).
 - **Parameterized RTL modules:** `set_parameterized_module_coverage -all_parameters` is enabled so type-parameterized modules (`dma_top`, `dma_regs`, `periph_timer`, `periph_gpio`) are scored rather than skipped by Xcelium's default.
-- **Justified exclusions:** third-party PULP IP (`vendor/axi`, `vendor/common_cells`), testbench modules/interfaces and bound SVA modules are excluded from code coverage (`-betf`) per [Section 1.3.3](#133-out-of-scope-non-functional-requirements); assertion scoring (`-s`) is enabled on all in-house RTL, bound SVAs and UVM bus interfaces (while `vendor/` assertions remain active as runtime checkers). No `.vRefine` exclusion files are used for `dma` or `top`; raw IMC metrics are reported directly, with structurally unreachable assertion items documented in the block summaries below.
-- **IMC outputs:** each merge generates `merged/`, `summary.txt`, `dut_summary.txt` (cumulative summary of `tb_top.dut` or `tb_dma.dut`, their submodules and `uvm_test_top.env`), `functional.txt`, `uncovered.txt`, `assertions.txt` and `html/`.
-- **Measured `dma/nightly` result (`COV=1`, 17/17 pass, no `.vRefine`, v0.5):** `tb_dma.dut` achieves **99.72% Block** (361/362; the sole uncovered item is the unreachable `default: rd_data = '0;` in `dma_regs.sv:195`), **99.67% Branch** (303/304), **100.00% Expression** (50/50), **100.00% FSM** (71/71), **82.47% Toggle** (4621/5603; 90.5–92.8% on `dma_top`/`dma_regs`/`dma_rd_ch`/`dma_wr_ch`), **100.00% DMA SVA Assertion** (49/49; `tb_dma` total 67/70 = 95.71%, with the 3 uncovered items being structurally unreachable bus-interface holds `axil.ar_hold`, `axi.r_hold`, `axi.b_hold`, 0 failures), and **100.00% Functional** (322/322 bins across 19 covergroups, 0 exclusions). Pre-fix `dma/smoke` caught 3 real RTL bugs subsequently resolved in v0.5: (1) `dma_regs.sv:115` `start_acc` priority over `ch_done_i`/`ch_err_i` hanging `BUSY` on zero-length starts, (2) `dma_rd_ch.sv:110` dropping `tvalid_o` under `tready_i=0` on `RdWaitR → RdErrDone`, and (3) `dma_wr_ch.sv:111` consuming excess C-stream beats past transfer length during `WrWaitB`.
-- **Measured `top/nightly` result (`COV=1`, 69/69 pass, no `.vRefine`, v0.6):** `tb_top.dut` achieves **98.21% Block** (1923/1958; `u_itcm` is 21/30 because its write path is tied off as read-only), **98.18% Branch** (1456/1483), **98.71% Expression** (229/232), **95.24% FSM** (80/84; `u_coproc` 13/13 = 100.00%, `u_dma` 67/71 = 94.37% — the 4 uncovered DMA FSM transitions in `soc_top`, 1 each in `u_ch_a`/`u_ch_b` and 2 in `u_ch_c`, are all verified at block level in `dma/nightly` at 71/71 = 100.00%), **86.74% Toggle** (30607/35285; `gen_l2[0]` 89.46%, `gen_l2[1]` 89.55%, `u_coproc` 97.85%, `u_dtcm` 99.01%), **94.00% DUT Assertion** (`47/50` in `tb_top.dut` incl. `u_dma` `7/7`; `102/132` = `77.27%` in `tb_top`; `109/142` = `76.76%` merged with `tb_bus_dma_coproc`, **0 failures** — the 33 uncovered items are structurally unreachable checks: read-only `u_itcm.u_ram.known_be`, 0-wait D-TCM grant holds, single-outstanding/spill-register bus holds and `l2_axi[*]::b_hold`), and **100.00% Functional** (**321/321 covergroup bins**, 14/14 covergroups at 100%, 0 exclusions, 0 uncovered — including all 3 `cg_dma_cfg::{cp_len,cp_cnt1,cp_cnt2}::zero` bins and the explicit `ProgDmaZeroLen` bin).
+- **Justified exclusions:** third-party PULP IP (`vendor/axi`, `vendor/common_cells`), simulation-only tracer `rv32_rvfi`, testbench modules/interfaces and bound SVA modules are excluded from code coverage (`-betf`) per [Section 1.3.3](#133-out-of-scope-non-functional-requirements); assertion scoring (`-s`) is enabled on all in-house RTL, bound SVAs and UVM bus interfaces (while `vendor/` assertions remain active as runtime checkers). No `.vRefine` exclusion files are used for `core`, `coproc`, `dma` or `top`; raw IMC metrics are reported directly, with structurally unreachable items documented in the block summaries below.
+- **IMC outputs:** each merge writes `merged/`, `summary.txt`, `dut_summary.txt` (cumulative summary of `tb_top.dut`, `tb_dma.dut`, `tb_coproc.dut`, `tb_core.dut` or `tb_rv32_core_cosim.dut`, their submodules and `uvm_test_top.env`), `functional.txt`, `uncovered.txt`, `assertions.txt` and `html/` under `build/cov/<sim>/<block>/<tier>/`. All regression `.list` files enforce fixed integer seeds (no `SEED=random`).
+- **Measured `core` result (`COV=1`, no `.vRefine`, v0.7):**
+  - `core/arch` (`SIM=xrun COV=1`, **84/84 pass**, 536 365 retired insns): `tb_rv32_core_cosim.dut` achieves **97.38% Block** (372/382), **96.73% Branch** (296/306), **99.27% Expression** (136/137), **89.28% Toggle** (5138/5755), with `u_csr` (67/67) and `u_alu` (20/20) at **100.00%** (only the 8 zero-wait `freeze_i` blocks plus 2 defensive `default: ;` arms remain).
+  - `core/uvm` (`COV=1`, `UVM=core` **127/127 pass** alone, after fixing soft-constraint overrides in `obi_seq_lib.svh` and `irq_seq_lib.svh`): `tb_core.dut` achieves **98.43% Block** (376/382), **98.04% Branch** (300/306), **99.27% Expression** (136/137), **86.85% Toggle** (4998/5755), **100.00% Assertion** (`7/7`: `obi_if_i` 6/6, `rvfi_if_i` 1/1, 0 failures), and **79.53% Functional** (307/386 bins, avg **96.24%**: `cg_branch` 20/20, `cg_trap` 7/7, `cg_irq` 10/10, `cg_obi` 53/53 all at 100%; `cg_instr` 47/48 missing only `I_WFI`, `cg_hazard` 79/98, `cg_csr` 91/150 with `cp_addr` 20/22 missing `mip` and `marchid` — all 5 Priv 1.12 CSR bins at 100%).
+  - **Unified `core/uvm` IMC DB (`core_pc` + `UVM=core` + integrated `ARCH_TEST=1`, `tb_rv32_core_cosim.dut` → `tb_core.dut`):** **99.48% Block** (380/382), **99.35% Branch** (304/306), **100.00% Expression** (137/137), **90.30% Toggle** (5197/5755). The sole 2 uncovered blocks/branches are defensive `default: ;` arms on exhaustive 8-of-8 3-bit `funct3` cases (`rv32_decoder.sv:126,144`).
+- **Measured `coproc/uvm` result (`COV=1`, 15/15 pass, fixed seeds, no `.vRefine`, v0.7):** `tb_coproc.dut` achieves **99.50% Block** (998/1003; `u_regs` 58/58 = 100.00%, `u_core` 937/942 = 99.47%), **99.60% Branch** (742/745), **100.00% Expression** (15/15), **100.00% FSM** (13/13), **98.67% Toggle** (16064/16280), **100.00% DUT Assertion** (2/2, 0 failures), and **97.67% Functional** (42/43 bins across `cg_cop_cfg` and `cg_cop_flow`).
+- **Measured `dma/uvm` result (`COV=1`, 18/18 pass, fixed seeds, no `.vRefine`, v0.5 / re-verified v0.7):** `tb_dma.dut` achieves **99.72% Block** (361/362; the sole uncovered item is the unreachable `default: rd_data = '0;` in `dma_regs.sv:195`), **99.67% Branch** (303/304), **100.00% Expression** (50/50), **100.00% FSM** (71/71), **82.47% Toggle** (4621/5603; 90.5–92.8% on `dma_top`/`dma_regs`/`dma_rd_ch`/`dma_wr_ch`), **100.00% DMA SVA Assertion** (49/49; `tb_dma` total 67/70 = 95.71%, with the 3 uncovered items being structurally unreachable bus-interface holds `axil.ar_hold`, `axi.r_hold`, `axi.b_hold`, 0 failures), and **100.00% Functional** (322/322 bins across 19 covergroups, 0 exclusions). Pre-fix `dma/smoke` caught 3 real RTL bugs subsequently resolved in v0.5: (1) `dma_regs.sv:115` `start_acc` priority over `ch_done_i`/`ch_err_i` hanging `BUSY` on zero-length starts, (2) `dma_rd_ch.sv:110` dropping `tvalid_o` under `tready_i=0` on `RdWaitR → RdErrDone`, and (3) `dma_wr_ch.sv:111` consuming excess C-stream beats past transfer length during `WrWaitB`.
+- **Measured `top/uvm` result (`COV=1`, 69/69 pass incl. `tb_bus_dma_coproc`, no `.vRefine`, v0.6):** `tb_top.dut` achieves **98.21% Block** (1923/1958; `u_itcm` is 21/30 because its write path is tied off as read-only), **98.18% Branch** (1456/1483), **98.71% Expression** (229/232), **95.24% FSM** (80/84; `u_coproc` 13/13 = 100.00%, `u_dma` 67/71 = 94.37% — the 4 uncovered DMA FSM transitions in `soc_top`, 1 each in `u_ch_a`/`u_ch_b` and 2 in `u_ch_c`, are all verified at block level in `dma/uvm` at 71/71 = 100.00%), **86.74% Toggle** (30607/35285; `gen_l2[0]` 89.46%, `gen_l2[1]` 89.55%, `u_coproc` 97.85%, `u_dtcm` 99.01%), **94.00% DUT Assertion** (`47/50` in `tb_top.dut` incl. `u_dma` `7/7`; `102/132` = `77.27%` in `tb_top`; `109/142` = `76.76%` merged with `tb_bus_dma_coproc`, **0 failures** — the 33 uncovered items are structurally unreachable checks: read-only `u_itcm.u_ram.known_be`, 0-wait D-TCM grant holds, single-outstanding/spill-register bus holds and `l2_axi[*]::b_hold`), and **100.00% Functional** (**321/321 covergroup bins**, 14/14 covergroups at 100%, 0 exclusions, 0 uncovered — including all 3 `cg_dma_cfg::{cp_len,cp_cnt1,cp_cnt2}::zero` bins and the explicit `ProgDmaZeroLen` bin).
 - **Measured `soc_top` synthesis, STA and `top/gls` (`CORNER=slow`, 10 ns, v0.6):** Genus synthesis closes timing with **+0.001 ns slack** (`1 722 972.6 µm²`, `1 494 384.1 µm²` in 16 OpenRAM macros, `62 600` cells, `17 437` flip-flops, `352` clock gates, **0 latches**; `check_design` clean); `make sta` confirms **+0.001 ns slack / 0.000 ns TNS** (only OpenRAM's analytical `0.8 fF` `max_capacitance` on `u_macro/dout0[*]`). Adding an IEEE 1364 `specify` block (`DELAY = 0`) to `sram_sp_2048x32_m8.v` enables clean SDF back-annotation (0 `SDFNSB` warnings), and `make regress BLOCK=top TIER=gls JOBS=4` passes **15/15 runs** (8 zero-delay + 7 `SDF=1` at 10 ns, incl. `soc_dma_zero_len_test`, `soc_dma_err_test` and `soc_dma_3d_test`) with **0 SDF timing violations**.
 
 ### 2.4 Summary of planned tests
@@ -378,70 +384,70 @@ Code coverage (block, branch, expression, FSM and toggle) is configured via [`ve
 | Test | Name | Stimulus | Features covered | Where (regression) |
 |------|------|----------|------------------|--------------------|
 | **Unit** | | | | |
-| T01 | `core_units` | E1 | existing `tb_rv32_*` testbenches and `core_pc` UVM | `core/smoke` |
-| T02 | `coproc_units` | E1, E4 | `coproc_mac`, `coproc_pe`, `coproc_skew`, `coproc_pe_array`; basis for COP-03, COP-04 | `tb_coproc_pe_array`, `coproc/smoke` |
+| T01 | `core_units` | E1 | existing `tb_rv32_*` testbenches and `core_pc` UVM | `core/unit` (`# [tb]`), `core/uvm` (`# [pc]`) |
+| T02 | `coproc_units` | E1, E4 | `coproc_mac`, `coproc_pe`, `coproc_skew`, `coproc_pe_array`; basis for COP-03, COP-04 | `tb_coproc_pe_array`, `coproc/unit` |
 | **Core** | | | | |
-| T03 | `core_smoke` | E1 | CORE-01, CORE-04 | `tb_rv32_core`, `core/smoke` |
-| T04 | `core_riscv_tests` | E2 | CORE-04 to CORE-08, CORE-18 | the `sw/tests` programs against Spike, `core/cosim` |
-| T05 | `core_arch_test` | E2 | CORE-04 to CORE-07, CORE-18, CORE-22 | `verif/arch-test`: prepared, not yet run |
-| T06 | `core_rand_isa` | E3 | CORE-04, CORE-05, CORE-08, CORE-09, CORE-11 | `SW=random<seed>`, `SW=rdv-*`: `core/cosim`, `core/riscv_dv` |
-| T07 | `core_rand_pipeline` | E3, E4 | CORE-09 to CORE-13, CORE-15 | programs with random wait states, `core/cosim`; `core_pc` UVM |
-| T08 | `core_traps` | E1, E6 | CORE-03, CORE-07, CORE-16 to CORE-19 | `trap` against Spike (`core/cosim`); `soc_faults_test` |
-| T09 | `core_irq` | E1, E4 | CORE-20 to CORE-22 | on the SoC, in lock-step: `soc_timer_test`, `soc_matmul_irq_test` (`tb_rv32_core_cosim` has no interrupt sources) |
-| T10 | `core_csr_counters` | E1 | CORE-06, CORE-23 | `csr` against Spike, `core/cosim` |
-| T11 | `core_obi_stress` | E4, E6 | CORE-02, CORE-13, CORE-15, CORE-17 | programs with random wait states, `core/cosim` |
+| T03 | `core_smoke` | E1 | CORE-01, CORE-04 | `tb_rv32_core`, `core/unit` (`@smoke`) |
+| T04 | `core_riscv_tests` | E2 | CORE-04 to CORE-08, CORE-18 | the `sw/tests` programs against Spike (`core/unit` `# [cosim]`, `core/uvm` `# [sw]`) |
+| T05 | `core_arch_test` | E2 | CORE-04 to CORE-07, CORE-18, CORE-22 | `core/arch` (`make arch-test`) and integrated in `core/uvm` (`# [arch]`): **84/84 pass** |
+| T06 | `core_rand_isa` | E3 | CORE-04, CORE-05, CORE-08, CORE-09, CORE-11 | `SW=random<seed>` (`core/unit`, `core/uvm`), `SW=rdv-*` (`core/uvm` `# [rdv]`) |
+| T07 | `core_rand_pipeline` | E3, E4 | CORE-09 to CORE-13, CORE-15 | wait states in `core/unit` (`# [waits]`) and `core/uvm` (`core_stall_test`, `core_pc`) |
+| T08 | `core_traps` | E1, E6 | CORE-03, CORE-07, CORE-16 to CORE-19 | `trap` (`core/unit`, `core/uvm`), `core_buserr_test`, ACT4 `Exceptions`/`Sm`, `soc_faults_test` |
+| T09 | `core_irq` | E1, E4 | CORE-20 to CORE-22 | `core/uvm` (`core_irq_test`, `core_rand_test`), ACT4 `InterruptsSm` (CLINT + IRQ gen in `tb_rv32_core_cosim`), `soc_timer_test`, `soc_matmul_irq_test` |
+| T10 | `core_csr_counters` | E1 | CORE-06, CORE-23 | `csr` (`core/unit`, `core/uvm`, incl. Priv 1.12 CSRs), ACT4 `Zicsr`/`Sm` |
+| T11 | `core_obi_stress` | E4, E6 | CORE-02, CORE-13, CORE-15, CORE-17 | wait states (`core/unit`) and `core/uvm` (`core_stall_test`, `core_buserr_test`, `core_rand_test`) |
 | T12 | `core_perf` | E1 | CORE-14 | pending |
 | **Coprocessor** | | | | |
-| T13 | `cop_regs` | E1, E4 | COP-01, COP-02 | `coproc_regs_test`, `coproc/smoke` |
-| T14 | `cop_matmul_directed` | E1 | COP-03 to COP-05 | `coproc_matmul_directed_test`, `coproc/smoke`, `coproc/nightly` (`+BIG_K`) |
-| T15 | `cop_matmul_rand` | E4 | COP-03, COP-06, COP-07 | `coproc_matmul_rand_test`, `coproc/nightly` |
-| T16 | `cop_cdc` | E4 | COP-08 | `coproc_cdc_test`, `coproc/nightly` |
-| T17 | `cop_reset_negative` | E6 | COP-09, COP-10 | `coproc_reset_test` (COP-10 waits for point P1) |
+| T13 | `cop_regs` | E1, E4 | COP-01, COP-02 | `coproc_regs_test`, `coproc/uvm` |
+| T14 | `cop_matmul_directed` | E1 | COP-03 to COP-05 | `coproc_matmul_directed_test`, `coproc/uvm` (incl. `+BIG_K`) |
+| T15 | `cop_matmul_rand` | E4 | COP-03, COP-06, COP-07 | `coproc_matmul_rand_test`, `coproc/uvm` |
+| T16 | `cop_cdc` | E4 | COP-08 | `coproc_cdc_test`, `coproc/uvm` |
+| T17 | `cop_reset_negative` | E6 | COP-09, COP-10 | `coproc_reset_test`, `coproc/uvm` (COP-10 waits for point P1) |
 | T18 | `cop_perf` | E1 | COP-11 | pending; on the SoC `soc_matmul` reports the cycles of each job |
 | **DMA** (`verif/uvm/dma` & `verif/unit/dma`) | | | | |
-| T19 | `dma_regs` | E1, E4 | DMA-01, DMA-06 | `dma_regs_test`, `tb_dma_regs` (`dma/smoke`, `dma/nightly`, `dma/gls`) |
-| T19b | `dma_zero_len` | E1, E6 | DMA-08, DMA-01, DMA-06 | `dma_zero_len_test` (`dma/smoke`, `dma/nightly`, `dma/gls`) |
-| T20 | `dma_addr_bursts` | E1, E4 | DMA-02, DMA-03 | `dma_addr_4k_test`, `tb_dma_addr_gen`, `tb_dma_top` (`dma/smoke`, `dma/nightly`, `dma/gls`) |
-| T21 | `dma_streams` | E1, E4 | DMA-04, DMA-08, DMA-10 | `dma_streams_test`, `tb_dma_top` (`dma/smoke`, `dma/nightly`, `dma/gls`) |
-| T21b | `dma_arb_concurrent` | E1, E4 | DMA-03, DMA-06, DMA-10 | `dma_arb_concurrent_test` (`dma/smoke`, `dma/nightly`) |
-| T22 | `dma_errors` | E6 | DMA-05, DMA-06 | `dma_err_test`, `tb_dma_top`, `tb_bus_dma_coproc` (`dma/smoke`, `dma/nightly`, `dma/gls`) |
-| T23 | `dma_coproc_pair` | E4 | DMA-07, COP-03 (DMA and coprocessor together) | `tb_dma_coproc` (`dma/smoke`), `tb_bus_dma_coproc` (`top/nightly`) |
-| T23b | `dma_matmul_pattern` | E1 | DMA-07, DMA-08 | `dma_matmul_pattern_test` (`dma/smoke`, `dma/nightly`, `dma/gls`) |
-| T23c | `dma_rand` | E4, E6 | DMA-01 to DMA-10 | `dma_rand_test` (`+JOBS`, `+RAND_ZERO=1`; `dma/smoke`, `dma/nightly`, `dma/gls`) |
-| T23d | `dma_reset` | E1, E6 | DMA-09 | `dma_reset_test` (`dma/smoke`, `dma/nightly`) |
+| T19 | `dma_regs` | E1, E4 | DMA-01, DMA-06 | `dma_regs_test` (`dma/uvm`, `dma/gls`), `tb_dma_regs` (`dma/unit`) |
+| T19b | `dma_zero_len` | E1, E6 | DMA-08, DMA-01, DMA-06 | `dma_zero_len_test` (`dma/uvm`, `dma/gls`) |
+| T20 | `dma_addr_bursts` | E1, E4 | DMA-02, DMA-03 | `dma_addr_4k_test` (`dma/uvm`, `dma/gls`), `tb_dma_addr_gen`, `tb_dma_top` (`dma/unit`) |
+| T21 | `dma_streams` | E1, E4 | DMA-04, DMA-08, DMA-10 | `dma_streams_test` (`dma/uvm`, `dma/gls`), `tb_dma_top` (`dma/unit`) |
+| T21b | `dma_arb_concurrent` | E1, E4 | DMA-03, DMA-06, DMA-10 | `dma_arb_concurrent_test` (`dma/uvm`) |
+| T22 | `dma_errors` | E6 | DMA-05, DMA-06 | `dma_err_test` (`dma/uvm`, `dma/gls`), `tb_dma_top` (`dma/unit`), `tb_bus_dma_coproc` (`top/unit`) |
+| T23 | `dma_coproc_pair` | E4 | DMA-07, COP-03 (DMA and coprocessor together) | `tb_dma_coproc` (`dma/unit`), `tb_bus_dma_coproc` (`top/unit`) |
+| T23b | `dma_matmul_pattern` | E1 | DMA-07, DMA-08 | `dma_matmul_pattern_test` (`dma/uvm`, `dma/gls`) |
+| T23c | `dma_rand` | E4, E6 | DMA-01 to DMA-10 | `dma_rand_test` (`+JOBS`, `+RAND_ZERO=1`; `dma/uvm`, `dma/gls`) |
+| T23d | `dma_reset` | E1, E6 | DMA-09 | `dma_reset_test` (`dma/uvm`) |
 | **Buses and peripherals** | | | | |
-| T24 | `bus_decode_bridges` | E1, E6 | BUS-01 to BUS-03, BUS-06 | `tb_soc_pkg`, `tb_bus_obi2axi`, `tb_bus_top`, `tb_mem_*` (`bus/*`, `mem/*`); `soc_faults_test` |
-| T25 | `bus_xbar_rand` | E4 | BUS-04 | `tb_bus_axi_xbar`, `bus/nightly` |
-| T26 | `timer` | E1 | TMR-01, TMR-02 | `tb_periph_timer`, `periph/*`; `soc_timer_test` |
-| T26b | `gpio` | E1 | GPIO-01 to GPIO-03 | `tb_periph_gpio`, `periph/*`; `soc_gpio_test` |
+| T24 | `bus_decode_bridges` | E1, E6 | BUS-01 to BUS-03, BUS-06 | `tb_soc_pkg`, `tb_bus_obi2axi`, `tb_bus_top`, `tb_mem_*` (`bus/unit`, `mem/unit`); `soc_faults_test` |
+| T25 | `bus_xbar_rand` | E4 | BUS-04 | `tb_bus_axi_xbar`, `bus/unit` |
+| T26 | `timer` | E1 | TMR-01, TMR-02 | `tb_periph_timer`, `periph/unit`; `soc_timer_test` |
+| T26b | `gpio` | E1 | GPIO-01 to GPIO-03 | `tb_periph_gpio`, `periph/unit`; `soc_gpio_test` |
 | **System** (`verif/uvm/top`) | | | | |
-| T27 | `soc_boot` | E5 | SYS-01, BUS-05, SYS-08 | `soc_boot_test` (and `+BOOT_TRAP`), `top/smoke` |
-| T28 | `soc_matmul_poll` | E5 | SYS-02 | `soc_matmul_poll_test`, `top/smoke`, `top/nightly` |
-| T29 | `soc_matmul_irq` | E5 | SYS-03, DMA-06, CORE-20 | `soc_matmul_irq_test`, `top/smoke`, `top/nightly` |
-| T30 | `soc_watchdog` | E5, E6 | SYS-04, TMR-02 | `soc_watchdog_test`, `top/smoke`, `top/nightly` |
-| T31 | `soc_concurrent` | E5, E4 | SYS-05, BUS-04 | `soc_concurrent_test`, `top/smoke`, `top/nightly` |
-| T32 | `soc_cosim` | E5 | SYS-06, G7 | `soc_cosim_test` over every `sw/tests` program, `top/nightly`; the lock-step also runs in every other system test |
+| T27 | `soc_boot` | E5 | SYS-01, BUS-05, SYS-08 | `soc_boot_test` (and `+BOOT_TRAP`), `top/uvm`, `top/gls` |
+| T28 | `soc_matmul_poll` | E5 | SYS-02 | `soc_matmul_poll_test`, `top/uvm`, `top/gls` |
+| T29 | `soc_matmul_irq` | E5 | SYS-03, DMA-06, CORE-20 | `soc_matmul_irq_test`, `top/uvm`, `top/gls` |
+| T30 | `soc_watchdog` | E5, E6 | SYS-04, TMR-02 | `soc_watchdog_test`, `top/uvm` |
+| T31 | `soc_concurrent` | E5, E4 | SYS-05, BUS-04 | `soc_concurrent_test`, `top/uvm` |
+| T32 | `soc_cosim` | E5 | SYS-06, G7 | `soc_cosim_test` over every `sw/tests` program, `top/uvm` (`# [cosim]`); lock-step also runs in every system test |
 | T33 | `netlist_gls` | — | SYS-07 | `top/gls`, `core/gls`, `coproc/gls`, `dma/gls`; STA in `syn/` |
-| T34 | `soc_faults` | E5, E6 | BUS-01, BUS-03, CORE-17, CORE-18 | `soc_faults_test`, `top/smoke` |
-| T35 | `soc_timer`, `soc_gpio` | E5 | TMR-01, TMR-02, CORE-20, GPIO-01 to GPIO-03 | `soc_timer_test`, `soc_gpio_test`, `top/smoke`, `top/nightly` |
-| T36 | `soc_dma_err` | E5, E6 | SYS-09, DMA-05, DMA-06 | `soc_dma_err_test`, `top/smoke`, `top/nightly`, `top/gls` |
-| T37 | `soc_dma_3d` | E5, E6 | SYS-13, DMA-01 to DMA-03, DMA-06 | `soc_dma_3d_test`, `top/smoke`, `top/nightly`, `top/gls` |
-| T37b | `soc_dma_zero_len` | E5, E6 | SYS-13, DMA-01, DMA-02, DMA-08 | `soc_dma_zero_len_test`, `top/smoke`, `top/nightly`, `top/gls` *(fixed in v0.5 via `rtl/dma/dma_regs.sv:115`)* |
-| T38 | `soc_bus_stress` | E5, E6 | SYS-13, BUS-01 to BUS-03, COP-01 | `soc_bus_stress_test`, `top/smoke`, `top/nightly` |
-| T39 | `soc_irq_stress` | E5 | SYS-11, CORE-20 to CORE-22, TMR-02, DMA-06 | `soc_irq_stress_test`, `top/smoke`, `top/nightly` |
-| T40 | `soc_cop_stress` | E5, E4 | SYS-12, COP-02 to COP-08 | `soc_cop_stress_test` (`+ACC_PERIOD=2.5/10/40`, `+BIG_K`), `top/smoke`, `top/nightly` |
-| T41 | `soc_reset` | E5, E6 | SYS-10, COP-09, CORE-01 | `soc_reset_test` (`+RST_DELAY`), `top/smoke`, `top/nightly`, `top/gls` |
-| T42 | `soc_gpio_ext` | E5, E4 | SYS-14, GPIO-01, GPIO-02 | `soc_gpio_ext_test` (`top_gpio_ext_stim`), `top/smoke`, `top/nightly`, `top/gls` |
-| T43 | `soc_openram45` | E5 | SYS-15, BUS-06 | `soc_boot_test`, `soc_matmul_irq_test`, `soc_dma_3d_test` with `MEM_TECH=openram45`, `top/nightly` |
-| T44 | `soc_l2_bank_stress` | E5, E4 | SYS-13, BUS-04 | `soc_l2_bank_stress_test` (cross-bank DMA split reads A∈Bank0/B∈Bank1 & mirror, all-in-Bank0 and all-in-Bank1 R/W collisions), `top/smoke`, `top/nightly` |
+| T34 | `soc_faults` | E5, E6 | BUS-01, BUS-03, CORE-17, CORE-18 | `soc_faults_test`, `top/uvm` |
+| T35 | `soc_timer`, `soc_gpio` | E5 | TMR-01, TMR-02, CORE-20, GPIO-01 to GPIO-03 | `soc_timer_test`, `soc_gpio_test`, `top/uvm` |
+| T36 | `soc_dma_err` | E5, E6 | SYS-09, DMA-05, DMA-06 | `soc_dma_err_test`, `top/uvm`, `top/gls` |
+| T37 | `soc_dma_3d` | E5, E6 | SYS-13, DMA-01 to DMA-03, DMA-06 | `soc_dma_3d_test`, `top/uvm`, `top/gls` |
+| T37b | `soc_dma_zero_len` | E5, E6 | SYS-13, DMA-01, DMA-02, DMA-08 | `soc_dma_zero_len_test`, `top/uvm`, `top/gls` *(fixed in v0.5 via `rtl/dma/dma_regs.sv:115`)* |
+| T38 | `soc_bus_stress` | E5, E6 | SYS-13, BUS-01 to BUS-03, COP-01 | `soc_bus_stress_test`, `top/uvm` |
+| T39 | `soc_irq_stress` | E5 | SYS-11, CORE-20 to CORE-22, TMR-02, DMA-06 | `soc_irq_stress_test`, `top/uvm` |
+| T40 | `soc_cop_stress` | E5, E4 | SYS-12, COP-02 to COP-08 | `soc_cop_stress_test` (`+ACC_PERIOD=2.5/10/40`, `+BIG_K`), `top/uvm` |
+| T41 | `soc_reset` | E5, E6 | SYS-10, COP-09, CORE-01 | `soc_reset_test` (`+RST_DELAY`), `top/uvm`, `top/gls` |
+| T42 | `soc_gpio_ext` | E5, E4 | SYS-14, GPIO-01, GPIO-02 | `soc_gpio_ext_test` (`top_gpio_ext_stim`), `top/uvm`, `top/gls` |
+| T43 | `soc_openram45` | E5 | SYS-15, BUS-06 | `soc_boot_test`, `soc_matmul_irq_test`, `soc_dma_3d_test` with `MEM_TECH=openram45`, `top/uvm` (`# [openram]`) |
+| T44 | `soc_l2_bank_stress` | E5, E4 | SYS-13, BUS-04 | `soc_l2_bank_stress_test` (cross-bank DMA split reads A∈Bank0/B∈Bank1 & mirror, all-in-Bank0 and all-in-Bank1 R/W collisions), `top/uvm` |
 
-`<block>/<tier>` is `verif/regress/<block>/<tier>.list`, run with `make regress BLOCK=<block> TIER=<tier>`.
+`<block>/<tier>` is `verif/regress/<block>/<tier>.list` (`unit` default, `uvm`, `gls`, `core/arch`, plus virtual `TIER=smoke` via inline `@smoke` tags; fixed seeds only), run with `make regress BLOCK=<block> TIER=<tier> [TAGS=...]`.
 
 ---
 
 ## 3. Preliminary schedule
 
-10-week schedule starting on 16/11/2026, not counting the break from 21/12/2026 to 01/01/2027. *Status at v0.6 (06/12/2026):* the RTL of every block and `soc_top` is complete; the block-level DMA UVM environment ([`verif/uvm/dma`](../../verif/uvm/dma/README.md)) is complete (9 tests T19–T23d, 19 covergroups / 322 bins, 49 DMA SVAs, `dma.ccf`, `dma/{smoke,nightly,gls}.list`), passing 17/17 `dma/nightly` with **99.72% Block / 99.67% Branch / 100.00% Expression / 100.00% FSM / 100.00% DMA SVA / 100.00% Functional** (no `.vRefine` exclusions). All three DMA RTL bugs caught by `verif/uvm/dma` (`dma_regs.sv:115`, `dma_rd_ch.sv:110`, `dma_wr_ch.sv:111`) are fixed and verified at block, gate-level (SDF) and `soc_top`. At system level, `verif/uvm/top` provides 19 tests (T27–T44 incl. T37b), 14 covergroups (321 bins), Spike lock-step co-simulation and `top.ccf` (no `.vRefine`), passing **69/69 `top/nightly` (`COV=1`)** with **98.21% Block / 98.18% Branch / 98.71% Expression / 95.24% FSM / 94.00% DUT Assertion (47/50; 109/142 total, 0 failures) / 100.00% Functional (321/321)**, plus slow-corner 10 ns synthesis/STA (**+0.001 ns slack**, 0 latches) and **15/15 `top/gls`** (8 zero-delay + 7 `SDF=1`, **0 timing violations**). Remaining project-wide items are T05 (`riscv-arch-test`), block-level performance tests T12/T18, and optional SPICE characterization (`make openram-char`) of `sram_sp_2048x32_m8` for SS-corner macro timing. The order follows the RTL status ([Table 4](#tab-status)): core and coprocessor first, because they already exist; DMA, buses, memories and timer as the RTL is delivered. Milestones M1 to M4 coincide with project versions v0.2 to v0.4. Dates to be adjusted with the advisor.
+10-week schedule starting on 16/11/2026, not counting the break from 21/12/2026 to 01/01/2027. *Status at v0.7 (06/12/2026):* the RTL of every block and `soc_top` is complete; regressions are unified per block (`BLOCK=` required) under `unit` (default), `uvm`, `gls`, `core/arch` and virtual `@smoke` tiers with fixed integer seeds (`SEED=random` rejected in `.list` files). `rv32_core` passes **84/84 `riscv-arch-test` ACT4** (T05 closed, `core/arch` and integrated in `core/uvm`) and **132/132 `core/uvm`** (215 merged runs: **99.48% Block 380/382, 99.35% Branch 304/306, 100.00% Expr 137/137, 90.30% Toggle, 100.00% Assertion 7/7, 79.53% Functional 307/386**, no `.vRefine`); `coproc_top` passes **15/15 `coproc/uvm`** (`coproc.ccf`: **99.50% Block, 99.60% Branch, 100.00% Expr, 100.00% FSM, 100.00% DUT Assertion, 97.67% Functional 42/43**); `dma_top` ([`verif/uvm/dma`](../../verif/uvm/dma/README.md)) passes **18/18 `dma/uvm`** (`dma.ccf`, 9 tests T19–T23d, 19 covergroups / 322 bins, 49 DMA SVAs) with **99.72% Block / 99.67% Branch / 100.00% Expression / 100.00% FSM / 100.00% DMA SVA / 100.00% Functional** (all 3 RTL bugs from v0.5 fixed and verified). At system level, `verif/uvm/top` provides 19 tests (T27–T44 incl. T37b), 14 covergroups (321 bins), Spike lock-step co-simulation and `top.ccf` (no `.vRefine`), passing `top/uvm` (**69/69** incl. `tb_bus_dma_coproc`, `COV=1`) with **98.21% Block / 98.18% Branch / 98.71% Expression / 95.24% FSM / 94.00% DUT Assertion (47/50; 109/142 total, 0 failures) / 100.00% Functional (321/321)**, plus slow-corner 10 ns synthesis/STA (**+0.001 ns slack**, 0 latches) and **15/15 `top/gls`** (8 zero-delay + 7 `SDF=1`, **0 timing violations**; netlists predate `1380671`). Remaining project-wide items are re-synthesizing `rv32_core`/`soc_top` (and re-running GLS) after commit `1380671`, optional block-level performance tests T12/T18, and optional SPICE characterization (`make openram-char`) of `sram_sp_2048x32_m8` for SS-corner macro timing. Milestones M1 to M4 correspond to project versions v0.2 to v0.4.
 
 <a id="fig-gantt"></a>
 **Figure 3 —** Preliminary schedule (W1 = week of 16/11/2026; "Break" = year-end break).
@@ -451,17 +457,17 @@ Code coverage (block, branch, expression, FSM and toggle) is configured via [`ve
 <a id="tab-stages"></a>
 **Table 8 —** Stages, dates and deliverables.
 
-| Week | Period | Activities and deliverables |
-|------|--------|-----------------------------|
-| W1 | 16/11 – 20/11 | VP review with the advisor and the team; decisions on P1–P12; lint of all RTL. |
-| W1–W2 | 16/11 – 27/11 | `tb/uvm` structure, Makefile and `xrun` scripts, OBI, AXI4-Lite and AXI4-Stream agents, core RVFI tracer. |
-| W2–W3 | 23/11 – 04/12 | Spike co-simulation and riscv-tests on the core. **M1 (v0.2):** riscv-tests passing in co-simulation. |
-| W3–W5 | 30/11 – 18/12 | Coprocessor environment, RAL, numpy model, tests T13–T18. **M2:** coprocessor with no mismatches in the random regression. |
-| W3–W7 | 30/11 – 15/01 | Core: riscv-arch-test, riscv-dv, traps, interrupts, OBI with latencies; core coverage. |
-| W6–W8 | 04/01 – 22/01 | DMA, buses, memories and timer, as the RTL is delivered. **M3 (v0.3):** DMA and coprocessor passing together (T23). |
-| W8–W9 | 18/01 – 29/01 | `soc_top` with `sw/tests`. **M4 (v0.4):** end-to-end matmul by polling and by interrupt. |
-| W8–W10 | 18/01 – 05/02 | Coverage merge in IMC, tests for the holes, justified exclusions; CDC; LEC and gate-level. |
-| W10 | 01/02 – 05/02 | Verification report (results, coverage, bugs). **M5:** sign-off according to [Table 3](#tab-targets). |
+| Week | Period | Activities and deliverables | Status |
+|------|--------|-----------------------------|--------|
+| W1 | 16/11 – 20/11 | VP review with the advisor and the team; open decisions (P1–P12); lint of all RTL. | Done *(except P1 / COP-10)* |
+| W1–W2 | 16/11 – 27/11 | `verif/uvm` structure, Makefile and `xrun` scripts, OBI, AXI4, AXI4-Lite and AXI4-Stream agents, core RVFI tracer (`rv32_rvfi.sv`). | Done |
+| W2–W3 | 23/11 – 04/12 | Spike co-simulation and `sw/tests` on the core. **M1 (v0.2):** directed programs passing in co-simulation. | Done |
+| W3–W5 | 30/11 – 18/12 | Coprocessor UVM environment, RAL, C++ DPI-C golden model, tests T13–T17 (`coproc/uvm`, `coproc.ccf`). **M2:** coprocessor with 0 mismatches. | Done *(T18 perf pending)* |
+| W3–W7 | 30/11 – 15/01 | Core: `riscv-arch-test` ACT4 (84/84 vs. Sail), `riscv-dv`, traps, interrupts, OBI wait states; unified `core/uvm` IMC coverage. | Done *(T12 perf pending)* |
+| W6–W8 | 04/01 – 22/01 | DMA UVM (`dma/uvm`, T19–T23d), buses, memories, timer and GPIO. **M3 (v0.3):** DMA and coprocessor passing together (T23). | Done |
+| W8–W9 | 18/01 – 29/01 | `soc_top` with `sw/tests` (T27–T44). **M4 (v0.4):** end-to-end matmul by polling and by interrupt. | Done |
+| W8–W10 | 18/01 – 05/02 | Raw IMC coverage merges, hole closure, CDC, STA and gate-level simulation with SDF (no LEC tool, see G10). | Done *(re-syn `core`/`top` after `1380671`)* |
+| W10 | 01/02 – 05/02 | Final verification report (results, coverage, bugs). **M5:** sign-off according to [Table 3](#tab-targets). | Pending |
 
 ---
 

@@ -1,0 +1,8 @@
+# core: official riscv-arch-test (ACT4) standalone compliance suite (84 self-checking ELFs vs Sail).
+# Also included in core/uvm.list so `make regress BLOCK=core TIER=uvm COV=1` builds one unified DB.
+#
+#   make regress BLOCK=core TIER=arch SIM=verilator JOBS=8
+#   make regress BLOCK=core TIER=arch COV=1 JOBS=8
+
+# [arch]
+ARCH_TEST=1

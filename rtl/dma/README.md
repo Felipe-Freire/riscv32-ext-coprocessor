@@ -57,7 +57,7 @@ AXI4 and AXI4-Lite ports are packed request/response structs (`_req_t`, `_rsp_t`
 
 Unit testbenches live in [`verif/unit/dma/`](../../verif/unit/dma/) (`tb_dma_regs`,
 `tb_dma_addr_gen`, `tb_dma_top`, `tb_dma_coproc`) and the full block-level UVM environment lives in
-[`verif/uvm/dma/`](../../verif/uvm/dma/README.md) (`make regress BLOCK=dma TIER=smoke|nightly|gls`).
+[`verif/uvm/dma/`](../../verif/uvm/dma/README.md) (`make regress BLOCK=dma TIER=unit|uvm|gls|smoke`).
 
 ---
 [← Back to RTL](../README.md)

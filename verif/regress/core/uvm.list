@@ -1,10 +1,17 @@
-# UVM environment of the core (verif/uvm/core): every program in lock-step with Spike, then with
-# memory delays, interrupts and bus errors. Run it with `make regress BLOCK=core TIER=uvm JOBS=8`.
+# core: full UVM regression (core_pc + rv32_core in lock-step with Spike) + integrated ACT4
+# riscv-arch-test suite. With COV=1, merges everything into ONE IMC DB (build/cov/xrun/core/uvm/),
+# projecting tb_rv32_core_cosim.dut -> tb_core.dut automatically.
 #
-# trap and csr install their own trap handler, so they run only without interrupts and bus errors.
-# core_buserr_test needs programs long enough to draw both a fetch and a data fault.
+# Filter subsets without extra files via TAGS=pc|sw|random|rdv|stall|irq|buserr|rand|arch.
+# Standalone compliance run: `make regress BLOCK=core TIER=arch [SIM=verilator] JOBS=8`.
 
-# Zero-wait memories: what tb_rv32_core_cosim runs, checked in lock-step
+# [pc]
+UVM=core_pc TEST=core_pc_smoke_test SEED=1                                  # @smoke
+UVM=core_pc TEST=core_pc_stress_test SEED=1                                 # @smoke
+UVM=core_pc TEST=core_pc_stress_test SEED=101
+UVM=core_pc TEST=core_pc_stress_test SEED=202
+
+# [sw]
 UVM=core TEST=core_base_test SW=bitops
 UVM=core TEST=core_base_test SW=branch
 UVM=core TEST=core_base_test SW=compare
@@ -21,12 +28,15 @@ UVM=core TEST=core_base_test SW=memcpy
 UVM=core TEST=core_base_test SW=mult
 UVM=core TEST=core_base_test SW=predictor
 UVM=core TEST=core_base_test SW=recursion
-UVM=core TEST=core_base_test SW=sort
+UVM=core TEST=core_base_test SW=sort                                        # @smoke
 UVM=core TEST=core_base_test SW=sub
 UVM=core TEST=core_base_test SW=sum
 UVM=core TEST=core_base_test SW=upper
 UVM=core TEST=core_base_test SW=trap
 UVM=core TEST=core_base_test SW=csr
+
+# [random]
+# Deterministic Python generator seeded by the numeric suffix (gen_random_test.py --seed <N>).
 UVM=core TEST=core_base_test SW=random1 RANDOM_COUNT=3000
 UVM=core TEST=core_base_test SW=random2 RANDOM_COUNT=3000
 UVM=core TEST=core_base_test SW=random3 RANDOM_COUNT=3000
@@ -37,6 +47,8 @@ UVM=core TEST=core_base_test SW=random7 RANDOM_COUNT=3000
 UVM=core TEST=core_base_test SW=random8 RANDOM_COUNT=3000
 UVM=core TEST=core_base_test SW=random9 RANDOM_COUNT=3000
 UVM=core TEST=core_base_test SW=random10 RANDOM_COUNT=3000
+
+# [rdv]
 UVM=core TEST=core_base_test SW=rdv-riscv_arithmetic_basic_test-1
 UVM=core TEST=core_base_test SW=rdv-riscv_arithmetic_basic_test-2
 UVM=core TEST=core_base_test SW=rdv-riscv_arithmetic_basic_test-3
@@ -68,11 +80,11 @@ UVM=core TEST=core_base_test SW=rdv-riscv_misaligned_instr_test-1
 UVM=core TEST=core_base_test SW=rdv-riscv_misaligned_instr_test-2
 UVM=core TEST=core_base_test SW=rdv-riscv_misaligned_instr_test-3
 
-# Random grant and response delays
+# [stall]
 UVM=core TEST=core_stall_test SW=bitops
 UVM=core TEST=core_stall_test SW=branch
 UVM=core TEST=core_stall_test SW=compare
-UVM=core TEST=core_stall_test SW=crc32
+UVM=core TEST=core_stall_test SW=crc32                                      # @smoke
 UVM=core TEST=core_stall_test SW=div
 UVM=core TEST=core_stall_test SW=fence
 UVM=core TEST=core_stall_test SW=fixedpoint
@@ -104,11 +116,11 @@ UVM=core TEST=core_stall_test SW=rdv-riscv_illegal_instr_test-1
 UVM=core TEST=core_stall_test SW=rdv-riscv_illegal_instr_test-2
 UVM=core TEST=core_stall_test SW=rdv-riscv_illegal_instr_test-3
 
-# Random interrupts
+# [irq]
 UVM=core TEST=core_irq_test SW=bitops
 UVM=core TEST=core_irq_test SW=branch
 UVM=core TEST=core_irq_test SW=compare
-UVM=core TEST=core_irq_test SW=crc32
+UVM=core TEST=core_irq_test SW=crc32                                        # @smoke
 UVM=core TEST=core_irq_test SW=div
 UVM=core TEST=core_irq_test SW=fence
 UVM=core TEST=core_irq_test SW=fixedpoint
@@ -126,9 +138,9 @@ UVM=core TEST=core_irq_test SW=sub
 UVM=core TEST=core_irq_test SW=sum
 UVM=core TEST=core_irq_test SW=upper
 
-# Bus errors on both ports
+# [buserr]
 UVM=core TEST=core_buserr_test SW=branch
-UVM=core TEST=core_buserr_test SW=crc32
+UVM=core TEST=core_buserr_test SW=crc32                                     # @smoke
 UVM=core TEST=core_buserr_test SW=fixedpoint
 UVM=core TEST=core_buserr_test SW=matmul
 UVM=core TEST=core_buserr_test SW=memcpy
@@ -136,7 +148,11 @@ UVM=core TEST=core_buserr_test SW=predictor
 UVM=core TEST=core_buserr_test SW=recursion
 UVM=core TEST=core_buserr_test SW=sort
 
-# Delays and interrupt rates from new seeds on every run
-UVM=core TEST=core_rand_test SW=crc32 SEED=random
-UVM=core TEST=core_rand_test SW=matmul SEED=random
-UVM=core TEST=core_rand_test SW=sort SEED=random
+# [rand]
+UVM=core TEST=core_rand_test SW=crc32 SEED=101
+UVM=core TEST=core_rand_test SW=matmul SEED=202
+UVM=core TEST=core_rand_test SW=sort SEED=303
+
+# [arch]
+# Integrated riscv-arch-test (ACT4, 84 self-checking ELFs vs Sail) for unified IMC coverage.
+ARCH_TEST=1

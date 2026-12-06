@@ -3,7 +3,7 @@
 #
 #   make sim SIM=verilator TB=tb_rv32_alu
 #   make sim SIM=verilator SW=sum
-#   make regress SIM=verilator BLOCK=core TIER=cosim JOBS=8
+#   make regress SIM=verilator BLOCK=core TIER=unit JOBS=8
 #
 # Directed testbenches only: no UVM, gate level, coverage, waves or GUI. The model of a testbench
 # is built once in build/verilator/<TB>/ and shared by every run of it; each run has its own

@@ -1,0 +1,27 @@
+# dma: full UVM coverage regression (directed tests + fixed-seed random/stress/reset runs).
+
+# [directed]
+UVM=dma TEST=dma_regs_test SEED=1                                           # @smoke
+UVM=dma TEST=dma_zero_len_test SEED=1                                       # @smoke
+UVM=dma TEST=dma_addr_4k_test SEED=1                                        # @smoke
+UVM=dma TEST=dma_matmul_pattern_test SEED=1                                 # @smoke
+
+# [stress]
+UVM=dma TEST=dma_streams_test SEED=1                                        # @smoke
+UVM=dma TEST=dma_streams_test SEED=101
+UVM=dma TEST=dma_arb_concurrent_test SEED=1                                 # @smoke
+UVM=dma TEST=dma_arb_concurrent_test SEED=101
+UVM=dma TEST=dma_err_test SEED=1                                            # @smoke
+UVM=dma TEST=dma_err_test SEED=101
+
+# [rand]
+UVM=dma TEST=dma_rand_test SEED=1                                           # @smoke
+UVM=dma TEST=dma_rand_test SEED=101 PLUSARGS="+JOBS=60 +RAND_ZERO=1"
+UVM=dma TEST=dma_rand_test SEED=202 PLUSARGS="+JOBS=60 +RAND_ZERO=1"
+UVM=dma TEST=dma_rand_test SEED=303 PLUSARGS="+JOBS=60 +RAND_ZERO=1"
+UVM=dma TEST=dma_rand_test SEED=404 PLUSARGS="+JOBS=60 +RAND_ZERO=1"
+
+# [reset]
+UVM=dma TEST=dma_reset_test SEED=1                                          # @smoke
+UVM=dma TEST=dma_reset_test SEED=101 PLUSARGS=+JOBS=10
+UVM=dma TEST=dma_reset_test SEED=202 PLUSARGS=+JOBS=10

@@ -1,0 +1,7 @@
+# dma: directed unit testbenches (registers, address generator, top and DMA+coproc integration).
+
+# [base]
+TB=tb_dma_regs                                                              # @smoke
+TB=tb_dma_addr_gen                                                          # @smoke
+TB=tb_dma_top                                                               # @smoke
+TB=tb_dma_coproc                                                            # @smoke

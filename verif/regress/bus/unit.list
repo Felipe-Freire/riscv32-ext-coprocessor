@@ -1,0 +1,18 @@
+# bus: address map, data crossbar, core OBI->AXI4 bridge and bus_top interconnect.
+
+# [base]
+TB=tb_soc_pkg                                                               # @smoke
+TB=tb_bus_axi_xbar                                                          # @smoke
+TB=tb_bus_obi2axi                                                           # @smoke
+TB=tb_bus_top                                                               # @smoke
+
+# [stress]
+TB=tb_bus_axi_xbar SEED=101 PLUSARGS=+TXNS=5000
+TB=tb_bus_axi_xbar SEED=202 PLUSARGS=+TXNS=5000
+TB=tb_bus_axi_xbar SEED=303 PLUSARGS=+TXNS=5000
+TB=tb_bus_obi2axi SEED=101 PLUSARGS=+OPS=20000
+TB=tb_bus_obi2axi SEED=202 PLUSARGS=+OPS=20000
+TB=tb_bus_obi2axi SEED=303 PLUSARGS=+OPS=20000
+TB=tb_bus_top SEED=101 PLUSARGS=+OPS=20000
+TB=tb_bus_top SEED=202 PLUSARGS=+OPS=20000
+TB=tb_bus_top SEED=303 PLUSARGS=+OPS=20000

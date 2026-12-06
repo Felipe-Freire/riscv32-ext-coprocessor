@@ -3,7 +3,7 @@
 
     rdv_gen.py --test riscv_rand_instr_test --seed 7 --gen-dir build/riscv-dv/gen -o prog.S
 
-Called by sw/sw.mk for SW=rdv-<test>-<seed>; run it with the Python of build/venv (./setup.sh),
+Called by sw/sw.mk for SW=rdv-<test>-<seed>; run it with the Python of .venv (make venv),
 which has PyYAML. The generator must already be compiled into --gen-dir (`run.py --co`, which
 sw.mk does once); this script only runs it, with xrun -R, in the directory of the output file.
 
@@ -31,7 +31,7 @@ def find_test(name):
     try:
         from scripts.lib import process_regression_list
     except ImportError as e:
-        sys.exit(f"rdv_gen.py: cannot load riscv-dv ({e}); run ./setup.sh for the venv and the "
+        sys.exit(f"rdv_gen.py: cannot load riscv-dv ({e}); run make venv && make riscv-tools for the "
                  "vendor/riscv-dv submodule")
     matched = []
     process_regression_list(TESTLIST, name, 0, matched, RDV_ROOT)

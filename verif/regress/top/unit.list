@@ -1,0 +1,8 @@
+# top: bus_top + DMA + coprocessor directed integration testbench (without the core).
+
+# [base]
+TB=tb_bus_dma_coproc                                                        # @smoke
+
+# [stress]
+TB=tb_bus_dma_coproc SEED=101 PLUSARGS=+RAND=8
+TB=tb_bus_dma_coproc SEED=202 PLUSARGS=+RAND=8

@@ -1,8 +1,0 @@
-# coproc: directed testbenches and every UVM test of coproc_top once, fixed seed.
-TB=tb_coproc_pe_array
-TB=tb_coproc_top
-UVM=coproc TEST=coproc_regs_test
-UVM=coproc TEST=coproc_matmul_directed_test
-UVM=coproc TEST=coproc_matmul_rand_test
-UVM=coproc TEST=coproc_cdc_test
-UVM=coproc TEST=coproc_reset_test

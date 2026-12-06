@@ -19,9 +19,12 @@ class irq_rand_seq extends uvm_sequence #(irq_item);
     for (int unsigned n = 0; count == 0 || n < count; n++) begin
       irq_item it = irq_item::type_id::create("it");
       start_item(it);
+      // Soft defaults clamp delay to [20:300] and override dist to force until_ack == 1.
+      it.c_default.constraint_mode(0);
       if (!it.randomize() with {
-            delay inside {[min_delay:max_delay]};
+            delay     inside {[min_delay:max_delay]};
             until_ack dist {1'b1 := 100 - pulse_pct, 1'b0 := pulse_pct};
+            pulse     inside {[1:20]};
           }) begin
         `uvm_fatal("SEQ", "irq_item randomization failed")
       end

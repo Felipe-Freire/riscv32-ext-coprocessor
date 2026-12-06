@@ -22,6 +22,8 @@ class obi_rsp_seq extends uvm_sequence #(obi_item);
       bit      fast = $urandom_range(99) < zero_pct;
       bit      err  = $urandom_range(999) < err_permille;
       start_item(it);
+      // Soft defaults (gnt_delay == 0, rsp_delay == 0) satisfy <= and would force zero wait states.
+      it.c_default.constraint_mode(0);
       if (!it.randomize() with {
             gnt_delay <= (fast ? 0 : gnt_max);
             rsp_delay <= (fast ? 0 : rsp_max);

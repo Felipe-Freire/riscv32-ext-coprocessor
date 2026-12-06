@@ -61,7 +61,8 @@ make -C verif/models                      # Spike from .venv/riscv, Xcelium's sv
 make -C verif/models SPIKE_PREFIX=/opt/spike SVDPI_INCLUDE=$VCS_HOME/include OUT=/tmp/cosim
 ```
 
-`make sim UVM=core ...` builds it on demand ([`verif/uvm/core/core.mk`](../uvm/core/core.mk)).
+`make sim UVM=core ...` builds it on demand into `build/models/` ([`verif/uvm/core/core.mk`](../uvm/core/core.mk));
+`make sim UVM=top ...` builds it into `build/cosim/` ([`verif/uvm/top/top.mk`](../uvm/top/top.mk)).
 Under Xcelium the library needs a newer `libstdc++` preloaded (`.venv/eda/lib/libstdc++.so.6` when
 built via `make riscv-tools`, or `$(g++ -print-file-name=libstdc++.so.6)` with system Boost),
 because the one Xcelium ships is older than the one Spike and its Boost/ICU dependencies require.

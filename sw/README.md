@@ -6,7 +6,7 @@ loads. They build for two platforms (`PLATFORM=`):
 
 | Platform | Memory | End of a run | Runs on |
 |---|---|---|---|
-| `cosim` (default) | Flat RAM at `0x8000_0000` ([`linker.ld`](common/linker.ld)) | HTIF `tohost` | `tb_rv32_core_cosim` and Spike, traces compared |
+| `cosim` (default) | Flat RAM at `0x8000_0000` ([`linker.ld`](common/linker.ld)) | HTIF `tohost` | `tb_rv32_core_cosim` (trace) or [`verif/uvm/core`](../verif/uvm/core/README.md) (lock-step vs. Spike) |
 | `soc` | I-TCM, D-TCM and L2 of `soc_top` ([`soc.ld`](common/soc.ld)), one image per memory | `tohost`, then `GPIO_OUT = 0x8000_0000 \| code` | [`verif/uvm/top`](../verif/uvm/top/README.md), Spike in lock-step |
 
 ## Contents
@@ -38,7 +38,7 @@ never hard-code them. Addresses and register maps: [memory map](../rtl/top/READM
 ```bash
 make sw SW=sum                                    # build/sw/sum.{elf,hex,dis,sym,map}
 make sim SW=sum                                   # run it on Spike and on the RTL core, compare
-make regress BLOCK=core TIER=cosim JOBS=8         # every test under tests/, as a table
+make regress BLOCK=core TIER=unit TAGS=cosim JOBS=8 # every test under tests/, as a table
 make sw SW=soc_matmul PLATFORM=soc                # build/sw/soc/soc_matmul.{elf,itcm.hex,dtcm.hex,l2.hex,...}
 make sim UVM=top TEST=soc_program_test PROG=crc32 # builds it for the SoC and runs it on soc_top
 ```
@@ -71,8 +71,8 @@ that failed, so the exit code says which one broke. Instruction counts are what 
 | `crc32` | CRC-32 bit by bit and through a 256-entry table, both agreeing | 22.8k |
 | `sort` | insertion sort and bubble sort over the same array, 48 elements | 50k |
 | `matmul` | 8x8 integer matrix multiply, the software reference for the coprocessor | 67k |
-| `csr` | assembly: CSRRW/S/C and the immediate forms over every implemented CSR | 157 |
-| `trap` | assembly: all nine exception causes, `mepc`, `mcause`, MRET, `mstatus.MIE`/`MPIE` | 242 |
+| `csr` | assembly: CSRRW/S/C and the immediate forms over every implemented CSR (incl. Priv 1.12 read-only-zero CSRs) | 282 |
+| `trap` | assembly: all nine exception causes (incl. `mconfigptr` RO write fault), `mepc`, `mcause`, MRET, `mstatus.MIE`/`MPIE` | 294 |
 | `fence` | FENCE and its operand forms, decoded as a no-op | 109 |
 | `bitops` | popcount, CLZ, CTZ, bit reversal, byte swap, rotation, field insert | 640 |
 | `predictor` | branch patterns built to mispredict: the static prediction and the EX redirect | 14.4k |
@@ -95,7 +95,7 @@ defaults when it runs alone:
 | `soc_gpio` | `GPIO_OUT` by word, halfword and byte, `GPIO_IN` in the testbench loopback (`~gpio_o`), SLVERR | `soc_gpio_test` |
 | `soc_dma_err` | DMA `DECERR` on Ch0, Ch1 and Ch2 (polled & interrupt), simultaneous Ch0+Ch1 IRQ hold, and clean matmul recovery | `soc_dma_err_test` |
 | `soc_dma_3d` | `IRQ_EN` on Ch0/Ch1, 4 KiB burst splitting on all 3 channels, 3D strides/counts, `BUSY` write protection, partial WSTRB (incl. upper CTRL byte), DMA `SLVERR` | `soc_dma_3d_test` |
-| `soc_dma_zero_len` | Zero-length/zero-count DMA starts (`LEN=0`, `CNT1=0`, `CNT2=0`) on Ch0/Ch1/Ch2 (exposes `dma_regs.sv:115` `busy_q` lockup bug) | `soc_dma_zero_len_test` |
+| `soc_dma_zero_len` | Zero-length/zero-count DMA starts (`LEN=0`, `CNT1=0`, `CNT2=0`) on Ch0/Ch1/Ch2, verifying immediate `DONE` with `BUSY=0` and no bus traffic *(regression test for the fixed `dma_regs.sv:115` bug)* | `soc_dma_zero_len_test` |
 | `soc_bus_stress` | 1/2/4-byte R/W on D-TCM, all 4 L2 lanes of both banks, all 4 peripherals, `SLVERR` R/W on all 4 peripherals, and direct `L2 <-> Periph` / `Periph <-> Periph` transitions | `soc_bus_stress_test` |
 | `soc_irq_stress` | Unmasked/masked timer & external IRQs, in-flight L2 blocking (`CORE-21`), simultaneous `MEIP + MTIP` priority (`MEI > MTI`), and `MRET` re-entry (`CORE-22`) | `soc_irq_stress_test` |
 | `soc_cop_stress` | Back-to-back varied-dimension matmuls (full 3×3 tile grid, `K=1`, short/mid/long `K`, `+BIG_K`→`65535`), symmetric/asymmetric early A/B streams, clamped zero dims, `BUSY` reg writes, Bank 0+1 contention | `soc_cop_stress_test` |
@@ -119,7 +119,7 @@ streams, CSRs, exceptions and their handler.
 ```bash
 make sim SW=rdv-riscv_rand_instr_test-7                         # test of verif/riscv-dv, seed 7
 make sim SW=rdv-riscv_loop_test-3 RDV_OPTS=+instr_cnt=2000      # with extra generator plusargs
-make regress BLOCK=core TIER=riscv_dv JOBS=8
+make regress BLOCK=core TIER=uvm TAGS=rdv JOBS=8
 ```
 
 Writing a new one: keep the operands of the operation under test in `volatile` variables, or the
@@ -140,7 +140,7 @@ reason, and both are left out of the tests on purpose:
 | `WFI` | no-op | waits for an interrupt nothing can raise, so the reference never finishes |
 | `FENCE.I` | illegal instruction: no Zifencei ([decoder](../rtl/core/units/rv32_decoder.sv)) | executes it as a no-op whatever `--isa` says |
 
-The DPI co-simulation in [`verif/models/riscv`](../verif/models/riscv/README.md) has a
+The DPI co-simulation in [`verif/models`](../verif/models/README.md) has a
 `wfi_as_nop` option for the first; the second needs the core to accept `FENCE.I` as a no-op, which
 would be legal for an in-order core with no instruction cache.
 

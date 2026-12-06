@@ -1,17 +1,14 @@
 # Matrix multiplication coprocessor
 
 An 8×8 output-stationary systolic array that computes `C = A·B` from signed int8 inputs into int32
-results (wrap-around, no saturation). `M`, `N` and `K` must be multiples of 8. Each processing
-element adds `a·b` to its accumulator and passes `a` east and `b` south through registers, so the
-critical path is one int8 multiply plus one int32 add.
+results (wrap-around, no saturation). `M` and `N` must be multiples of 8 (`K` ranges from `1` to
+`65535`). Each processing element adds `a·b` to its accumulator and passes `a` east and `b` south
+through registers, so the critical path is one int8 multiply plus one int32 add.
 
-The array runs on its own clock (`clk_acc_i`). The asynchronous FIFOs on the streams and the CDC
-on the register port belong to this block, so all its other ports are in the system clock domain.
-
-> **Implementation status.** `coproc_top` implements the datapath and the sequencer in a single
-> clock domain (`clk_i`) and exposes the configuration as plain wires instead of AXI4-Lite
-> registers: see [block top](#block-top). The register block, the second clock domain and the
-> stream FIFOs are not written yet, and adding them does not change the stream ports.
+The array (`coproc_core`) runs on its own asynchronous clock (`clk_acc_i`). The asynchronous stream
+FIFOs (`cdc_fifo_gray`), the two-phase start/done handshakes (`cdc_2phase`), the reset synchronizer
+(`prim_rst_sync`) and the AXI4-Lite register file (`coproc_regs`) live inside `coproc_top`, so all
+external ports except `clk_acc_i` are in the system clock domain (`clk_i`).
 
 ## Operation
 
@@ -30,19 +27,22 @@ FIFO is empty or the C FIFO is full. `DONE` is set after the last C beat.
 | `coproc_demux` | One-hot fan-out, used to load one edge of the array per cycle from a single port |
 | `coproc_pe_array` | `Dim x Dim` PEs with the `clr` pulse pipelined along the same diagonal as the operands |
 | `coproc_skew` | Delay line per array edge: lane `l` is delayed by `l` steps, which skews a stream beat into the diagonal the array expects |
-| `coproc_top` | Block top: the two skew units, the array, the tile sequencer and the C beat mux |
+| `coproc_core` | Array-domain (`clk_acc_i`) datapath: the two skew units, the PE array, the tile sequencer and the C beat mux |
+| `coproc_regs` | System-domain (`clk_i`) 32-bit AXI4-Lite register file (`CTRL`, `STATUS`, `DIM_M/N/K`, `WSTRB`, `BUSY` protection, `SLVERR`) |
+| `coproc_top` | Block top instantiated in `soc_top`: connects `coproc_regs` to `coproc_core` across `clk_i` ↔ `clk_acc_i` via `cdc_2phase`, `cdc_fifo_gray` and `prim_rst_sync` |
 
 `coproc_pe_array` computes one tile from already-skewed edge streams: `a_i[r]` carries `A[r][k]`
 at step `k+r` and `b_i[c]` carries `B[k][c]` at step `k+c`, and a tile is `K` steps of data plus
-`2*(Dim-1)` drain steps. `coproc_skew` produces that skew from a stream beat, so `coproc_top`
+`2*(Dim-1)` drain steps. `coproc_skew` produces that skew from a stream beat, so `coproc_core`
 feeds beat `k` of a tile in at step `k` and then runs the drain steps, which also flush the delay
-lines before the next tile. The AXI4-Lite registers, the stream FIFOs and the CDC are not written
-yet. `coproc_demux` is unused by `coproc_top`, which loads a whole array edge per beat.
+lines before the next tile. `coproc_demux` is unused by `coproc_core`, which loads a whole array edge per beat.
 
 ### Block top
 
-`coproc_top` is the module `soc_top` instantiates. Its sequencer walks the tiles of C in row-major
-tile order and, per tile, runs four phases:
+`coproc_top` is the module `soc_top` instantiates (parameters: `Dim` default `ARRAY_DIM`,
+`CDataWidth` default `128`, `RegAddrWidth` default `12`, `FifoLogDepth` default `3` = 8-beat
+async FIFOs). Inside it, `coproc_core`'s sequencer walks the tiles of C in row-major tile order and,
+per tile, runs four phases:
 
 | Phase | Steps | Array | Streams |
 |---|---|---|---|
@@ -56,8 +56,7 @@ array, and a tile is held in the accumulators until the C stream has taken all o
 Because each tile takes `K` beats from each stream, the A panel of a tile row is streamed again
 for every tile column: that is the DMA's A descriptor, not state inside this block.
 
-Parameters: `Dim` (array side, default `ARRAY_DIM`) and `CDataWidth` (C stream width, default
-128). `M` and `N` reach the block only as the tile counts `M/Dim` and `N/Dim`.
+`coproc_regs` accepts `DIM_M` and `DIM_N` in elements and `coproc_top` forwards the tile counts `M/Dim` and `N/Dim` (along with `DIM_K`) across `cdc_2phase` to `coproc_core`.
 
 ## Matrix layout
 
@@ -89,22 +88,21 @@ for DMA channel 2, which finishes after the last C beat is in L2.
 
 ## Ports
 
-Ports of `coproc_top` as it is implemented:
+Ports of `coproc_top` (all in `clk_i` except `clk_acc_i`):
 
 | Port | Dir | Description |
 |---|---|---|
-| `clk_i`, `rst_ni` | in | Clock and reset of the whole block |
-| `start_i` | in | Single-cycle pulse that starts a run; ignored while `busy_o` is set |
-| `dim_m_i`, `dim_n_i`, `dim_k_i` | in | Dimensions, sampled with `start_i` |
-| `busy_o` | out | A run is in progress |
-| `done_o` | out | Single-cycle pulse, in the cycle after the last C beat is accepted |
-| `a_tdata_i[63:0]`, `a_tvalid_i`, `a_tready_o` | in, in, out | A stream |
-| `b_tdata_i[63:0]`, `b_tvalid_i`, `b_tready_o` | in, in, out | B stream |
-| `c_tdata_o[127:0]`, `c_tvalid_o`, `c_tready_i` | out, out, in | C stream |
+| `clk_i`, `rst_ni` | in | System clock and active-low async reset (synchronized internally to `clk_acc_i` via `prim_rst_sync`) |
+| `clk_acc_i` | in | Systolic-array clock domain (asynchronous to `clk_i`; may also be tied to `clk_i`) |
+| `s_axil_aw*`, `s_axil_w*`, `s_axil_b*`, `s_axil_ar*`, `s_axil_r*` | in / out | 32-bit AXI4-Lite slave (`RegAddrWidth` = 12) for `CTRL`, `STATUS`, `DIM_M/N/K` |
+| `a_tdata_i[63:0]`, `a_tvalid_i`, `a_tready_o` | in, in, out | A stream (DMA channel 0, buffered by `cdc_fifo_gray`) |
+| `b_tdata_i[63:0]`, `b_tvalid_i`, `b_tready_o` | in, in, out | B stream (DMA channel 1, buffered by `cdc_fifo_gray`) |
+| `c_tdata_o[127:0]`, `c_tvalid_o`, `c_tready_i` | out, out, in | C stream (to DMA channel 2, buffered by `cdc_fifo_gray`) |
 
-The spec'd block adds the register and clock ports around this: `clk_acc_i` and `rst_acc_ni` for
-the array domain, and `reg_req_i` / `reg_rsp_o` as an AXI4-Lite slave in place of the
-configuration and status wires above.
+## Verification
+
+Unit testbenches (`tb_coproc_pe_array`, `tb_coproc_top`) live in [`verif/unit/coproc/`](../../verif/unit/coproc/)
+and the UVM environment in [`verif/uvm/coproc/`](../../verif/uvm/coproc/README.md) (`make regress BLOCK=coproc TIER=unit|uvm|gls|smoke`).
 
 ---
 [← Back to RTL](../README.md)
