@@ -41,6 +41,12 @@ TB=tb_bus_top
 # Directed testbenches: SoC integration
 TB=tb_bus_dma_coproc
 
+# UVM: rv32_core, in lock-step with Spike (the full list is core.list)
+UVM=core TEST=core_base_test SW=sort
+UVM=core TEST=core_stall_test SW=crc32
+UVM=core TEST=core_irq_test SW=crc32
+UVM=core TEST=core_buserr_test SW=crc32
+
 # UVM: rv32_pc
 UVM=core_pc TEST=core_pc_smoke_test
 UVM=core_pc TEST=core_pc_stress_test

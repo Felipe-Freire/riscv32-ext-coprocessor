@@ -7,9 +7,11 @@
 # Directed testbench (TB=): verif/unit/<block>/<TB>.sv. The directory names the block, whose RTL
 # file lists come from the top-level Makefile, and the last module of the file is the top.
 # UVM test (UVM= TEST=): verif/uvm/<env>/<env>.f with the top tb_<env>; the block is the first word
-# of the environment name (core_pc -> core).
+# of the environment name (core_pc -> core). An optional verif/uvm/<env>/<env>.mk adds what the
+# environment needs to run (UVM_PREPARE, UVM_SIM_ENV, UVM_SIM_ARGS).
 # Co-simulation (SW=): a program from sw/tests runs on the testbench (tb_rv32_core_cosim by default)
-# and on Spike, and the two retirement traces are compared.
+# and on Spike, and the two retirement traces are compared. With UVM= the program runs in the UVM
+# environment instead (UVM=core), whose scoreboard steps Spike in lock-step itself.
 
 SIM       ?= xrun
 TB        ?=
@@ -50,6 +52,11 @@ COSIM_RSP_WAIT  ?= 0
 COSIM_WAIT_SEED ?= 0
 
 ifneq ($(strip $(SW)),)
+ifneq ($(strip $(UVM)),)
+# The UVM environment loads the image and the symbol table itself, and compares against Spike
+# while it runs, so there is no Spike log and no trace to compare afterwards.
+COSIM_ARGS   = +HEX=$(SW_HEX) +SYM=$(SW_SYM) +TIMEOUT=$(COSIM_TIMEOUT)
+else
 TB          := $(or $(TB),tb_rv32_core_cosim)
 COSIM_WAITS  = $(if $(filter-out 0,$(COSIM_GNT_WAIT) $(COSIM_RSP_WAIT) $(COSIM_WAIT_SEED)),_w$(COSIM_GNT_WAIT)-$(COSIM_RSP_WAIT)-$(COSIM_WAIT_SEED))
 # The testbench writes the trace into its run directory; TOHOST is read from the symbol table
@@ -59,12 +66,13 @@ COSIM_ARGS   = +HEX=$(SW_HEX) +TRACE=trace.txt +TIMEOUT=$(COSIM_TIMEOUT) \
                +TOHOST=$$(awk '$$3 == "tohost" { print $$1 }' $(SW_SYM))
 COSIM_CHECK  = --cosim $(SPIKE_LOG) trace.txt --start $(RAM_BASE)
 endif
+endif
 
 # Builds the program and its Spike log. Parallel regression runs of the same program would race on
 # build/sw, so the build is a sub-make under a lock per program.
 define COSIM_PREPARE
 	@mkdir -p $(SW_BUILD)
-	@flock $(SW_BUILD)/.$(SW).lock $(MAKE) --no-print-directory SW=$(SW) sw-build cosim-spike
+	@flock $(SW_BUILD)/.$(SW).lock $(MAKE) --no-print-directory SW=$(SW) sw-build $(if $(strip $(UVM)),,cosim-spike)
 endef
 
 .PHONY: cosim-spike
@@ -89,7 +97,8 @@ SIM_UVM_DIR = $(PROJ_ROOT)/verif/uvm/$(UVM)
 ifneq ($(strip $(UVM)),)
 SIM_BLOCK   = $(firstword $(subst _, ,$(UVM)))
 SIM_TOP     = tb_$(UVM)
-SIM_NAME    = $(TEST)_s$(SEED)
+SIM_NAME    = $(TEST)$(if $(strip $(SW)),_$(SW))_s$(SEED)
+-include $(SIM_UVM_DIR)/$(UVM).mk
 else
 SIM_BLOCK   = $(notdir $(patsubst %/,%,$(dir $(SIM_TB_FILE))))
 SIM_TOP     = $(shell sed -n 's/^\s*module\s\+\(\w\+\).*/\1/p' $(SIM_TB_FILE) | tail -1)
@@ -97,6 +106,11 @@ SIM_NAME    = $(if $(strip $(SW)),cosim_$(SW)$(COSIM_WAITS),$(TB))
 endif
 
 SIM_RUN_DIR = $(BUILD_DIR)/sim/$(SIM)/$(SIM_NAME)$(if $(filter 1,$(GLS)),_gls$(if $(filter 1,$(SDF)),_sdf))
+
+# Macros for the RTL and the testbenches. RVFI gives rv32_core its retirement trace port
+# (rtl/core/rv32_rvfi.sv), which tb_rv32_core_cosim and the UVM environment of the core read; a
+# netlist has no such port.
+SIM_DEFINES = $(if $(filter 1,$(GLS)),,RVFI)
 
 # Checks shared by every simulator, run first by its sim recipe.
 define SIM_CHECK
@@ -108,8 +122,6 @@ define SIM_CHECK
 	  { echo "[sim] No UVM environment verif/uvm/$(UVM)/$(UVM).f (see make sim-list)" >&2; exit 1; }
 	@test -z "$(UVM)" -o -n "$(TEST)" || \
 	  { echo "[sim] UVM=$(UVM) needs TEST=<test> (see make sim-list)" >&2; exit 1; }
-	@test -z "$(SW)" -o -z "$(UVM)" || \
-	  { echo "[sim] SW= runs on a directed testbench, not with UVM=" >&2; exit 1; }
 	@test -n "$(RTL_FLIST_$(SIM_BLOCK))" || \
 	  { echo "[sim] Block '$(SIM_BLOCK)' of $(TB)$(UVM) is not in the Makefile block table" >&2; exit 1; }
 endef

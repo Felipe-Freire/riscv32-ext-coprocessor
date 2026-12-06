@@ -38,7 +38,15 @@ module rv32_mem_stage
   output logic            memwb_valid_o,
   output logic [4:0]      memwb_rd_o,
   output logic            memwb_rd_we_o,
-  output logic [XLEN-1:0] memwb_data_o
+  output logic [XLEN-1:0] memwb_data_o,
+
+  // Trace (rv32_rvfi): the commit decision of the instruction leaving MEM. Nothing in the core
+  // reads them, so synthesis removes them.
+  output logic            kill_o,         // exception or interrupt: the instruction does not retire
+  output logic            irq_o,          // the kill is an interrupt
+  output logic [XLEN-1:0] mip_o,
+  output logic [XLEN-1:0] wb_data_o,      // value written to rd
+  output logic [XLEN-1:0] rsp_data_o      // data response of the access, before load alignment
 );
 
   logic            access_fault, kill, req_pending_q;
@@ -103,7 +111,9 @@ module rv32_mem_stage
     .csr_rdata_o  (csr_rdata),
     .kill_o       (kill),
     .trap_o,
-    .trap_target_o
+    .trap_target_o,
+    .irq_o,
+    .mip_o
   );
 
   rv32_load_align u_load_align (
@@ -143,5 +153,9 @@ module rv32_mem_stage
   assign memwb_rd_o    = memwb_rd_q;
   assign memwb_rd_we_o = memwb_rd_we_q;
   assign memwb_data_o  = memwb_data_q;
+
+  assign kill_o        = kill;
+  assign wb_data_o     = wb_data;
+  assign rsp_data_o    = rsp_data;
 
 endmodule

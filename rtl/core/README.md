@@ -112,5 +112,40 @@ request in EX, with the address straight from the ALU adder, and take the respon
 one access is outstanding. The D-TCM grants at once and answers in the next cycle, so it never
 stalls. A later grant or response freezes the whole pipeline.
 
+### Retirement trace (RVFI, simulation only)
+
+With `` `define RVFI `` (which `make sim` always sets, and synthesis never does) the core has the
+[RISC-V Formal Interface](https://github.com/SymbioticEDA/riscv-formal/blob/master/docs/rvfi.md)
+port of [`rv32_rvfi.sv`](rv32_rvfi.sv), with NRET = 1. It reports each instruction as it leaves MEM,
+in program order:
+
+* an instruction that **retires** gives one record with its register write (`rvfi_rd_*`) and its
+  data access (`rvfi_mem_*`: the bus word, byte masks from `data_be_o`);
+* an instruction that **traps** gives one record with `rvfi_trap` set and no side effects;
+* an instruction replaced by an **interrupt** gives no record. The first instruction of the handler
+  has `rvfi_intr` set, as it does after an exception.
+
+`rvfi_pc_wdata` is the PC of the next instruction in program order. It is known only once that
+instruction reaches its own commit decision, so the records trail the commit by one instruction.
+The tracer shadows the instruction word and the store data with registers that use the same enables
+as ID/EX and EX/MEM, and takes the commit decision from `rv32_mem_stage` through trace outputs
+that nothing in the core reads. Synthesis removes those outputs.
+
+| Port | Bits | Description |
+|---|---|---|
+| `rvfi_valid`, `rvfi_order` | 1, 64 | Record valid for one cycle; its index, counting traps |
+| `rvfi_insn`, `rvfi_trap`, `rvfi_intr` | 32, 1, 1 | Instruction word; trapped; first instruction of a handler |
+| `rvfi_halt`, `rvfi_mode`, `rvfi_ixl` | 1, 2, 2 | Always 0, M (3), XLEN 32 (1) |
+| `rvfi_pc_rdata`, `rvfi_pc_wdata` | 32 | PC of the instruction, PC of the next one |
+| `rvfi_rd_addr`, `rvfi_rd_wdata` | 5, 32 | Register written (0: none) and its value |
+| `rvfi_mem_addr`, `rvfi_mem_rmask`, `rvfi_mem_wmask` | 32, 4, 4 | Word address of the access, bytes read, bytes written |
+| `rvfi_mem_rdata`, `rvfi_mem_wdata` | 32 | Response word of a load, bus word of a store |
+| `rvfi_ext_mip` | 32 | MTIP (bit 7) and MEIP (bit 11) when the instruction left MEM. For a record with `rvfi_intr` after an interrupt, their values when that interrupt was taken |
+| `rvfi_ext_fetch_fault`, `rvfi_ext_mem_fault` | 1 | The trap is an instruction access fault (`instr_err_i`) or a load or store access fault (`data_err_i`) |
+
+Not provided: `rvfi_rs1_*`, `rvfi_rs2_*` and the CSR extension. The last instruction of a run
+stays unreported. `tb_rv32_core_cosim` writes its trace from this port, and the UVM environment
+[`verif/uvm/core`](../../verif/uvm/core/README.md) checks every record against Spike.
+
 ---
 [← Back to RTL](../README.md)

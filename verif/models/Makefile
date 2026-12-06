@@ -1,37 +1,57 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds libspike_cosim.so for loading into a simulator (-sv_lib / -sv_root).
+# Builds libspike_cosim.so (riscv/ and memory_device/) for loading into a simulator with -sv_lib.
+# `make sim UVM=core ...` builds it on demand into build/models through verif/uvm/core/core.mk;
+# by hand:
 #
-#   make SPIKE_PREFIX=/opt/spike SVDPI_INCLUDE=$VCS_HOME/include
+#   make -C verif/models SPIKE_PREFIX=$PROJ_ROOT/build/riscv SVDPI_INCLUDE=$(xmroot)/tools/include
 #
+# SPIKE_PREFIX:  where Spike was installed with `make install` (./setup.sh: build/riscv)
 # SVDPI_INCLUDE: directory containing svdpi.h for your simulator
-#   VCS:       $VCS_HOME/include
 #   Xcelium:   $(xmroot)/tools/include
+#   VCS:       $VCS_HOME/include
 #   Questa:    $MTI_HOME/include
 #   Verilator: $VERILATOR_ROOT/include/vltstd
+# OUT:           output directory (default: build/models of the repository)
 
-SPIKE_PREFIX  ?= /opt/spike
-SVDPI_INCLUDE ?= $(VCS_HOME)/include
+MODELS_DIR    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+SPIKE_PREFIX  ?= $(abspath $(MODELS_DIR)/../../build/riscv)
+SVDPI_INCLUDE ?= $(shell xmroot 2>/dev/null)/tools/include
+OUT           ?= $(abspath $(MODELS_DIR)/../../build/models)
 
-export PKG_CONFIG_PATH := $(SPIKE_PREFIX)/lib/pkgconfig:$(PKG_CONFIG_PATH)
+# Set here, not exported: make before 4.4 does not pass exported variables to $(shell).
+PKG_CONFIG = PKG_CONFIG_PATH=$(SPIKE_PREFIX)/lib/pkgconfig:$$PKG_CONFIG_PATH pkg-config
 
 CXX      ?= g++
 CXXFLAGS ?= -O2 -g
 CXXFLAGS += -std=c++20 -fPIC -Wall -Wextra \
-            $(shell pkg-config --cflags riscv-riscv) -I$(SVDPI_INCLUDE)
+            $(shell $(PKG_CONFIG) --cflags riscv-riscv) -I$(SVDPI_INCLUDE) \
+            -I$(MODELS_DIR)/riscv -I$(MODELS_DIR)/memory_device
 LDFLAGS  += -shared -Wl,-rpath,$(SPIKE_PREFIX)/lib
-LDLIBS   += $(shell pkg-config --libs riscv-riscv riscv-disasm riscv-fdt)
+LDLIBS   += $(shell $(PKG_CONFIG) --libs riscv-riscv riscv-disasm)
 
-SRCS := memory_device.cc spike_cosim.cc spike_cosim_dpi.cc
-OBJS := $(SRCS:.cc=.o)
-LIB  := libspike_cosim.so
+SRCS := $(MODELS_DIR)/memory_device/memory_device.cc \
+        $(MODELS_DIR)/riscv/spike_cosim.cc \
+        $(MODELS_DIR)/riscv/spike_cosim_dpi.cc
+HDRS := $(MODELS_DIR)/memory_device/memory_device.h \
+        $(MODELS_DIR)/riscv/spike_cosim.h \
+        $(MODELS_DIR)/riscv/spike_cosim_dpi.h
+OBJS := $(patsubst %.cc,$(OUT)/%.o,$(notdir $(SRCS)))
+LIB  := $(OUT)/libspike_cosim.so
+
+vpath %.cc $(MODELS_DIR)/memory_device $(MODELS_DIR)/riscv
 
 all: $(LIB)
 
 $(LIB): $(OBJS)
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-%.o: %.cc spike_cosim.h memory_device.h spike_cosim_dpi.h
+$(OUT)/%.o: %.cc $(HDRS)
+	@test -r $(SPIKE_PREFIX)/lib/pkgconfig/riscv-riscv.pc || \
+	  { echo "No Spike install in $(SPIKE_PREFIX): run ./setup.sh or set SPIKE_PREFIX" >&2; exit 1; }
+	@test -r $(SVDPI_INCLUDE)/svdpi.h || \
+	  { echo "No svdpi.h in $(SVDPI_INCLUDE): set SVDPI_INCLUDE" >&2; exit 1; }
+	@mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c -o $@ $<
 
 clean:

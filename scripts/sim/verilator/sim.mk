@@ -28,7 +28,7 @@ VL_UNSUPPORTED = $(strip $(if $(UVM),UVM=) $(if $(filter 1,$(GLS)),GLS=1) $(if $
 
 $(VL_MODEL): $(VL_DEPS)
 	@mkdir -p $(VL_BUILD)
-	$(VERILATOR) $(VL_FLAGS) --Mdir $(VL_BUILD) -o $(TB) --top-module $(SIM_TOP) \
+	$(VERILATOR) $(VL_FLAGS) --Mdir $(VL_BUILD) -o $(TB) --top-module $(SIM_TOP) $(addprefix +define+,$(SIM_DEFINES)) \
 	  $(foreach f,$(RTL_FLIST_$(SIM_BLOCK)),-f $(f)) $(SIM_TB_FILE)
 
 sim-build: $(VL_MODEL)
