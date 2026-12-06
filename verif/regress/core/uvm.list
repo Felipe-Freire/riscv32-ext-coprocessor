@@ -1,5 +1,5 @@
 # UVM environment of the core (verif/uvm/core): every program in lock-step with Spike, then with
-# memory delays, interrupts and bus errors. Run it with `make regress LIST=verif/regress/core.list JOBS=8`.
+# memory delays, interrupts and bus errors. Run it with `make regress BLOCK=core TIER=uvm JOBS=8`.
 #
 # trap and csr install their own trap handler, so they run only without interrupts and bus errors.
 # core_buserr_test needs programs long enough to draw both a fetch and a data fault.

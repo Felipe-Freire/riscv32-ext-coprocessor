@@ -1,16 +1,17 @@
 # Make fragment of the core environment, included by scripts/sim/sim.mk when UVM=core.
 #
 # The scoreboard steps Spike through DPI-C, so the run needs build/models/libspike_cosim.so, built
-# here on demand from verif/models against the Spike that ./setup.sh installed in build/riscv.
-# Xcelium puts its own libstdc++ first, older than the one Spike and the library need
-# (GLIBCXX_3.4.29), so the simulator runs with the system's preloaded.
+# here on demand from verif/models against the Spike installed in $(RISCV) (default .venv/riscv).
+# Xcelium puts its own libstdc++ first, older than the one Spike and the Boost/ICU libraries of
+# $(EDA) need, so the simulator runs with the EDA env's (or the system's) preloaded.
 
 SPIKE_COSIM_LIB = $(BUILD_DIR)/models/libspike_cosim.so
+CORE_LIBSTDCXX  = $(if $(wildcard $(EDA)/lib/libstdc++.so.6),$(EDA)/lib/libstdc++.so.6,$(shell g++ -print-file-name=libstdc++.so.6))
 
-UVM_SIM_ENV  = LD_PRELOAD=$(shell g++ -print-file-name=libstdc++.so.6)
-UVM_SIM_ARGS = -sv_lib $(SPIKE_COSIM_LIB)
+SIM_UVM_ENV  = LD_PRELOAD=$(CORE_LIBSTDCXX)
+SIM_UVM_ARGS = -sv_lib $(SPIKE_COSIM_LIB)
 
-define UVM_PREPARE
+define SIM_UVM_PREPARE
 	@test -n "$(SW)" || \
 	  { echo "[sim] UVM=core runs a program: add SW=<program> (see make sim-list)" >&2; exit 1; }
 	@mkdir -p $(BUILD_DIR)/models

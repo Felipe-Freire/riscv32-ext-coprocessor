@@ -39,8 +39,12 @@ class core_base_test extends uvm_test;
     cfg.ibus_cfg     = ibus_agent_cfg::type_id::create("ibus_cfg");
     cfg.obi_cfg      = obi_agent_cfg::type_id::create("obi_cfg");
     cfg.irq_cfg      = irq_agent_cfg::type_id::create("irq_cfg");
-    cfg.ibus_cfg.mem = cfg.mem;
-    cfg.obi_cfg.mem  = cfg.mem;
+    cfg.ibus_cfg.mem              = cfg.mem;
+    cfg.obi_cfg.mem               = cfg.mem;
+    cfg.obi_cfg.is_active         = UVM_ACTIVE;
+    // Interrupt tests keep taking traps during the post-tohost drain, so trap_default may still
+    // have a data access in flight when run_phase drops its objection.
+    cfg.obi_cfg.check_idle_at_end = 1'b0;
     if (!uvm_config_db #(virtual ibus_if)::get(this, "", "ibus_vif", cfg.ibus_cfg.vif) ||
         !uvm_config_db #(virtual obi_if)::get(this, "", "obi_vif", cfg.obi_cfg.vif) ||
         !uvm_config_db #(virtual irq_if)::get(this, "", "irq_vif", cfg.irq_cfg.vif) ||

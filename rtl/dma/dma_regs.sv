@@ -111,11 +111,11 @@ module dma_regs
         err_clr  = ch_wr && (wr_off == REG_STATUS) &&
                    reg_req_i.w.strb[0] && reg_req_i.w.data[STAT_ERR_BIT];
 
-        // BUSY: set on accepted START, cleared on DONE or ERR
-        if (start_acc[c]) begin
-          busy_q[c] <= 1'b1;
-        end else if (ch_done_i[c] || ch_err_i[c]) begin
+        // BUSY: cleared on DONE or ERR (wins over same-cycle zero-length START)
+        if (ch_done_i[c] || ch_err_i[c]) begin
           busy_q[c] <= 1'b0;
+        end else if (start_acc[c]) begin
+          busy_q[c] <= 1'b1;
         end
 
         // DONE (W1C): hardware completion wins over software clear in the same cycle

@@ -26,7 +26,8 @@ class axis_slave_driver extends uvm_component;
         cfg.vif.tready <= 1'b0;
         stall = $urandom_range(cfg.max_stall > 1 ? cfg.max_stall - 1 : 0);
       end else begin
-        cfg.vif.tready <= ($urandom_range(99) < cfg.ready_pct);
+        int unsigned roll = $urandom_range(99, 0);
+        cfg.vif.tready <= (roll < cfg.ready_pct);
       end
     end
   endtask

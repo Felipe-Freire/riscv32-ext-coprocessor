@@ -76,7 +76,7 @@ One list per block and tier, `verif/regress/<block>/<tier>.list`, each line the 
 `make sim`. `make regress BLOCK=<block> TIER=<tier>` runs that list alone; without `BLOCK` it runs
 the tier of every block that has one (`TIER=smoke` by default). The tiers: `smoke` (every test
 once, fixed seeds, short), `nightly` (new seeds, long runs), `gls` (netlists, after `make syn`),
-and for the core `cosim` and `riscv_dv` (programs against Spike). `LIST=<files>` runs any lists
+and for the core `cosim`, `riscv_dv` and `uvm` (programs against Spike). `LIST=<files>` runs any lists
 instead. [`regress.py`](sim/regress.py) runs `JOBS` at a time, draws a seed for `SEED=random`, and
 prints a table by block; the logs go to `build/regress/<sim>/<block or all>/<tier>/`.
 With `COV=1` (Xcelium), each run writes its `cov_work/` and, after the table,

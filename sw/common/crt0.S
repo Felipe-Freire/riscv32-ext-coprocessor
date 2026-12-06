@@ -4,7 +4,8 @@
 // Spike with that exit code, and the testbench stops on the same store. main's return value is the
 // code, so 0 means pass.
 //
-// trap_default is the trap handler unless the program installs its own (trap, csr):
+// On PLATFORM=cosim (no SOC_PLATFORM), trap_default is the trap handler unless the program
+// installs its own (trap, csr):
 //   * an access fault (mcause 1, 5, 7) is retried: the UVM test core_buserr_test injects bus errors,
 //     and a faulting access changed nothing, so running the instruction again is safe;
 //   * an interrupt is acknowledged through irq_ack (bit 0 timer, bit 1 external), which the UVM
@@ -12,14 +13,19 @@
 //   * any other trap is a bug in the program or the core: exit with code 0x100 + mcause.
 // It preserves every register: t0 goes through mscratch, t1 through the stack.
 //
+// On PLATFORM=soc (SOC_PLATFORM), the Boot ROM (sw/boot/boot.S) already pointed mtvec at
+// boot_trap, which reports unexpected traps on the GPIO, so crt0 leaves mtvec and interrupts alone.
+//
 // Interrupts stay disabled unless irq_enable is nonzero. It is 0 in the image; the UVM test
 // core_irq_test sets it in both the core's memory and Spike's before the run.
   .section .text.init, "ax"
   .globl _start
 _start:
+#ifndef SOC_PLATFORM
   // The handler first, so that even a fault injected into the startup code below is handled.
   la   t0, trap_default
   csrw mtvec, t0
+#endif
 
   // Every register to zero, as Spike starts them. The register file has no reset, so on a 4-state
   // simulator a callee-saved register that main saves and restores would otherwise be X on the
@@ -39,6 +45,7 @@ _start:
   addi t0, t0, 4
   j    1b
 2:
+#ifndef SOC_PLATFORM
   // mie.MTIE | mie.MEIE, then mstatus.MIE, only when the testbench asked for interrupts
   la   t0, irq_enable
   lw   t0, 0(t0)
@@ -47,13 +54,16 @@ _start:
   csrs mie, t0
   csrsi mstatus, 8
 3:
+#endif
   li   t0, 0
   call main
-  mv   s0, a0
 
   // tohost = (code << 1) | 1, code in a0
   .globl exit
 exit:
+#ifdef SOC_PLATFORM
+  mv   s0, a0
+#endif
   slli a0, a0, 1
   ori  a0, a0, 1
   la   t0, tohost
@@ -67,8 +77,50 @@ exit:
   or   t1, t1, s0
   sw   t1, 0(t0)
 #endif
-3:
-  j    3b          // Spike polls tohost every few hundred instructions
+4:
+  j    4b          // Spike polls tohost every few hundred instructions
+
+#ifndef SOC_PLATFORM
+  .align 2
+  .globl trap_default
+trap_default:
+  csrw mscratch, t0
+  csrr t0, mcause
+  bltz t0, 6f              // interrupt
+  addi t0, t0, -1          // instruction access fault
+  beqz t0, 5f
+  addi t0, t0, -4          // load access fault
+  beqz t0, 5f
+  addi t0, t0, -2          // store access fault
+  beqz t0, 5f
+  csrr a0, mcause          // anything else: exit with 0x100 + mcause
+  ori  a0, a0, 0x100
+  j    exit
+5:
+  csrr t0, mscratch        // retry
+  mret
+6:
+  addi sp, sp, -16
+  sw   t1, 0(sp)
+  andi t0, t0, 0xf
+  li   t1, 1               // timer (cause 7): bit 0
+  addi t0, t0, -7
+  beqz t0, 7f
+  li   t1, 2               // external (cause 11): bit 1
+7:
+  la   t0, irq_ack
+  sw   t1, 0(t0)
+  la   t0, irq_count
+  lw   t1, 0(t0)
+  addi t1, t1, 1
+  sw   t1, 0(t0)
+  lw   t1, 0(sp)
+  addi sp, sp, 16
+  csrr t0, mscratch
+  mret
+  .globl trap_default_end
+trap_default_end:
+#endif
 
   .section .htif, "aw", @progbits
   .align 6
@@ -79,6 +131,7 @@ tohost:
 fromhost:
   .dword 0
 
+#ifndef SOC_PLATFORM
   // Words shared with the UVM environment of the core (verif/uvm/core), outside .bss so the image
   // holds them and a test can patch them before the run.
   .globl irq_enable
@@ -90,3 +143,4 @@ irq_ack:
   .globl irq_count
 irq_count:
   .word 0
+#endif

@@ -42,13 +42,14 @@ and have no `irq_ack`.
 make sim UVM=core TEST=core_base_test SW=sort
 make sim UVM=core TEST=core_irq_test SW=crc32 SEED=random COV=1
 make sim UVM=core TEST=core_stall_test SW=rdv-riscv_rand_instr_test-1
-make regress LIST=verif/regress/core.list JOBS=8
+make regress BLOCK=core TIER=uvm JOBS=8
 ```
 
 `SW=` builds the program, and the run gets `+HEX=` and `+SYM=` for its image and symbol table.
 [`core.mk`](core.mk) builds `build/models/libspike_cosim.so` on demand and passes it to xrun
-with `-sv_lib`. It also preloads the system `libstdc++`, because the one Xcelium ships is older than
-the one Spike needs. The environment runs on Xcelium only.
+with `-sv_lib`. It also preloads the EDA environment's `libstdc++` (`.venv/eda/lib/libstdc++.so.6`,
+falling back to the system one), because the one Xcelium ships is older than what Spike needs. The
+environment runs on Xcelium only.
 
 Plusargs: `+TIMEOUT=<cycles>` (`COSIM_TIMEOUT=`), `+SPIKE_TRACE=<file>` (Spike's own commit log),
 `+UVM_VERBOSITY=UVM_HIGH` (prints every RVFI record).

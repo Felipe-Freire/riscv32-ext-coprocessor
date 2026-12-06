@@ -3,7 +3,8 @@
 //   - L2 banks never answer with a bus error (SLVERR/DECERR);
 //   - Any DMA AXI4 error response on the data crossbar is DECERR (unmapped address);
 //   - Timer irq_o reflects (mtime >= mtimecmp) one cycle later (TMR-02);
-//   - DMA irq_o matches |(irq_en & (done | err)) every cycle (DMA-06).
+//   - DMA irq_o matches |(irq_en & (done | err)) every cycle, DONE/ERR pulses are mutually
+//     exclusive, and BUSY clears on DONE/ERR even on same-cycle zero-length START (DMA-06, DMA-08).
 //
 // Bound only at RTL (left out at gate level where internal nets/hierarchy may be optimized).
 
@@ -66,7 +67,10 @@ module dma_regs_sva
 (
   input logic                    clk_i,
   input logic                    rst_ni,
+  input logic [NUM_CHANNELS-1:0] ch_done_i,
+  input logic [NUM_CHANNELS-1:0] ch_err_i,
   input logic [NUM_CHANNELS-1:0] irq_en_q,
+  input logic [NUM_CHANNELS-1:0] busy_q,
   input logic [NUM_CHANNELS-1:0] done_q,
   input logic [NUM_CHANNELS-1:0] err_q,
   input logic                    irq_o
@@ -78,6 +82,14 @@ module dma_regs_sva
   a_irq_matches: assert property (irq_o === (|(irq_en_q & (done_q | err_q))))
     else $error("dma_regs: irq_o (%b) != |(irq_en %b & (done %b | err %b))",
                 irq_o, irq_en_q, done_q, err_q);
+
+  for (genvar c = 0; c < NUM_CHANNELS; c++) begin : gen_ch
+    a_done_err_mutex: assert property (!(ch_done_i[c] && ch_err_i[c]))
+      else $error("dma_regs ch%0d: ch_done_i and ch_err_i asserted simultaneously", c);
+
+    a_busy_clear_on_done_err: assert property ((ch_done_i[c] || ch_err_i[c]) |=> !busy_q[c])
+      else $error("dma_regs ch%0d: busy_q remained high after ch_done_i/ch_err_i", c);
+  end
 
 endmodule
 
@@ -101,11 +113,14 @@ bind periph_timer periph_timer_sva u_periph_timer_sva (
 );
 
 bind dma_regs dma_regs_sva u_dma_regs_sva (
-  .clk_i   (clk_i   ),
-  .rst_ni  (rst_ni  ),
-  .irq_en_q(irq_en_q),
-  .done_q  (done_q  ),
-  .err_q   (err_q   ),
-  .irq_o   (irq_o   )
+  .clk_i    (clk_i    ),
+  .rst_ni   (rst_ni   ),
+  .ch_done_i(ch_done_i),
+  .ch_err_i (ch_err_i ),
+  .irq_en_q (irq_en_q ),
+  .busy_q   (busy_q   ),
+  .done_q   (done_q   ),
+  .err_q    (err_q    ),
+  .irq_o    (irq_o    )
 );
 `endif

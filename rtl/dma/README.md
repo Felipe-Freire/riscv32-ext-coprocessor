@@ -30,7 +30,12 @@ Base `0x4000_1000`. Channel `n` (0–2) is at offset `0x20·n`:
 | `0x1C` | `STATUS` | RO / W1C | Bit 0 `BUSY` (RO), bit 1 `DONE` (W1C), bit 2 `ERR` (W1C) |
 
 `DONE` is set when the last beat is accepted by the stream (channels 0, 1) or written to L2
-(channel 2). `ERR` is set on an AXI error response, and the channel stops. Writes to a busy
+(channel 2). Starting with `LEN = 0`, `CNT1 = 0` or `CNT2 = 0` sets `DONE` immediately with
+`BUSY = 0` and issues no AXI4 or stream traffic. Channels 0 and 1 also accept odd 8-byte aligned
+`LEN`, dropping the unused high 64-bit half at the end of each row. `ERR` is set on an AXI error
+response, and the channel stops (channels 0 and 1 hold any single already-offered `TVALID` beat
+stable until `TREADY` before flushing). Channel 2 bounds `c_tready_o` strictly to known burst
+demand so beats past the configured transfer length are never consumed. Writes to a busy
 channel's registers are ignored. `irq_o` is high while any channel has `IRQ_EN` set together with
 `DONE` or `ERR`.
 
@@ -47,6 +52,12 @@ channel's registers are ignored. `irq_o` is high while any channel has `IRQ_EN` 
 | `irq_o` | out | Interrupt to the core (`MEIP`) |
 
 AXI4 and AXI4-Lite ports are packed request/response structs (`_req_t`, `_rsp_t`).
+
+## Verification
+
+Unit testbenches live in [`verif/unit/dma/`](../../verif/unit/dma/) (`tb_dma_regs`,
+`tb_dma_addr_gen`, `tb_dma_top`, `tb_dma_coproc`) and the full block-level UVM environment lives in
+[`verif/uvm/dma/`](../../verif/uvm/dma/README.md) (`make regress BLOCK=dma TIER=smoke|nightly|gls`).
 
 ---
 [← Back to RTL](../README.md)

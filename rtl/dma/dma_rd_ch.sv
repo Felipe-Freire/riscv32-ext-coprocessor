@@ -106,8 +106,13 @@ module dma_rd_ch
   logic        stream_fire;
   logic        last_row_beat64;
 
+  logic        tvalid_hold_q, tvalid_hold_d;
+
   assign row_beats64_cfg = cfg_i.len[31:3];
-  assign tvalid_o        = !fifo_empty && (state_q != RdIdle) && (state_q != RdErrDone);
+  // In RdErrDone, keep TVALID asserted only for a single beat already offered under TREADY=0
+  // before the error arrived (AXI4-Stream requires TVALID/TDATA stability until handshake).
+  assign tvalid_o        = (state_q == RdErrDone) ? tvalid_hold_q
+                                                  : (!fifo_empty && (state_q != RdIdle));
   assign tdata_o         = half_sel_q ? fifo_mem[rd_ptr_q][127:64] : fifo_mem[rd_ptr_q][63:0];
   assign stream_fire     = tvalid_o && tready_i;
   assign last_row_beat64 = (row_beats64_rem_q == 29'd1);
@@ -148,9 +153,10 @@ module dma_rd_ch
   assign has_space      = (fifo_free >= ({1'b0, cmd_len} + 9'd1));
 
   always_comb begin : rd_fsm
-    state_d      = state_q;
-    last_burst_d = last_burst_q;
-    err_seen_d   = err_seen_q;
+    state_d       = state_q;
+    last_burst_d  = last_burst_q;
+    err_seen_d    = err_seen_q;
+    tvalid_hold_d = tvalid_hold_q;
 
     ar_valid_o = 1'b0;
     cmd_ready  = 1'b0;
@@ -195,7 +201,8 @@ module dma_rd_ch
 
           if (r_i.last) begin
             if (err_seen_q || (r_i.resp != AXI_RESP_OKAY)) begin
-              state_d = RdErrDone;
+              tvalid_hold_d = tvalid_o && !tready_i;
+              state_d       = RdErrDone;
             end else if (last_burst_q) begin
               state_d = RdDrain;
             end else begin
@@ -214,10 +221,16 @@ module dma_rd_ch
       end
 
       RdErrDone: begin
-        gen_abort  = 1'b1;
-        fifo_flush = 1'b1;
-        err_o      = 1'b1;
-        state_d    = RdIdle;
+        gen_abort = 1'b1;
+        if (tvalid_hold_q) begin
+          if (tready_i) begin
+            tvalid_hold_d = 1'b0;
+          end
+        end else begin
+          fifo_flush = 1'b1;
+          err_o      = 1'b1;
+          state_d    = RdIdle;
+        end
       end
 
       default: state_d = RdIdle;
@@ -226,13 +239,15 @@ module dma_rd_ch
 
   always_ff @(posedge clk_i or negedge rst_ni) begin : rd_state_regs
     if (!rst_ni) begin
-      state_q      <= RdIdle;
-      last_burst_q <= 1'b0;
-      err_seen_q   <= 1'b0;
+      state_q       <= RdIdle;
+      last_burst_q  <= 1'b0;
+      err_seen_q    <= 1'b0;
+      tvalid_hold_q <= 1'b0;
     end else begin
-      state_q      <= state_d;
-      last_burst_q <= last_burst_d;
-      err_seen_q   <= err_seen_d;
+      state_q       <= state_d;
+      last_burst_q  <= last_burst_d;
+      err_seen_q    <= err_seen_d;
+      tvalid_hold_q <= tvalid_hold_d;
     end
   end
 

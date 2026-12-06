@@ -6,7 +6,7 @@ goals are in the [verification plan](../docs/README.md#verification).
 | Directory | Contents |
 |---|---|
 | [`unit/`](unit/) | Directed, self-checking testbenches: `unit/<block>/tb_<module>.sv` |
-| [`uvm/`](uvm/) | UVM agents (`agents/`) and environments ([`core/`](uvm/core/README.md), `core_pc/` for `rv32_pc`, [`coproc/`](uvm/coproc/README.md), `top/`) |
+| [`uvm/`](uvm/) | UVM agents (`agents/`) and environments ([`core/`](uvm/core/README.md), `core_pc/` for `rv32_pc`, [`coproc/`](uvm/coproc/README.md), [`dma/`](uvm/dma/README.md), [`top/`](uvm/top/README.md)) |
 | [`models/`](models/) | Reference models: the coprocessor golden model in `models/coproc/`, the Spike lock-step co-simulation in [`models/riscv/`](models/README.md) |
 | [`assertions/`](assertions/) | SVA properties, attached to the RTL through `bind` files; `<block>.f` lists those of a block, compiled through `SIM_FLIST_<block>` |
 | [`regress/`](regress/) | Regression lists |
@@ -111,11 +111,11 @@ architectural test suite in `vendor/riscv-arch-test`. Prepared, not yet run: the
 
 ## UVM environments
 
-Each `uvm/<block>/` has `tb/`, `env/`, `seq/` and `tests/` (the SoC environment has no
-sequences: its stimulus is the program). Classes go one per file (`.svh`), named after the class
+Each `uvm/<block>/` has `tb/`, `env/`, `seq/` and `tests/` (on the SoC, the primary stimulus is the
+program, complemented by external pin stimulus objects in `seq/`). Classes go one per file (`.svh`), named after the class
 and included by one package per agent or environment. Agents shared by the environments are in
 `uvm/agents/`: OBI, AXI4, AXI4-Lite, AXI4-Stream, each with its protocol assertions in its
-interface. Tests: [`uvm/coproc`](uvm/coproc/README.md), [`uvm/top`](uvm/top/README.md).
+interface. Tests: [`uvm/core`](uvm/core/README.md), [`uvm/coproc`](uvm/coproc/README.md), [`uvm/dma`](uvm/dma/README.md), [`uvm/top`](uvm/top/README.md).
 
 Run a test with `make sim UVM=core_pc TEST=core_pc_smoke_test SEED=random COV=1`. Each environment
 has `<env>.f` and the top `tb_<env>`, and its name starts with its block (`core_pc` → `core`).

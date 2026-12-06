@@ -142,7 +142,7 @@ B from bank 0 while it writes C to bank 1.
 
 | Testbench | Checks |
 |---|---|
-| [`verif/uvm/top`](../../verif/uvm/top/README.md) | `soc_top` running the programs of `sw/tests`: monitors on every internal port, scoreboards of routing, memories and the coprocessor, the register model, the interrupts, and the core in lock-step with Spike; the tests of the [verification plan](../../docs/verif/verification-plan.md) (T27–T32) |
+| [`verif/uvm/top`](../../verif/uvm/top/README.md) | `soc_top` running the programs of `sw/tests`: passive monitors on every internal port, scoreboards of routing, DMA (`top_dma_scoreboard`), memories and the coprocessor, OBI/GPIO monitors (`top_obi_coverage`, `top_gpio_monitor`), the register model (BUSY-aware), `soc_top_sva`, external pin stimulus (`seq/`), interrupts, and the core in lock-step with Spike; 19 UVM tests covering the [verification plan](../../docs/verif/verification-plan.md) (T27–T44, incl. T37b) |
 | `tb_bus_dma_coproc` | [`bus_top`](../bus/README.md), `dma_top` and `coproc_top` connected as in the SoC, without the core and the memories. An OBI driver on the core data port runs the [matrix multiplication sequence](../../sw/README.md#matrix-multiplication) over the control bus and loads C back over the data bus; the L2 banks are `axi_sim_mem` and `clk_acc_i` is asynchronous. Sizes from one tile to full buffers (8×8×2048, 64×128×128) and random ones, each C checked in the bank and as the core loads it; DMA reads outside the L2 (`ERR`, `irq_o`); at elaboration, the widths of `dma_pkg` and `coproc_pkg` against the buses of `soc_pkg` |
 
 `make sim TB=tb_bus_dma_coproc SEED=random PLUSARGS=+RAND=<n>` adds `n` random sizes (2 by

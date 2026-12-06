@@ -1,5 +1,5 @@
-// SYS-13 / DMA-01..03 / DMA-06: DMA zero-length starts, IRQ_EN on Ch0 & Ch1, 4 KiB boundary
-// crossing on all 3 channels, 3D strides/counts, BUSY write protection, partial WSTRB, and SLVERR.
+// SYS-13 / DMA-01..03 / DMA-06: IRQ_EN on Ch0 & Ch1, 4 KiB boundary crossing on all 3 channels,
+// 3D strides/counts, BUSY write protection, partial WSTRB, and SLVERR (zero-length is T37b).
 class soc_dma_3d_test extends top_base_test;
 
   `uvm_component_utils(soc_dma_3d_test)

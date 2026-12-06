@@ -96,9 +96,13 @@ Ports of `sram_sp_2048x32_m8`, all sampled on the rising edge of `clk0`:
 | `vdd`, `gnd` | | Supply rings |
 
 The model writes and reads on the falling edge of the cycle that sampled the access. `dout0` is
-valid 3 ns (`DELAY`) after that falling edge and turns X 1 ns (`T_HOLD`) after the next rising
-edge. A clock period under 6 ns therefore needs a smaller `DELAY` in simulation, and a block that
-needs the data for longer than one cycle registers it ([`prim_ram_1p`](../../../rtl/prim/README.md)).
+delayed after that falling edge by a Verilog `specify` block (default `0.362 ns`, matching the
+analytical TT Liberty model and back-annotated directly by SDF during `GLS=1 SDF=1` runs, replacing
+OpenRAM's arbitrary `DELAY = 3` ns placeholder; `DELAY` defaults to `0`), and turns X 1 ns
+(`T_HOLD`) after the next rising edge. Input `$setuphold` and clock `$width` checks inside `specify`
+are active under `` `ifdef GLS `` so RTL simulations with zero-delay flop NBAs do not flag spurious
+hold warnings. A block that needs the data for longer than one cycle registers it
+([`prim_ram_1p`](../../../rtl/prim/README.md)).
 
 ## Timing and power
 
