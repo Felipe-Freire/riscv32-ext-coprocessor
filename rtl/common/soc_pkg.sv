@@ -1,6 +1,6 @@
 // SoC package: the memory map of rtl/top/README.md, the address rules and configurations of the
-// crossbars, and the request/response types of the buses (AXI4 data bus, AXI4-Lite control bus,
-// OBI data port of the core). The AXI types come from the macros of vendor/axi (axi/typedef.svh),
+// crossbars and of the demuxes of the core ports, and the request/response types of the buses (AXI4
+// data bus, AXI4-Lite control bus, OBI data port of the core). The AXI types come from the macros of vendor/axi (axi/typedef.svh),
 // so they have the field layout the PULP crossbars and dma_top expect.
 //
 // Naming: on the data bus, "mst" and "slv" name the device on that side of the crossbar, not the
@@ -25,6 +25,7 @@ package soc_pkg;
   parameter logic [31:0] TIMER_BASE    = 32'h4000_0000;
   parameter logic [31:0] DMA_BASE      = 32'h4000_1000;
   parameter logic [31:0] COPROC_BASE   = 32'h4000_2000;
+  parameter logic [31:0] GPIO_BASE     = 32'h4000_3000;
   parameter logic [31:0] PERIPH_SIZE   = 32'h0000_1000;  // 4 KiB register window per peripheral
 
   // Control bus window of the core data port. It holds every peripheral, so adding one changes only
@@ -56,10 +57,19 @@ package soc_pkg;
 
   // ---- Control bus: AXI4-Lite crossbar, the core bridge x the peripherals' registers -----------
 
-  parameter int unsigned CTRL_NUM_SLV    = 3;
+  parameter int unsigned CTRL_NUM_SLV    = 4;
   parameter int unsigned CTRL_SLV_TIMER  = 0;
   parameter int unsigned CTRL_SLV_DMA    = 1;
   parameter int unsigned CTRL_SLV_COPROC = 2;
+  parameter int unsigned CTRL_SLV_GPIO   = 3;
+
+  // ---- Core fetch port: the targets of the fetch demux -------------------------------------------
+  // A fetch outside the Boot ROM and the I-TCM gets an error from the demux itself, which the core
+  // takes as an instruction access fault.
+
+  parameter int unsigned FETCH_NUM_TGT  = 2;
+  parameter int unsigned FETCH_TGT_ROM  = 0;  // Boot ROM
+  parameter int unsigned FETCH_TGT_ITCM = 1;  // I-TCM
 
   // ---- Core data port: the targets of the OBI demux --------------------------------------------
   // An address outside these three windows (Boot ROM and I-TCM included: the core cannot load from
@@ -125,6 +135,7 @@ package soc_pkg;
 
   // Control bus: one register window per peripheral.
   parameter rule_t [CTRL_NUM_SLV-1:0] CTRL_ADDR_MAP = '{
+    '{idx: CTRL_SLV_GPIO,   start_addr: GPIO_BASE,   end_addr: GPIO_BASE + PERIPH_SIZE},
     '{idx: CTRL_SLV_COPROC, start_addr: COPROC_BASE, end_addr: COPROC_BASE + PERIPH_SIZE},
     '{idx: CTRL_SLV_DMA,    start_addr: DMA_BASE,    end_addr: DMA_BASE + PERIPH_SIZE},
     '{idx: CTRL_SLV_TIMER,  start_addr: TIMER_BASE,  end_addr: TIMER_BASE + PERIPH_SIZE}
@@ -135,6 +146,12 @@ package soc_pkg;
     '{idx: CORE_TGT_CTRL, start_addr: CTRL_BASE, end_addr: CTRL_BASE + CTRL_SIZE},
     '{idx: CORE_TGT_DATA, start_addr: L2_BASE,   end_addr: L2_BASE + L2_SIZE},
     '{idx: CORE_TGT_DTCM, start_addr: DTCM_BASE, end_addr: DTCM_BASE + DTCM_SIZE}
+  };
+
+  // Core fetch port demux.
+  parameter rule_t [FETCH_NUM_TGT-1:0] FETCH_ADDR_MAP = '{
+    '{idx: FETCH_TGT_ITCM, start_addr: ITCM_BASE,     end_addr: ITCM_BASE + ITCM_SIZE},
+    '{idx: FETCH_TGT_ROM,  start_addr: BOOT_ROM_BASE, end_addr: BOOT_ROM_BASE + BOOT_ROM_SIZE}
   };
 
   // ---- Crossbar configurations (vendor/axi/doc/axi_xbar.md) ----------------------------------------

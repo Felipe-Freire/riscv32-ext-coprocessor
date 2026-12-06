@@ -49,6 +49,7 @@ _start:
 3:
   li   t0, 0
   call main
+  mv   s0, a0
 
   // tohost = (code << 1) | 1, code in a0
   .globl exit
@@ -57,48 +58,17 @@ exit:
   ori  a0, a0, 1
   la   t0, tohost
   sw   a0, 0(t0)
-4:
-  j    4b          // Spike polls tohost every few hundred instructions
 
-  .align 2
-  .globl trap_default
-trap_default:
-  csrw mscratch, t0
-  csrr t0, mcause
-  bltz t0, 6f              // interrupt
-  addi t0, t0, -1          // instruction access fault
-  beqz t0, 5f
-  addi t0, t0, -4          // load access fault
-  beqz t0, 5f
-  addi t0, t0, -2          // store access fault
-  beqz t0, 5f
-  csrr a0, mcause          // anything else: exit with 0x100 + mcause
-  ori  a0, a0, 0x100
-  j    exit
-5:
-  csrr t0, mscratch        // retry
-  mret
-6:
-  addi sp, sp, -16
-  sw   t1, 0(sp)
-  andi t0, t0, 0xf
-  li   t1, 1               // timer (cause 7): bit 0
-  addi t0, t0, -7
-  beqz t0, 7f
-  li   t1, 2               // external (cause 11): bit 1
-7:
-  la   t0, irq_ack
+#ifdef SOC_PLATFORM
+  // On soc_top the result also goes to the pins: GPIO_OUT = 0x8000_0000 | code, 0 for a pass
+  // (rtl/periph/README.md#gpio). The testbench watches gpio_o, at RTL and at gate level.
+  li   t0, 0x40003000
+  li   t1, 0x80000000
+  or   t1, t1, s0
   sw   t1, 0(t0)
-  la   t0, irq_count
-  lw   t1, 0(t0)
-  addi t1, t1, 1
-  sw   t1, 0(t0)
-  lw   t1, 0(sp)
-  addi sp, sp, 16
-  csrr t0, mscratch
-  mret
-  .globl trap_default_end
-trap_default_end:
+#endif
+3:
+  j    3b          // Spike polls tohost every few hundred instructions
 
   .section .htif, "aw", @progbits
   .align 6

@@ -27,9 +27,16 @@ MICROMAMBA_URL     := https://github.com/mamba-org/micromamba-releases/releases/
 MICROMAMBA          = $(VENV)/bin/micromamba
 MAMBA_ENV           = MAMBA_ROOT_PREFIX=$(VENV)/mamba
 
-.PHONY: venv
+# RISC-V tools: the bare-metal GCC (xPack) and Spike, built by setup.sh --conda against the Boost
+# and dtc of $(EDA), with no root. sw/sw.mk and scripts/sim/sim.mk take them from $(RISCV)/bin.
+RISCV              ?= $(VENV)/riscv
+
+.PHONY: venv riscv-tools
 
 venv: $(VENV_STAMP) $(EDA_STAMP)
+
+riscv-tools: $(VENV_STAMP) $(EDA_STAMP)
+	@RISCV=$(RISCV) $(PROJ_ROOT)/setup.sh --conda
 
 $(VENV_STAMP): $(PROJ_ROOT)/requirements.txt
 	@test -x $(VENV)/bin/python3 || { echo "[venv] Creating $(VENV) with $(PYTHON_BOOT)"; \

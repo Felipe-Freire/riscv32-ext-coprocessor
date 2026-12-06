@@ -10,6 +10,13 @@
 #            for their layout. 0.28.3 from vlsida-eda, the OpenRAM channel, is the version
 #            OpenRAM's installer pins.
 #
+# and the ones the RISC-V tools need (setup.sh --conda, `make riscv-tools`):
+#
+#   libboost-devel, dtc   Boost and the device-tree compiler, to build Spike (vendor/riscv-isa-sim)
+#                         without system packages; Spike also runs dtc at run time
+#   verilator             a complete Verilator (the one of the system lacks its include/), for
+#                         SIM=verilator. 5.022 is the newest the Python 3.8 of klayout allows
+#
 # Versions and builds are pinned, so every machine gets the same tools. A change here rebuilds
 # .venv/eda on the next `make venv` or `make openram`.
 channels:
@@ -18,3 +25,6 @@ channels:
 dependencies:
   - conda-forge::ngspice=41=ha770c72_0
   - vlsida-eda::klayout=0.28.3=py38h2bc3f7f_0
+  - conda-forge::libboost-devel=1.85.0=h00ab1b0_2
+  - conda-forge::dtc=1.7.2=h280c20c_6
+  - conda-forge::verilator=5.022=h7cd9344_1

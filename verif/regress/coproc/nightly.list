@@ -1,0 +1,11 @@
+# coproc: the random tests with new seeds, and the largest K.
+UVM=coproc TEST=coproc_matmul_rand_test SEED=random PLUSARGS=+JOBS=100
+UVM=coproc TEST=coproc_matmul_rand_test SEED=random PLUSARGS=+JOBS=100
+UVM=coproc TEST=coproc_matmul_rand_test SEED=random PLUSARGS=+JOBS=100
+UVM=coproc TEST=coproc_cdc_test SEED=random
+UVM=coproc TEST=coproc_cdc_test SEED=random
+UVM=coproc TEST=coproc_cdc_test SEED=random
+UVM=coproc TEST=coproc_reset_test SEED=random
+UVM=coproc TEST=coproc_reset_test SEED=random
+UVM=coproc TEST=coproc_reset_test SEED=random
+UVM=coproc TEST=coproc_matmul_directed_test PLUSARGS=+BIG_K

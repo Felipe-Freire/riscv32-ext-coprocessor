@@ -1,0 +1,95 @@
+# top: comprehensive coverage closure regression.
+# Covers random seeds, max buffer dimensions, extreme CDC clock ratios (1:4..4:1 and 1:1),
+# DMA errors/3D/4KiB splits, IRQ priority/blocking/masking, full bus partial accesses & SLVERR,
+# mid-operation async reset recovery, external GPIO stimulus, OpenRAM macro RTL (MEM_TECH),
+# and every generic sw/tests program against Spike in lock-step (G7).
+# Every run has a unique (TEST, PROG, TAG, SEED, MEM_TECH) so parallel runs never collide.
+TB=tb_bus_dma_coproc SEED=101 PLUSARGS=+RAND=8
+TB=tb_bus_dma_coproc SEED=202 PLUSARGS=+RAND=8
+
+UVM=top TEST=soc_boot_test SEED=101
+UVM=top TEST=soc_boot_test TAG=boot_trap SEED=102 PLUSARGS=+BOOT_TRAP
+
+UVM=top TEST=soc_matmul_poll_test TAG=rand1 SEED=123 PLUSARGS="+MAX_DIM=88 +JOBS=2"
+UVM=top TEST=soc_matmul_poll_test TAG=rand2 SEED=456 PLUSARGS="+MAX_DIM=88 +JOBS=2"
+UVM=top TEST=soc_matmul_poll_test TAG=max88 SEED=789 PLUSARGS="+M=88 +N=88 +K=88"
+UVM=top TEST=soc_matmul_poll_test TAG=clk1x SEED=301 PLUSARGS="+M=16 +N=16 +K=16 +ACC_PERIOD=10"
+
+UVM=top TEST=soc_matmul_irq_test TAG=rand1 SEED=456 PLUSARGS="+MAX_DIM=88 +JOBS=3"
+UVM=top TEST=soc_matmul_irq_test TAG=rand2 SEED=123 PLUSARGS="+MAX_DIM=88 +JOBS=3"
+UVM=top TEST=soc_matmul_irq_test TAG=k2048 SEED=789 PLUSARGS="+M=8 +N=8 +K=2048"
+UVM=top TEST=soc_matmul_irq_test TAG=clk4x SEED=302 PLUSARGS="+M=16 +N=16 +K=32 +ACC_PERIOD=2.5"
+UVM=top TEST=soc_matmul_irq_test TAG=clkqtr SEED=303 PLUSARGS="+M=16 +N=16 +K=16 +ACC_PERIOD=40"
+
+UVM=top TEST=soc_watchdog_test SEED=123 PLUSARGS=+MAX_DIM=48
+UVM=top TEST=soc_watchdog_test SEED=456 PLUSARGS=+MAX_DIM=48
+
+UVM=top TEST=soc_concurrent_test TAG=poll SEED=123 PLUSARGS="+MAX_DIM=64 +MODE=0"
+UVM=top TEST=soc_concurrent_test TAG=irq  SEED=456 PLUSARGS="+MAX_DIM=64 +MODE=1"
+UVM=top TEST=soc_concurrent_test TAG=rand SEED=789 PLUSARGS=+MAX_DIM=64
+
+UVM=top TEST=soc_timer_test SEED=123
+UVM=top TEST=soc_timer_test SEED=456
+
+UVM=top TEST=soc_faults_test SEED=123
+UVM=top TEST=soc_faults_test SEED=456
+
+UVM=top TEST=soc_gpio_test SEED=132
+UVM=top TEST=soc_gpio_test SEED=456
+
+UVM=top TEST=soc_dma_err_test SEED=123
+UVM=top TEST=soc_dma_err_test SEED=456
+
+UVM=top TEST=soc_dma_3d_test SEED=123
+UVM=top TEST=soc_dma_3d_test SEED=456
+UVM=top TEST=soc_dma_zero_len_test SEED=123
+
+UVM=top TEST=soc_bus_stress_test SEED=123
+UVM=top TEST=soc_bus_stress_test SEED=456
+
+UVM=top TEST=soc_irq_stress_test SEED=123
+UVM=top TEST=soc_irq_stress_test SEED=456
+
+UVM=top TEST=soc_cop_stress_test TAG=fast4x SEED=123 PLUSARGS="+ACC_PERIOD=2.5"
+UVM=top TEST=soc_cop_stress_test TAG=equal  SEED=124 PLUSARGS="+ACC_PERIOD=10"
+UVM=top TEST=soc_cop_stress_test TAG=slow4x SEED=125 PLUSARGS="+ACC_PERIOD=40"
+UVM=top TEST=soc_cop_stress_test TAG=bigk   SEED=126 PLUSARGS="+BIG_K +ACC_PERIOD=5"
+
+UVM=top TEST=soc_reset_test TAG=early SEED=123 PLUSARGS="+RST_DELAY=20"
+UVM=top TEST=soc_reset_test TAG=mid   SEED=124 PLUSARGS="+RST_DELAY=90"
+UVM=top TEST=soc_reset_test TAG=late  SEED=125 PLUSARGS="+RST_DELAY=200"
+
+UVM=top TEST=soc_gpio_ext_test SEED=123
+UVM=top TEST=soc_gpio_ext_test SEED=456
+
+UVM=top TEST=soc_l2_bank_stress_test TAG=fast4x SEED=123 PLUSARGS="+ACC_PERIOD=2.5"
+UVM=top TEST=soc_l2_bank_stress_test TAG=slow4x SEED=456 PLUSARGS="+ACC_PERIOD=40"
+
+# RTL verification with OpenRAM macro behavioral models (SYS-15)
+UVM=top TEST=soc_boot_test MEM_TECH=openram45 SEED=1
+UVM=top TEST=soc_matmul_irq_test MEM_TECH=openram45 SEED=1
+UVM=top TEST=soc_dma_3d_test MEM_TECH=openram45 SEED=1
+
+# Generic RV32I/Zicsr software suite in lock-step with Spike (G7 / SYS-06)
+UVM=top TEST=soc_cosim_test PROG=bitops
+UVM=top TEST=soc_cosim_test PROG=branch
+UVM=top TEST=soc_cosim_test PROG=compare
+UVM=top TEST=soc_cosim_test PROG=crc32
+UVM=top TEST=soc_cosim_test PROG=csr
+UVM=top TEST=soc_cosim_test PROG=div
+UVM=top TEST=soc_cosim_test PROG=fence
+UVM=top TEST=soc_cosim_test PROG=fixedpoint
+UVM=top TEST=soc_cosim_test PROG=hazard
+UVM=top TEST=soc_cosim_test PROG=jump
+UVM=top TEST=soc_cosim_test PROG=loadstore
+UVM=top TEST=soc_cosim_test PROG=logic
+UVM=top TEST=soc_cosim_test PROG=matmul
+UVM=top TEST=soc_cosim_test PROG=memcpy
+UVM=top TEST=soc_cosim_test PROG=mult
+UVM=top TEST=soc_cosim_test PROG=predictor
+UVM=top TEST=soc_cosim_test PROG=recursion
+UVM=top TEST=soc_cosim_test PROG=sort
+UVM=top TEST=soc_cosim_test PROG=sub
+UVM=top TEST=soc_cosim_test PROG=sum
+UVM=top TEST=soc_cosim_test PROG=trap
+UVM=top TEST=soc_cosim_test PROG=upper

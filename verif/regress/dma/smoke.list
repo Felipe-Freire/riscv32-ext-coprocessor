@@ -1,0 +1,6 @@
+# dma: the directed testbenches of dma_top and its units, and the DMA against coproc_top. They
+# are deterministic, so the DMA has no nightly tier; it runs at random in the top tiers.
+TB=tb_dma_regs
+TB=tb_dma_addr_gen
+TB=tb_dma_top
+TB=tb_dma_coproc

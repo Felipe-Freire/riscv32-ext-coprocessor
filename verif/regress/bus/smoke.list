@@ -1,0 +1,5 @@
+# bus: the address map, the data crossbar, the core bridge and bus_top.
+TB=tb_soc_pkg
+TB=tb_bus_axi_xbar
+TB=tb_bus_obi2axi
+TB=tb_bus_top

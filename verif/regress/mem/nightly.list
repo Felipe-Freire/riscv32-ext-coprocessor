@@ -1,0 +1,5 @@
+# mem: random accesses with new seeds, on the OpenRAM macros.
+TB=tb_mem_tcm SEED=random MEM_TECH=openram45 PLUSARGS=+OPS=100000
+TB=tb_mem_l2_bank SEED=random MEM_TECH=openram45 PLUSARGS=+TXNS=10000
+TB=tb_mem_fetch SEED=random MEM_TECH=openram45 PLUSARGS=+OPS=100000
+TB=tb_mem_fetch SEED=random PLUSARGS=+OPS=100000

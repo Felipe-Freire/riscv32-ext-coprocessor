@@ -3,3 +3,5 @@
 // from rtl/prim/ otherwise. The macros themselves are not RTL: synthesis reads their Liberty and
 // LEF, simulation their Verilog models (MEM_LIBS, MEM_LEFS, MEM_MODELS in syn/tech/tech.mk).
 ${PROJ_ROOT}/rtl/prim/openram45/prim_ram_1p.sv
+${PROJ_ROOT}/rtl/prim/prim_flop_2sync.sv
+${PROJ_ROOT}/rtl/prim/prim_rst_sync.sv

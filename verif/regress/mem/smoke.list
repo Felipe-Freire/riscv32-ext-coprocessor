@@ -1,0 +1,8 @@
+# mem: TCMs, L2 bank and the fetch path (Boot ROM, I-TCM, fetch demux), generic and on the
+# OpenRAM macros.
+TB=tb_mem_tcm
+TB=tb_mem_tcm MEM_TECH=openram45
+TB=tb_mem_l2_bank
+TB=tb_mem_l2_bank MEM_TECH=openram45
+TB=tb_mem_fetch
+TB=tb_mem_fetch MEM_TECH=openram45

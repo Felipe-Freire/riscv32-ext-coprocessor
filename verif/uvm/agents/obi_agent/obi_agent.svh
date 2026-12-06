@@ -1,11 +1,9 @@
-// OBI agent: responder (driver and sequencer) when active, monitor always.
-
+// Passive OBI agent: a monitor on a data port. (The ports of the SoC are driven by the core and by
+// the demux; a unit testbench that needs a master has its own driver.)
 class obi_agent extends uvm_agent;
 
-  obi_agent_cfg              cfg;
-  obi_driver                 driver;
-  uvm_sequencer #(obi_item)  sequencer;
-  obi_monitor                monitor;
+  obi_agent_cfg cfg;
+  obi_monitor   mon;
 
   `uvm_component_utils(obi_agent)
 
@@ -18,17 +16,8 @@ class obi_agent extends uvm_agent;
     if (!uvm_config_db #(obi_agent_cfg)::get(this, "", "cfg", cfg)) begin
       `uvm_fatal("CFG", "obi_agent_cfg not found in config_db")
     end
-    monitor     = obi_monitor::type_id::create("monitor", this);
-    monitor.cfg = cfg;
-    if (cfg.is_active == UVM_ACTIVE) begin
-      driver     = obi_driver::type_id::create("driver", this);
-      driver.cfg = cfg;
-      sequencer  = uvm_sequencer #(obi_item)::type_id::create("sequencer", this);
-    end
-  endfunction
-
-  function void connect_phase(uvm_phase phase);
-    if (cfg.is_active == UVM_ACTIVE) driver.seq_item_port.connect(sequencer.seq_item_export);
+    mon     = obi_monitor::type_id::create("mon", this);
+    mon.cfg = cfg;
   endfunction
 
 endclass

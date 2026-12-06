@@ -7,8 +7,10 @@
 # Directed testbench (TB=): verif/unit/<block>/<TB>.sv. The directory names the block, whose RTL
 # file lists come from the top-level Makefile, and the last module of the file is the top.
 # UVM test (UVM= TEST=): verif/uvm/<env>/<env>.f with the top tb_<env>; the block is the first word
-# of the environment name (core_pc -> core). An optional verif/uvm/<env>/<env>.mk adds what the
-# environment needs to run (UVM_PREPARE, UVM_SIM_ENV, UVM_SIM_ARGS).
+# of the environment name (core_pc -> core). An environment may add a verif/uvm/<env>/<env>.mk:
+# SIM_UVM_PREPARE runs before the simulator, SIM_UVM_ARGS go to it.
+# Program on the SoC (UVM=top PROG=): sw/tests/<PROG> built with PLATFORM=soc, loaded by the test
+# (verif/uvm/top/README.md).
 # Co-simulation (SW=): a program from sw/tests runs on the testbench (tb_rv32_core_cosim by default)
 # and on Spike, and the two retirement traces are compared. With UVM= the program runs in the UVM
 # environment instead (UVM=core), whose scoreboard steps Spike in lock-step itself.
@@ -18,14 +20,20 @@ TB        ?=
 UVM       ?=
 TEST      ?=
 SEED      ?= 1
+TAG       ?=
 VERBOSITY ?= UVM_MEDIUM
 PLUSARGS  ?=
 WAVES     ?= 0
 GUI       ?= 0
 COV       ?= 0
+COV_FILE  ?=
+COV_DB    ?=
+COV_REFINE ?=
+IMC       ?= imc
 GLS       ?= 0
 SDF       ?= 0
-LIST      ?= $(PROJ_ROOT)/verif/regress/smoke.list
+TIER      ?= smoke
+LIST      ?=
 JOBS      ?= 1
 
 SIM_TOOLS  = $(notdir $(patsubst %/,%,$(dir $(wildcard $(PROJ_ROOT)/scripts/sim/*/sim.mk))))
@@ -36,7 +44,7 @@ SIM_TOOLS  = $(notdir $(patsubst %/,%,$(dir $(wildcard $(PROJ_ROOT)/scripts/sim/
 # with memory at the same base address. Spike logs every commit (--log-commits), the testbench logs
 # every retirement, and check_sim.py compares the two with scripts/utils/cmp_trace.py.
 
-RISCV        ?= $(BUILD_DIR)/riscv
+# $(RISCV) comes from scripts/venv.mk: where make riscv-tools installs Spike, next to the dtc it runs.
 SPIKE        ?= $(RISCV)/bin/spike
 SPIKE_ISA    ?= rv32i_zicsr
 # Machine mode only, like the core: Spike would otherwise implement S and U as well and report
@@ -82,9 +90,9 @@ cosim-spike: $(SPIKE_LOG)
 # Spike exits with the program's own exit code, which crt0 takes from main: a nonzero one means a
 # CHECK in the program failed on the reference itself, so the program is wrong, not the core.
 $(SPIKE_LOG): $(SW_ELF)
-	@[ -x "$(SPIKE)" ] || { echo "[sim] $(SPIKE) not found, run ./setup.sh first" >&2; exit 1; }
+	@[ -x "$(SPIKE)" ] || { echo "[sim] $(SPIKE) not found, run make riscv-tools (or ./setup.sh) first" >&2; exit 1; }
 	@echo "[sim] Spike: $(SW)"
-	@$(SPIKE) --isa=$(SPIKE_ISA) --priv=$(SPIKE_PRIV) --log-commits --log=$@ $< || { \
+	@PATH=$(RISCV)/bin:$$PATH $(SPIKE) --isa=$(SPIKE_ISA) --priv=$(SPIKE_PRIV) --log-commits --log=$@ $< || { \
 	  code=$$?; rm -f $@; \
 	  echo "[sim] FAIL $(SW): check $$code failed on Spike itself, so the program is wrong" >&2; \
 	  exit $$code; }
@@ -95,17 +103,32 @@ SIM_TB_FILE = $(firstword $(wildcard $(PROJ_ROOT)/verif/unit/*/$(TB).sv))
 SIM_UVM_DIR = $(PROJ_ROOT)/verif/uvm/$(UVM)
 
 ifneq ($(strip $(UVM)),)
+-include $(SIM_UVM_DIR)/$(UVM).mk
+endif
+
+# The program of a SoC test: built under a lock per program (parallel runs share build/sw/soc), and
+# its images passed to the test.
+ifneq ($(strip $(PROG)),)
+PROG_ARGS = +PROG=$(BUILD_DIR)/sw/soc/$(PROG) +PROG_NAME=$(PROG)
+define PROG_PREPARE
+	@mkdir -p $(BUILD_DIR)/sw/soc
+	@flock $(BUILD_DIR)/sw/soc/.$(PROG).lock $(MAKE) --no-print-directory SW=$(PROG) PLATFORM=soc sw-build
+endef
+endif
+
+ifneq ($(strip $(UVM)),)
 SIM_BLOCK   = $(firstword $(subst _, ,$(UVM)))
 SIM_TOP     = tb_$(UVM)
-SIM_NAME    = $(TEST)$(if $(strip $(SW)),_$(SW))_s$(SEED)
--include $(SIM_UVM_DIR)/$(UVM).mk
+SIM_NAME    = $(TEST)$(if $(strip $(PROG)),_$(PROG))$(if $(strip $(TAG)),_$(TAG))_s$(SEED)
 else
 SIM_BLOCK   = $(notdir $(patsubst %/,%,$(dir $(SIM_TB_FILE))))
 SIM_TOP     = $(shell sed -n 's/^\s*module\s\+\(\w\+\).*/\1/p' $(SIM_TB_FILE) | tail -1)
-SIM_NAME    = $(if $(strip $(SW)),cosim_$(SW)$(COSIM_WAITS),$(TB))
+SIM_NAME    = $(if $(strip $(SW)),cosim_$(SW)$(COSIM_WAITS),$(TB)$(if $(strip $(TAG)),_$(TAG))$(if $(filter-out 1,$(SEED)),_s$(SEED)))
 endif
 
-SIM_RUN_DIR = $(BUILD_DIR)/sim/$(SIM)/$(SIM_NAME)$(if $(filter 1,$(GLS)),_gls$(if $(filter 1,$(SDF)),_sdf))
+# A run with MEM_TECH set gets its own directory, so the same testbench on both memory primitives
+# can run side by side in a regression.
+SIM_RUN_DIR = $(BUILD_DIR)/sim/$(SIM)/$(SIM_NAME)$(if $(MEM_TECH),_$(MEM_TECH))$(if $(filter 1,$(GLS)),_gls$(if $(filter 1,$(SDF)),_sdf))
 
 # Macros for the RTL and the testbenches. RVFI gives rv32_core its retirement trace port
 # (rtl/core/rv32_rvfi.sv), which tb_rv32_core_cosim and the UVM environment of the core read; a
@@ -122,6 +145,12 @@ define SIM_CHECK
 	  { echo "[sim] No UVM environment verif/uvm/$(UVM)/$(UVM).f (see make sim-list)" >&2; exit 1; }
 	@test -z "$(UVM)" -o -n "$(TEST)" || \
 	  { echo "[sim] UVM=$(UVM) needs TEST=<test> (see make sim-list)" >&2; exit 1; }
+	@test -z "$(SW)" -o -z "$(UVM)" || \
+	  { echo "[sim] SW= runs on a directed testbench, not with UVM= (on the SoC: UVM=top PROG=)" >&2; exit 1; }
+	@test -z "$(PROG)" -o -n "$(UVM)" || \
+	  { echo "[sim] PROG= runs on the SoC: make sim UVM=top TEST=<test> PROG=$(PROG)" >&2; exit 1; }
+	@test -z "$(PROG)" -o -d "$(PROJ_ROOT)/sw/tests/$(PROG)" || \
+	  { echo "[sim] No program sw/tests/$(PROG) (see make sim-list)" >&2; exit 1; }
 	@test -n "$(RTL_FLIST_$(SIM_BLOCK))" || \
 	  { echo "[sim] Block '$(SIM_BLOCK)' of $(TB)$(UVM) is not in the Makefile block table" >&2; exit 1; }
 endef
@@ -130,7 +159,7 @@ endef
 # check_sim.py prints the one [sim] line that regress.py reads.
 define SIM_RUN
 	cd $(SIM_RUN_DIR) && { $(1); \
-	  python3 $(PROJ_ROOT)/scripts/sim/check_sim.py $(2) $$? $(notdir $(SIM_RUN_DIR)) \
+	  $(PYTHON) $(PROJ_ROOT)/scripts/sim/check_sim.py $(2) $$? $(notdir $(SIM_RUN_DIR)) \
 	    $(if $(strip $(UVM)),--uvm) $(COSIM_CHECK); }
 endef
 
@@ -153,12 +182,29 @@ sim-list:
 	@echo "UVM environments (UVM=) and their tests (TEST=):"
 	@$(foreach f,$(wildcard $(PROJ_ROOT)/verif/uvm/*/*.f),echo "  $(notdir $(basename $(f))):" \
 	  $(filter-out %_base_test,$(basename $(notdir $(wildcard $(dir $(f))tests/*_test.svh))));)
-	@echo "Programs for co-simulation (SW=):" $(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/))) \
+	@echo "Programs for co-simulation (SW=):" $(filter-out soc_%,$(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/)))) \
 	  "random<seed> rdv-<test>-<seed>"
+	@echo "Programs on the SoC (UVM=top PROG=): all of the above but random and rdv," \
+	  $(filter soc_%,$(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/))))
 	@echo "riscv-dv tests (SW=rdv-<test>-<seed>):" \
 	  $$(sed -n 's/^- test: *//p' $(PROJ_ROOT)/verif/riscv-dv/testlist.yaml $(PROJ_ROOT)/vendor/riscv-dv/yaml/base_testlist.yaml 2>/dev/null | sort -u)
-	@echo "Regression lists (LIST=):" $(patsubst $(PROJ_ROOT)/%,%,$(wildcard $(PROJ_ROOT)/verif/regress/*.list))
+	@echo "Regression lists (BLOCK= TIER=):"
+	@$(foreach d,$(wildcard $(PROJ_ROOT)/verif/regress/*/),echo "  $(notdir $(patsubst %/,%,$(d))):" \
+	  $(basename $(notdir $(wildcard $(d)*.list)));)
 
-# SIM and every other variable given here reach each run through MAKEFLAGS.
+# One list per block and tier, verif/regress/<block>/<tier>.list: BLOCK= runs that block's list
+# alone, no BLOCK the tier of every block that has one. BLOCK counts only when given on the command
+# line (syn.mk has a default). LIST= runs the lists given instead. SIM and every other variable
+# given here reach each run through MAKEFLAGS.
+# COV=1: after the runs, the coverage of those that passed is merged in IMC per block
+# (scripts/sim/cov_merge.py) -> build/cov/<sim>/<block or all>/<tier>/<block>/.
+REGRESS_BLOCK = $(if $(filter command line environment override,$(origin BLOCK)),$(BLOCK))
+REGRESS_LISTS = $(if $(strip $(LIST)),$(LIST),\
+                  $(wildcard $(PROJ_ROOT)/verif/regress/$(or $(REGRESS_BLOCK),*)/$(TIER).list))
+REGRESS_NAME  = $(if $(strip $(LIST)),,--name $(or $(REGRESS_BLOCK),all)/$(TIER))
+
 regress:
-	@python3 $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) $(LIST)
+	@test -n "$(strip $(REGRESS_LISTS))" || { echo "[regress] No list verif/regress/$(or \
+	  $(REGRESS_BLOCK),*)/$(TIER).list (see make sim-list)" >&2; exit 1; }
+	@$(PYTHON) $(PROJ_ROOT)/scripts/sim/regress.py --jobs $(JOBS) --out $(BUILD_DIR)/regress/$(SIM) \
+	  $(REGRESS_NAME) $(if $(filter 1,$(COV)),--cov-out $(BUILD_DIR)/cov/$(SIM)) $(REGRESS_LISTS)

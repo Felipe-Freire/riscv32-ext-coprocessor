@@ -24,7 +24,7 @@ Verification strategy and coverage goals, in [`verif/`](verif/).
 
 | Document | Contents | Status |
 |---|---|---|
-| `verif/verification-plan.md` | Features to verify, test list, coverage model, sign-off criteria | Planned |
+| `verif/verification-plan.md` | Features to verify, test list, coverage model, sign-off criteria | Active (v0.4) |
 
 ## Guides
 
@@ -32,7 +32,7 @@ How-to documents for working in this repository, in [`guides/`](guides/).
 
 | Document | Contents | Status |
 |---|---|---|
-| `guides/setup.md` | Installing the simulator and the RISC-V toolchain | Planned |
+| [`guides/setup.md`](guides/setup.md) | A new machine: requirements, clone, `make venv riscv-tools freepdk45`, checks, problems | Done |
 | `guides/running-simulations.md` | Running tests, regressions and viewing waveforms | Planned |
 
 ## Figures
@@ -44,6 +44,7 @@ All images and diagrams live in [`figures/`](figures/). Nothing image-like goes 
 | [`soc-top-level`](figures/soc-top-level.svg) | SoC blocks and how they connect (root README figure) |
 | [`soc-architecture`](figures/soc-architecture.svg) | SoC detail: CPU subsystem, buses, DMA, coprocessor, clock domains |
 | [`core-datapath`](figures/core-datapath.svg) | Core 5-stage pipeline datapath |
+| [`verification-envs-*`](figures/) | Verification environments: (a) [`rv32_core`](figures/verification-envs-rv32_verif_env.svg), (b) [`coproc_top`](figures/verification-envs-coproc_verif_env.svg), (c) [`soc_top`](figures/verification-envs-soc_verif_env.svg); source [`diagram/verification-envs.drawio`](diagram/verification-envs.drawio), one page each |
 
 - **Name:** `<area>-<subject>.<ext>`, e.g. `core-pipeline.svg`, `coproc-mac-array.svg`.
 - **Format:** prefer SVG. Use PNG only for screenshots (e.g. waveform captures).

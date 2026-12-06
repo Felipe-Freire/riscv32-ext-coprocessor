@@ -1,0 +1,5 @@
+# periph: the random parts with new seeds.
+TB=tb_periph_timer SEED=random
+TB=tb_periph_timer SEED=random
+TB=tb_periph_gpio SEED=random
+TB=tb_periph_gpio SEED=random

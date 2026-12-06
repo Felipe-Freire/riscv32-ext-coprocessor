@@ -12,7 +12,9 @@
 // the bits above select the bank in the crossbar and are ignored here.
 //
 // Neither master of the crossbar issues atomics, so the bank does not implement them (an AW with
-// atop set is flagged in simulation), and its bursts are INCR, the only type axi_to_mem handles.
+// atop set is flagged in simulation). Its bursts are INCR (the DMA), or single beats, which the core
+// bridge (axi_lite_to_axi) marks FIXED and which are the same access: the bank is never sent a
+// FIXED or WRAP burst of more than one beat.
 //
 // Simulation only: bd_write and bd_read reach a word of AXI_DATA_W bits by its index without a
 // cycle (prim_ram_1p).
@@ -106,9 +108,11 @@ module mem_l2_bank
                              axi_req_i.aw_valid |-> axi_req_i.aw.atop == '0)
     else $error("mem_l2_bank %m: atomic operation on AW, which the bank does not implement");
   incr_only : assert property (@(posedge clk_i) disable iff (!rst_ni)
-                               (axi_req_i.aw_valid |-> axi_req_i.aw.burst == axi_pkg::BURST_INCR) and
-                               (axi_req_i.ar_valid |-> axi_req_i.ar.burst == axi_pkg::BURST_INCR))
-    else $error("mem_l2_bank %m: burst other than INCR");
+                               (axi_req_i.aw_valid |-> axi_req_i.aw.burst == axi_pkg::BURST_INCR ||
+                                                       axi_req_i.aw.len == '0) and
+                               (axi_req_i.ar_valid |-> axi_req_i.ar.burst == axi_pkg::BURST_INCR ||
+                                                       axi_req_i.ar.len == '0))
+    else $error("mem_l2_bank %m: burst of more than one beat other than INCR");
 `endif
 
 endmodule

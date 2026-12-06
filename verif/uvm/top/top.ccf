@@ -1,0 +1,42 @@
+# Xcelium coverage configuration file for the top block (soc_top and tb_bus_dma_coproc).
+#
+# Policy (docs/verif/verification-plan.md, Section 1.3.3 & Section 2.3):
+#   - Code coverage (block, branch, expression, FSM, toggle) is scored on the in-house RTL
+#     modules of soc_top (core, coproc, dma, bus wrappers, memories, peripherals, primitives, top).
+#   - Third-party PULP vendor IP (vendor/axi, vendor/common_cells) is treated as trusted IP and
+#     excluded from code coverage (only its integration is verified).
+#   - Testbench modules, interfaces, and bound assertion checkers are excluded from code coverage;
+#     functional coverage (covergroups and SVA assertions) stays enabled across all scopes.
+#   - Type-parameterized RTL modules (dma_top, dma_regs, periph_timer, periph_gpio) are explicitly
+#     enabled via set_parameterized_module_coverage.
+#   - Shared across all top-block runs so IMC merges cleanly with -initial_model union_all.
+
+# Disable code (-betf) and assertion (-s) coverage scoring globally first, then enable strictly
+# on in-house RTL modules (and in-house SVAs/agent interfaces for assertions). Third-party PULP
+# vendor IP assertions remain active as runtime checkers during simulation, but are excluded from
+# IMC coverage scoring per Section 1.3.3 of docs/verif/verification-plan.md.
+deselect_coverage -betfs -module *
+select_coverage -betfs -module soc_top
+select_coverage -betfs -module rv32_*
+select_coverage -betfs -module coproc_*
+select_coverage -betfs -module dma_*
+select_coverage -betfs -module bus_top bus_obi_demux bus_axi_xbar bus_obi2axi bus_fetch_demux
+select_coverage -betfs -module mem_bootrom mem_tcm mem_l2_bank
+select_coverage -betfs -module periph_timer periph_gpio
+select_coverage -betfs -module prim_ram_1p prim_rst_sync prim_flop_2sync
+# Exclude non-RTL testbench interfaces / bound SVA modules from code coverage (-betf)
+deselect_coverage -betf -module coproc_tb_if dma_regs_sva
+
+# Keep covergroups enabled everywhere and assertion scoring on all in-house SVAs and bus interfaces
+select_functional
+select_coverage -s -module soc_top_sva periph_timer_sva dma_regs_sva bus_obi_sva fetch_sva
+select_coverage -s -module top_irq_if obi_if axi_if axil_if axis_if
+
+# Scoring options
+set_parameterized_module_coverage -all_parameters
+set_covergroup -per_instance_default_one
+set_covergroup -new_instance_reporting
+set_fsm_scoring -hold_transition
+set_toggle_scoring -sv_enum -sv_struct_with_enum
+set_expr_scoring -inside
+set_branch_scoring

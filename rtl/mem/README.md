@@ -10,7 +10,18 @@ Their addresses are in the [memory map](../top/README.md#memory-map).
 | [`mem_tcm`](mem_tcm.sv) | I-TCM (`HoldRdata = 1`), D-TCM (`HoldRdata = 0`) | 32 KiB each | OBI (`soc_pkg::obi_req_t`, `obi_rsp_t`) | `prim_ram_1p` 32 × 8192 | 4 each |
 | [`mem_l2_bank`](mem_l2_bank.sv) | L2 banks 0 and 1 | 32 KiB each | AXI4 slave of the data crossbar (`soc_pkg::axi_slv_req_t`, `axi_slv_rsp_t`) | `prim_ram_1p` 128 × 2048 | 4 each |
 
-The boot ROM comes with the top (cells, not a macro): it is generated from the boot code.
+| [`mem_bootrom`](mem_bootrom.sv) | Boot ROM | 4 KiB | Fetch port, behind [`bus_fetch_demux`](../bus/README.md#fetch-port) | Logic | — |
+
+## `mem_bootrom`
+
+The Boot ROM is logic, not a macro: a constant table of the words of
+[`sw/boot/boot.S`](../../sw/boot/boot.S), generated into
+[`mem_bootrom_rom.svh`](mem_bootrom_rom.svh) by `make bootrom`
+([`gen_bootrom.py`](../../scripts/utils/gen_bootrom.py), each word commented with its address and
+instruction). The include is committed, so synthesis needs no GCC; after a change of `boot.S`, run
+`make bootrom` and commit both. Every word past the code reads 0, an illegal instruction.
+`rdata_o` is a register loaded only on a request, so it holds while the request is low, as the
+fetch port expects; `mem_bootrom.sv` checks at elaboration that the words fit the 4 KiB.
 
 ## `mem_tcm`
 
@@ -67,8 +78,8 @@ are ignored here. `be` selects the bytes of a store.
 `axi_to_mem` of [`vendor/axi`](../../vendor/README.md) splits each burst into one access per beat
 on the single port of the RAM, which grants every access in its cycle and answers one cycle later,
 writes included (`axi_to_mem` waits for an answer to every access). The word index is
-`addr[$clog2(SizeBytes)-1:4]`, bits 14:4. Only INCR bursts and no atomics: the core bridge and
-the DMA issue nothing else, and simulation flags anything else.
+`addr[$clog2(SizeBytes)-1:4]`, bits 14:4. Only INCR bursts (the DMA) and single beats (the core
+bridge marks them FIXED, the same access), and no atomics: simulation flags anything else.
 
 Measured by [`tb_mem_l2_bank`](../../verif/unit/mem/tb_mem_l2_bank.sv) with streams of 16-beat
 bursts of full words and no wait on the master side, the same with both `MEM_TECH`:
@@ -88,7 +99,9 @@ slaves of the crossbar, so two masters working on different banks are not limite
 Both modules have the simulation-only functions of `prim_ram_1p`: `bd_write(index, data)` and
 `bd_read(index)` reach a word by its index (32 bits in a TCM, 128 in an L2 bank) without a cycle,
 for testbenches that load programs and matrices or check results. They exist with both
-`MEM_TECH`, at time 0 too, and not in a netlist.
+`MEM_TECH`, at time 0 too, and not in a netlist: at gate level the testbench of `soc_top` writes the
+`mem` array of each macro model by its instance name in the netlist
+([`top_bd_if`](../../verif/uvm/top/tb/top_bd_if.sv)).
 
 ## Synthesis
 
@@ -116,13 +129,15 @@ input to output that `soc_top` puts behind the crossbar, the point to watch in i
 |---|---|
 | [`tb_mem_tcm`](../../verif/unit/mem/tb_mem_tcm.sv) | Both TCMs every cycle against a reference: `gnt` with each request, `rvalid` one cycle later and only then, `err` 0, the loaded word, 0 or the held word in every other cycle. D-TCM: random loads and stores with random byte enables and idle cycles, half of them on 16 hot words. I-TCM: sequential fetch with random jumps and runs of stalled cycles. Then `bd_read` of every word |
 | [`tb_mem_l2_bank`](../../verif/unit/mem/tb_mem_l2_bank.sv) | A monitor checks every response against a reference updated by the W beats in order: random INCR bursts of up to 16 beats, any size, 8 in flight (`axi_test::axi_rand_master`), first reads (every byte checked), then writes (random strobes), then both at once, with `bd_read` of the bank after each; then the bandwidth streams above |
+| [`tb_mem_fetch`](../../verif/unit/mem/tb_mem_fetch.sv) | The fetch path of `soc_top`: `bus_fetch_demux` with the Boot ROM and the I-TCM, driven like the core with random stalls, sequential runs and jumps within, between and outside both memories. Every cycle: the ROM word, the I-TCM word or `err` with 0, one cycle after the request, unchanged while it is low; `fetch_sva` checks the same contract on its own (BUS-05) |
 
-Both pass with `MEM_TECH=generic` and `openram45` (the smoke list runs both), and both fail on a
-broken index or a missing hold register.
+All pass with `MEM_TECH=generic` and `openram45` (`verif/regress/mem/smoke.list` runs both), and
+`tb_mem_tcm` and `tb_mem_l2_bank` fail on a broken index or a missing hold register.
 
 ```bash
 make sim TB=tb_mem_tcm SEED=random PLUSARGS=+OPS=100000
 make sim TB=tb_mem_l2_bank MEM_TECH=openram45 PLUSARGS=+TXNS=10000
+make sim TB=tb_mem_fetch PLUSARGS=+OPS=100000
 ```
 
 ---

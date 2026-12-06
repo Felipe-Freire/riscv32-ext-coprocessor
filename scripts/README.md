@@ -13,6 +13,7 @@ Tool wrappers and helper utilities. Day-to-day use goes through the top-level
 | [`sim/verilator/`](sim/verilator/) | Verilator (`SIM=verilator`, directed testbenches only): `sim.mk`, and `run_act_elf.sh` for the [architectural tests](../verif/arch-test/README.md) |
 | [`sim/check_sim.py`](sim/check_sim.py) | PASS/FAIL of one run: exit status and `*E`/`*F` messages (`$error`, `$fatal`, assertions), then the end marker (`PASS` line or UVM summary) |
 | [`sim/regress.py`](sim/regress.py) | Runs the lines of a [regression list](../verif/regress/) and prints a PASS/FAIL table |
+| [`sim/cov_merge.py`](sim/cov_merge.py) | Merges the coverage of xrun runs in IMC and writes the summary and HTML reports (`make regress COV=1`) |
 | [`utils/openram_macro.py`](utils/openram_macro.py) | `make openram` and `make openram-char`: OpenRAM runs of an SRAM macro, one per corner and in parallel, then the checks of its views (DRC, LVS, `VERBOSE = 0`, equal areas) and their copy to `syn/tech/openram45/views/`, the one in git |
 | [`utils/`](utils/) | Helpers: ELF→hex conversion, generators, log and coverage report parsers |
 
@@ -33,10 +34,11 @@ make sim TB=tb_rv32_core                              # directed: verif/unit/<bl
 make sim UVM=coproc TEST=coproc_matmul_rand_test SEED=random WAVES=1
 make sim TB=tb_mem_l2_bank MEM_TECH=openram45         # on the OpenRAM macro models
 make sim SW=sort                                      # program on the core and on Spike, compared
-make sim UVM=core TEST=core_irq_test SW=sort          # the same in UVM: lock-step, interrupts
+make sim UVM=top TEST=soc_program_test PROG=crc32     # a program on soc_top, Spike in lock-step
 make gls TB=tb_rv32_core SDF=1                        # gate level, after make syn BLOCK=core
-make regress LIST=verif/regress/smoke.list JOBS=4
-make regress LIST=verif/regress/cosim.list JOBS=8     # every program against Spike
+make regress JOBS=4                                   # the smoke tier of every block
+make regress BLOCK=top TIER=nightly JOBS=4            # one block, one tier
+make regress BLOCK=core TIER=cosim JOBS=8             # every program against Spike
 make sim TB=tb_rv32_alu SIM=verilator                 # any of the above on Verilator, directed only
 ```
 
@@ -59,10 +61,32 @@ macros of the synthesis, the cells compiled with their
 the reset pin of the flops back and hold it at X; see [`syn/tech/tech.mk`](../syn/tech/tech.mk)).
 With `SDF=1`, synthesize at `CORNER=slow`: no hold is fixed before place and route, and at
 `typical` a flop that drives another one directly (synchronizer stages, reset release) breaks its
-hold or removal time ([`gls.list`](../verif/regress/gls.list)). A block can also have testbench-only file lists,
+hold or removal time ([`core/gls.list`](../verif/regress/core/gls.list)). The packages, interfaces
+and include directories come from the block's lists, nested ones included
+([`gls_pkgs.py`](sim/gls_pkgs.py)). A block can also have testbench-only file lists,
 `SIM_FLIST_<block>` in the same table (verification IP such as `vendor/axi_sim.f`, or the RTL of
 another block a testbench runs against). They are compiled after the design and before the
-testbench, at RTL and gate level, and synthesis never reads them. `make help` lists every variable.
+testbench, at RTL and gate level, and synthesis never reads them. A UVM environment can add a
+`verif/uvm/<env>/<env>.mk` (the SoC one picks the program of each test, `PROG=`, and builds the
+Spike co-simulation library). `make help` lists every variable.
+
+### Regressions
+
+One list per block and tier, `verif/regress/<block>/<tier>.list`, each line the arguments of one
+`make sim`. `make regress BLOCK=<block> TIER=<tier>` runs that list alone; without `BLOCK` it runs
+the tier of every block that has one (`TIER=smoke` by default). The tiers: `smoke` (every test
+once, fixed seeds, short), `nightly` (new seeds, long runs), `gls` (netlists, after `make syn`),
+and for the core `cosim` and `riscv_dv` (programs against Spike). `LIST=<files>` runs any lists
+instead. [`regress.py`](sim/regress.py) runs `JOBS` at a time, draws a seed for `SEED=random`, and
+prints a table by block; the logs go to `build/regress/<sim>/<block or all>/<tier>/`.
+With `COV=1` (Xcelium), each run writes its `cov_work/` and, after the table,
+[`cov_merge.py`](sim/cov_merge.py) merges in IMC the coverage of the runs that passed, one database
+per block (`-initial_model union_all`, so different testbenches of a block add up), into
+`build/cov/<sim>/<block or all>/<tier>/<block>/`: `merged/`, `dut_summary.txt`, `summary.txt`,
+`functional.txt`, `uncovered.txt`, `assertions.txt`, `html/` and `imc.log`. Inspect them with
+`make cov BLOCK=<block> TIER=<tier>` (opens IMC GUI, or `GUI=0` for interactive CLI; also accepts
+single runs via `UVM= TEST=` or `TB=`), or `make cov-report BLOCK=<block> TIER=<tier>` for a
+terminal summary. `cov_merge.py --out <dir> <run dirs>` merges any runs by hand.
 
 ## Conventions
 

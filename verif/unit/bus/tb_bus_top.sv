@@ -35,7 +35,8 @@ module tb_bus_top;
   localparam int unsigned DmaBytes  = 32'h1000;
 
   // Peripheral IDs, read-only in register 0, indexed by CTRL_SLV_*.
-  localparam logic [31:0] PeriphId [CTRL_NUM_SLV] = '{32'h544D_5230, 32'h444D_4130, 32'h4350_5230};
+  localparam logic [31:0] PeriphId [CTRL_NUM_SLV] = '{32'h544D_5230, 32'h444D_4130, 32'h4350_5230,
+                                                      32'h4750_4930};
 
   logic clk, rst_n;
 
@@ -252,7 +253,7 @@ module tb_bus_top;
   // ================================================================================================
 
   typedef enum int {
-    T_DTCM, T_L2_BANK0, T_L2_BANK1, T_TIMER, T_DMA, T_COPROC,  // the ports of bus_top
+    T_DTCM, T_L2_BANK0, T_L2_BANK1, T_TIMER, T_DMA, T_COPROC, T_GPIO,  // the ports of bus_top
     T_CTRL_NONE,                                                 // DECERR from the control crossbar
     T_NONE                                                       // err from the demux
   } target_e;
@@ -260,7 +261,7 @@ module tb_bus_top;
   localparam int unsigned NumTargets  = T_NONE + 1;
   localparam int unsigned NumObserved = T_CTRL_NONE;  // targets seen at a port
 
-  localparam target_e PeriphTarget [CTRL_NUM_SLV] = '{T_TIMER, T_DMA, T_COPROC};
+  localparam target_e PeriphTarget [CTRL_NUM_SLV] = '{T_TIMER, T_DMA, T_COPROC, T_GPIO};
   localparam target_e BankTarget   [DATA_NUM_SLV] = '{T_L2_BANK0, T_L2_BANK1};
 
   function automatic bit in_window(input axi_addr_t addr, input axi_addr_t base,
@@ -276,6 +277,7 @@ module tb_bus_top;
     if (in_window(addr, TIMER_BASE, PERIPH_SIZE))  return T_TIMER;
     if (in_window(addr, DMA_BASE, PERIPH_SIZE))    return T_DMA;
     if (in_window(addr, COPROC_BASE, PERIPH_SIZE)) return T_COPROC;
+    if (in_window(addr, GPIO_BASE, PERIPH_SIZE))   return T_GPIO;
     if (in_window(addr, CTRL_BASE, CTRL_SIZE))     return T_CTRL_NONE;
     return T_NONE;
   endfunction
@@ -341,7 +343,7 @@ module tb_bus_top;
           a.exp_rdata[8*i +: 8] = mem_model.exists(word + i) ? mem_model[word + i] : 8'hxx;
         end
       end
-      T_TIMER, T_DMA, T_COPROC: begin
+      T_TIMER, T_DMA, T_COPROC, T_GPIO: begin
         // axi_lite_regs decodes address bits 5:0. Register 0 is read-only: a store there writes
         // nothing and gets SLVERR, like an offset past the last register.
         p   = periph_of(a.target);
@@ -484,27 +486,28 @@ module tb_bus_top;
     '{L2_BASE + L2_BANK_SIZE, 32'h400}, '{L2_BASE + L2_SIZE - 32'h100, 32'h100}
   };
 
-  localparam window_t RegWin [3] = '{
-    '{TIMER_BASE, 2 * RegBytes}, '{DMA_BASE, 2 * RegBytes}, '{COPROC_BASE, 2 * RegBytes}
+  localparam window_t RegWin [4] = '{
+    '{TIMER_BASE, 2 * RegBytes}, '{DMA_BASE, 2 * RegBytes}, '{COPROC_BASE, 2 * RegBytes},
+    '{GPIO_BASE, 2 * RegBytes}
   };
 
   localparam window_t ErrWin [10] = '{
     '{BOOT_ROM_BASE, 32'h40}, '{ITCM_BASE, 32'h40}, '{DTCM_BASE - 32'h40, 32'h40},
     '{DTCM_BASE + DTCM_SIZE, 32'h40}, '{L2_BASE - 32'h40, 32'h40}, '{L2_BASE + L2_SIZE, 32'h40},
     '{32'h3000_0000, 32'h40}, '{CTRL_BASE - 32'h40, 32'h40},
-    '{COPROC_BASE + PERIPH_SIZE, 32'h40}, '{CTRL_BASE + CTRL_SIZE - 32'h40, 32'h80}
+    '{GPIO_BASE + PERIPH_SIZE, 32'h40}, '{CTRL_BASE + CTRL_SIZE - 32'h40, 32'h80}
   };
 
   // A store and a load of one word at the edges of every window and next to them. Each access
   // reaches the target of its address and no other, or none.
-  localparam axi_addr_t Probes [27] = '{
+  localparam axi_addr_t Probes [29] = '{
     BOOT_ROM_BASE, BOOT_ROM_BASE + BOOT_ROM_SIZE - 4, ITCM_BASE, ITCM_BASE + ITCM_SIZE - 4,
     DTCM_BASE - 4, DTCM_BASE, DTCM_BASE + DTCM_SIZE - 4, DTCM_BASE + DTCM_SIZE,
     L2_BASE - 4, L2_BASE, L2_BASE + L2_BANK_SIZE - 4, L2_BASE + L2_BANK_SIZE,
     L2_BASE + L2_SIZE - 4, L2_BASE + L2_SIZE, 32'h3000_0000,
     CTRL_BASE - 4, TIMER_BASE, TIMER_BASE + 4, TIMER_BASE + PERIPH_SIZE - 4,
-    DMA_BASE, DMA_BASE + 4, COPROC_BASE, COPROC_BASE + 4, COPROC_BASE + PERIPH_SIZE,
-    CTRL_BASE + CTRL_SIZE - 4, CTRL_BASE + CTRL_SIZE, 32'hFFFF_FFFC
+    DMA_BASE, DMA_BASE + 4, COPROC_BASE, COPROC_BASE + 4, GPIO_BASE, GPIO_BASE + 4,
+    GPIO_BASE + PERIPH_SIZE, CTRL_BASE + CTRL_SIZE - 4, CTRL_BASE + CTRL_SIZE, 32'hFFFF_FFFC
   };
 
   task automatic test_map();
@@ -534,7 +537,7 @@ module tb_bus_top;
     seq.push_back(make_access(1'b0, 32'h3000_0004, 2, $urandom));
     seq.push_back(make_access(1'b0, L2_BASE + L2_BANK_SIZE + 32'h30, 2, $urandom));
     seq.push_back(make_access(1'b1, DMA_BASE + 32'h8, 2, $urandom));
-    seq.push_back(make_access(1'b0, COPROC_BASE + PERIPH_SIZE, 2, $urandom));
+    seq.push_back(make_access(1'b0, GPIO_BASE + PERIPH_SIZE, 2, $urandom));
     seq.push_back(make_access(1'b1, DTCM_BASE + 32'h12, 1, $urandom));
     seq.push_back(make_access(1'b0, DMA_BASE + 32'h8, 2, $urandom));
     seq.push_back(make_access(1'b0, L2_BASE + 32'h20, 2, $urandom));

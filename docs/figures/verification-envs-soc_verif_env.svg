@@ -1,0 +1,445 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1190px" height="607.5px" viewBox="0 0 1190 607.5" content="&lt;mxfile host=&quot;65bd71144e&quot;&gt;
+    &lt;diagram id=&quot;soc_verif_env&quot; name=&quot;soc_verif_env&quot;&gt;
+        &lt;mxGraphModel dx=&quot;1200&quot; dy=&quot;800&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;0&quot; pageScale=&quot;1&quot; pageWidth=&quot;1200&quot; pageHeight=&quot;700&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+            &lt;root&gt;
+                &lt;mxCell id=&quot;soc-0&quot;/&gt;
+                &lt;mxCell id=&quot;soc-p&quot; parent=&quot;soc-0&quot;/&gt;
+                &lt;mxCell id=&quot;soc-title&quot; parent=&quot;soc-p&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;&quot; value=&quot;(c) &amp;lt;font face=&amp;quot;Courier New&amp;quot;&amp;gt;soc_top&amp;lt;/font&amp;gt; environment&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;22&quot; width=&quot;420&quot; x=&quot;380&quot; y=&quot;30&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-h1&quot; parent=&quot;soc-p&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#4D4D4D;&quot; value=&quot;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;stimulus&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;18&quot; width=&quot;170&quot; x=&quot;20&quot; y=&quot;62&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-h2&quot; parent=&quot;soc-p&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#4D4D4D;&quot; value=&quot;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;passive agents&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;18&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;62&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-h3&quot; parent=&quot;soc-p&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#4D4D4D;&quot; value=&quot;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;scoreboards&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;18&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;62&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-h4&quot; parent=&quot;soc-p&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#4D4D4D;&quot; value=&quot;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;reference models&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;18&quot; width=&quot;160&quot; x=&quot;1010&quot; y=&quot;62&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-l1&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;Test&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;program image (backdoor)&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;SOC_ARGS, A and B&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;60&quot; width=&quot;170&quot; x=&quot;20&quot; y=&quot;88&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-l2&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;Clocks and reset&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;clk_acc_i: random ratio, phase&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;50&quot; width=&quot;170&quot; x=&quot;20&quot; y=&quot;204&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-l3&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;GPIO&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;gpio_i = ~gpio_o&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;end code on gpio_o[31]&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;60&quot; width=&quot;170&quot; x=&quot;20&quot; y=&quot;312&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dut&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E3EEF8;strokeColor=#0B6FC4;strokeWidth=2;fontSize=12;verticalAlign=top;spacingTop=4;&quot; value=&quot;&amp;lt;b&amp;gt;&amp;lt;font face=&amp;quot;Courier New&amp;quot;&amp;gt;soc_top&amp;lt;/font&amp;gt;&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;396&quot; width=&quot;240&quot; x=&quot;240&quot; y=&quot;80&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b0&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;&amp;lt;font face=&amp;quot;Courier New&amp;quot;&amp;gt;rv32_core&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;108&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b1&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;Boot ROM · I-TCM · fetch demux&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;154.5&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b2&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;D-TCM&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;201&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b3&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;bus_top: demux, bridges, crossbars&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;247.5&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b4&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;L2 bank 0 · L2 bank 1&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;294&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b5&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;&amp;lt;font face=&amp;quot;Courier New&amp;quot;&amp;gt;dma_top&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;340.5&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b6&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;coproc_top (clk_acc_i)&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;387&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-b7&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B6FC4;fontSize=11;&quot; value=&quot;timer · GPIO&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;32&quot; width=&quot;210&quot; x=&quot;255&quot; y=&quot;433.5&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-m0&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;Fetch monitor&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;instruction port&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;88&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-s0&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;Fetch check&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;ROM word, I-TCM word or err&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;88&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-m1&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;Retirement monitor&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;WB, exceptions, interrupts&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;144&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-s1&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;Lock-step co-simulation&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;every commit&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;144&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-m2&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;OBI monitors&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;core data port, D-TCM port&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;200&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-s2&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;Routing scoreboard&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;core port vs D-TCM, bridge,&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;peripherals; cg_bus&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;200&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-m3&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;AXI4 monitors&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;core bridge, DMA, L2 x2&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;256&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-s3&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;Memory scoreboard&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;D-TCM port and L2 banks&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;256&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-m4&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;AXI4-Lite monitors&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;timer, DMA, coproc, GPIO&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;312&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-s4&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;Register check&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;uvm_reg_predictor&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;312&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-m5&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;AXI4-Stream monitors&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;A, B, C&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;368&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-s5&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;Coprocessor scoreboard&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;streams + coproc registers&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;368&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-m6&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;IRQ interface&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;lines, enables, taken&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;530&quot; y=&quot;424&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-s6&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;IRQ checks&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;SVA: in time, line high; cg_irq&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;424&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-r0&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E5F3EE;strokeColor=#336633;fontSize=12;&quot; value=&quot;Boot ROM words&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;I-TCM image&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;160&quot; x=&quot;1010&quot; y=&quot;88&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-r1&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E5F3EE;strokeColor=#336633;fontSize=12;&quot; value=&quot;Spike&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;DPI-C, lock-step&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;160&quot; x=&quot;1010&quot; y=&quot;144&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-r2&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E5F3EE;strokeColor=#336633;fontSize=12;&quot; value=&quot;Address map&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;soc_pkg&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;160&quot; x=&quot;1010&quot; y=&quot;200&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-r3&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E5F3EE;strokeColor=#336633;fontSize=12;&quot; value=&quot;Shadow memory&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;D-TCM, L2&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;160&quot; x=&quot;1010&quot; y=&quot;256&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-r4&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E5F3EE;strokeColor=#336633;fontSize=12;&quot; value=&quot;RAL&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;timer, DMA, GPIO&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;160&quot; x=&quot;1010&quot; y=&quot;312&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-r5&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E5F3EE;strokeColor=#336633;fontSize=12;&quot; value=&quot;C++ model&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;C = A · B&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;160&quot; x=&quot;1010&quot; y=&quot;368&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-cov&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;Coverage&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;cg_sys, cg_bus, cg_irq, cg_cop_*&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;46&quot; width=&quot;180&quot; x=&quot;780&quot; y=&quot;480&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-sva&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#808080;dashed=1;fontSize=12;&quot; value=&quot;SVA&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;fetch_sva, bus_obi_sva (bind);&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:10px&amp;quot;&amp;gt;protocol asserts in every interface&amp;lt;/font&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;50&quot; width=&quot;240&quot; x=&quot;240&quot; y=&quot;490&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-k0&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#EEF2F5;strokeColor=#4D4D4D;fontSize=12;&quot; value=&quot;UVM agent (passive)&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;27.5&quot; width=&quot;143&quot; x=&quot;240&quot; y=&quot;560&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-k1&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E5F3EE;strokeColor=#336633;fontSize=12;&quot; value=&quot;reference model&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;27.5&quot; width=&quot;143&quot; x=&quot;405&quot; y=&quot;560&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-k2&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E3EEF8;strokeColor=#0B6FC4;strokeWidth=2;fontSize=12;&quot; value=&quot;DUT&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;27.5&quot; width=&quot;143&quot; x=&quot;570&quot; y=&quot;560&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-k3&quot; parent=&quot;soc-p&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;&quot; value=&quot;scoreboard&quot; vertex=&quot;1&quot;&gt;
+                    &lt;mxGeometry height=&quot;27.5&quot; width=&quot;143&quot; x=&quot;735&quot; y=&quot;560&quot; as=&quot;geometry&quot;/&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-e1&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-l1&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.0960;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-dut&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;190&quot; y=&quot;118&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;240&quot; y=&quot;118&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-e2&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-l2&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.3763;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-dut&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;190&quot; y=&quot;229&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;240&quot; y=&quot;229&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-e3&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-l3&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;startArrow=block;startFill=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.6616;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-dut&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;190&quot; y=&quot;342&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;240&quot; y=&quot;342&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dm0&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-dut&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.0783;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-m0&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;480&quot; y=&quot;111&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;530&quot; y=&quot;111&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-ms0&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-m0&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s0&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;710&quot; y=&quot;111&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;780&quot; y=&quot;111&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dm1&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-dut&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.2197;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-m1&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;480&quot; y=&quot;167&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;530&quot; y=&quot;167&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-ms1&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-m1&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s1&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;710&quot; y=&quot;167&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;780&quot; y=&quot;167&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dm2&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-dut&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.3611;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-m2&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;480&quot; y=&quot;223&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;530&quot; y=&quot;223&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-ms2&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-m2&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s2&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;710&quot; y=&quot;223&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;780&quot; y=&quot;223&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dm3&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-dut&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5025;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-m3&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;480&quot; y=&quot;279&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;530&quot; y=&quot;279&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-ms3&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-m3&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s3&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;710&quot; y=&quot;279&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;780&quot; y=&quot;279&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dm4&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-dut&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.6439;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-m4&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;480&quot; y=&quot;335&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;530&quot; y=&quot;335&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-ms4&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-m4&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s4&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;710&quot; y=&quot;335&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;780&quot; y=&quot;335&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dm5&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-dut&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.7854;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-m5&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;480&quot; y=&quot;391&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;530&quot; y=&quot;391&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-ms5&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-m5&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s5&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;710&quot; y=&quot;391&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;780&quot; y=&quot;391&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-dm6&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-dut&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.9268;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-m6&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;480&quot; y=&quot;447&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;530&quot; y=&quot;447&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-ms6&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-m6&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s6&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;710&quot; y=&quot;447&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;780&quot; y=&quot;447&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-rs0&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-r0&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s0&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;1010&quot; y=&quot;111&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;960&quot; y=&quot;111&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-rs1&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-r1&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s1&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;1010&quot; y=&quot;167&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;960&quot; y=&quot;167&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-rs2&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-r2&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s2&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;1010&quot; y=&quot;223&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;960&quot; y=&quot;223&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-rs3&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-r3&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s3&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;1010&quot; y=&quot;279&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;960&quot; y=&quot;279&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-rs4&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-r4&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s4&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;1010&quot; y=&quot;335&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;960&quot; y=&quot;335&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-rs5&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-r5&quot; style=&quot;endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-s5&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;1010&quot; y=&quot;391&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;960&quot; y=&quot;391&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+                &lt;mxCell id=&quot;soc-e4&quot; edge=&quot;1&quot; parent=&quot;soc-p&quot; source=&quot;soc-sva&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeColor=#000000;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;&quot; target=&quot;soc-dut&quot; value=&quot;&quot;&gt;
+                    &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+                        &lt;mxPoint x=&quot;360&quot; y=&quot;490&quot; as=&quot;sourcePoint&quot;/&gt;
+                        &lt;mxPoint x=&quot;360&quot; y=&quot;476&quot; as=&quot;targetPoint&quot;/&gt;
+                    &lt;/mxGeometry&gt;
+                &lt;/mxCell&gt;
+            &lt;/root&gt;
+        &lt;/mxGraphModel&gt;
+    &lt;/diagram&gt;
+&lt;/mxfile&gt;">
+<rect x="0" y="0" width="1190" height="607.5" fill="#FFFFFF"/>
+<text x="493.4" y="44.9" font-family="Helvetica" font-size="14px" fill="#000000" font-weight="bold" xml:space="preserve">(c) </text>
+<text x="527.0" y="44.9" font-family="Courier New" font-size="14px" fill="#000000" font-weight="bold" xml:space="preserve">soc_top</text>
+<text x="585.8" y="44.9" font-family="Helvetica" font-size="14px" fill="#000000" font-weight="bold" xml:space="preserve"> environment</text>
+<text x="105" y="74.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#4D4D4D">stimulus</text>
+<text x="620" y="74.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#4D4D4D">passive agents</text>
+<text x="870" y="74.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#4D4D4D">scoreboards</text>
+<text x="1090" y="74.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#4D4D4D">reference models</text>
+<rect x="20" y="88" width="170" height="60" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="105" y="109.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Test</text>
+<text x="105" y="122.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">program image (backdoor)</text>
+<text x="105" y="134.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">SOC_ARGS, A and B</text>
+<rect x="20" y="204" width="170" height="50" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="105" y="226.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Clocks and reset</text>
+<text x="105" y="239.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">clk_acc_i: random ratio, phase</text>
+<rect x="20" y="312" width="170" height="60" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="105" y="333.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">GPIO</text>
+<text x="105" y="346.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">gpio_i = ~gpio_o</text>
+<text x="105" y="358.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">end code on gpio_o[31]</text>
+<rect x="240" y="80" width="240" height="396" fill="#E3EEF8" stroke="#0B6FC4" stroke-width="2"/>
+<text x="360" y="96.9" font-family="Courier New" font-size="12px" text-anchor="middle" fill="#000000" font-weight="bold">soc_top</text>
+<rect x="255" y="108" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="127.9" font-family="Courier New" font-size="11px" text-anchor="middle" fill="#000000">rv32_core</text>
+<rect x="255" y="154.5" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="174.4" font-family="Helvetica" font-size="11px" text-anchor="middle" fill="#000000">Boot ROM · I-TCM · fetch demux</text>
+<rect x="255" y="201" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="220.9" font-family="Helvetica" font-size="11px" text-anchor="middle" fill="#000000">D-TCM</text>
+<rect x="255" y="247.5" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="267.4" font-family="Helvetica" font-size="11px" text-anchor="middle" fill="#000000">bus_top: demux, bridges, crossbars</text>
+<rect x="255" y="294" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="313.9" font-family="Helvetica" font-size="11px" text-anchor="middle" fill="#000000">L2 bank 0 · L2 bank 1</text>
+<rect x="255" y="340.5" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="360.4" font-family="Courier New" font-size="11px" text-anchor="middle" fill="#000000">dma_top</text>
+<rect x="255" y="387" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="406.9" font-family="Helvetica" font-size="11px" text-anchor="middle" fill="#000000">coproc_top (clk_acc_i)</text>
+<rect x="255" y="433.5" width="210" height="32" fill="#FFFFFF" stroke="#0B6FC4" stroke-width="1"/>
+<text x="360" y="453.4" font-family="Helvetica" font-size="11px" text-anchor="middle" fill="#000000">timer · GPIO</text>
+<rect x="530" y="88" width="180" height="46" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="620" y="108.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Fetch monitor</text>
+<text x="620" y="121.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">instruction port</text>
+<rect x="780" y="88" width="180" height="46" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="870" y="108.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Fetch check</text>
+<text x="870" y="121.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">ROM word, I-TCM word or err</text>
+<rect x="530" y="144" width="180" height="46" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="620" y="164.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Retirement monitor</text>
+<text x="620" y="177.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">WB, exceptions, interrupts</text>
+<rect x="780" y="144" width="180" height="46" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="870" y="164.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Lock-step co-simulation</text>
+<text x="870" y="177.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">every commit</text>
+<rect x="530" y="200" width="180" height="46" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="620" y="220.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">OBI monitors</text>
+<text x="620" y="233.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">core data port, D-TCM port</text>
+<rect x="780" y="200" width="180" height="46" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="870" y="214.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Routing scoreboard</text>
+<text x="870" y="227.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">core port vs D-TCM, bridge,</text>
+<text x="870" y="239.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">peripherals; cg_bus</text>
+<rect x="530" y="256" width="180" height="46" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="620" y="276.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">AXI4 monitors</text>
+<text x="620" y="289.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">core bridge, DMA, L2 x2</text>
+<rect x="780" y="256" width="180" height="46" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="870" y="276.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Memory scoreboard</text>
+<text x="870" y="289.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">D-TCM port and L2 banks</text>
+<rect x="530" y="312" width="180" height="46" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="620" y="332.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">AXI4-Lite monitors</text>
+<text x="620" y="345.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">timer, DMA, coproc, GPIO</text>
+<rect x="780" y="312" width="180" height="46" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="870" y="332.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Register check</text>
+<text x="870" y="345.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">uvm_reg_predictor</text>
+<rect x="530" y="368" width="180" height="46" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="620" y="388.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">AXI4-Stream monitors</text>
+<text x="620" y="401.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">A, B, C</text>
+<rect x="780" y="368" width="180" height="46" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="870" y="388.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Coprocessor scoreboard</text>
+<text x="870" y="401.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">streams + coproc registers</text>
+<rect x="530" y="424" width="180" height="46" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="620" y="444.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">IRQ interface</text>
+<text x="620" y="457.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">lines, enables, taken</text>
+<rect x="780" y="424" width="180" height="46" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="870" y="444.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">IRQ checks</text>
+<text x="870" y="457.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">SVA: in time, line high; cg_irq</text>
+<rect x="1010" y="88" width="160" height="46" fill="#E5F3EE" stroke="#336633" stroke-width="1"/>
+<text x="1090" y="108.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Boot ROM words</text>
+<text x="1090" y="121.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">I-TCM image</text>
+<rect x="1010" y="144" width="160" height="46" fill="#E5F3EE" stroke="#336633" stroke-width="1"/>
+<text x="1090" y="164.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Spike</text>
+<text x="1090" y="177.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">DPI-C, lock-step</text>
+<rect x="1010" y="200" width="160" height="46" fill="#E5F3EE" stroke="#336633" stroke-width="1"/>
+<text x="1090" y="220.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Address map</text>
+<text x="1090" y="233.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">soc_pkg</text>
+<rect x="1010" y="256" width="160" height="46" fill="#E5F3EE" stroke="#336633" stroke-width="1"/>
+<text x="1090" y="276.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Shadow memory</text>
+<text x="1090" y="289.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">D-TCM, L2</text>
+<rect x="1010" y="312" width="160" height="46" fill="#E5F3EE" stroke="#336633" stroke-width="1"/>
+<text x="1090" y="332.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">RAL</text>
+<text x="1090" y="345.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">timer, DMA, GPIO</text>
+<rect x="1010" y="368" width="160" height="46" fill="#E5F3EE" stroke="#336633" stroke-width="1"/>
+<text x="1090" y="388.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">C++ model</text>
+<text x="1090" y="401.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">C = A · B</text>
+<rect x="780" y="480" width="180" height="46" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1"/>
+<text x="870" y="500.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">Coverage</text>
+<text x="870" y="513.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">cg_sys, cg_bus, cg_irq, cg_cop_*</text>
+<rect x="240" y="490" width="240" height="50" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="360" y="506.9" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">SVA</text>
+<text x="360" y="519.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">fetch_sva, bus_obi_sva (bind);</text>
+<text x="360" y="531.4" font-family="Helvetica" font-size="10px" text-anchor="middle" fill="#000000">protocol asserts in every interface</text>
+<rect x="240" y="560" width="143" height="27.5" fill="#EEF2F5" stroke="#4D4D4D" stroke-width="1"/>
+<text x="311.5" y="577.7" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">UVM agent (passive)</text>
+<rect x="405" y="560" width="143" height="27.5" fill="#E5F3EE" stroke="#336633" stroke-width="1"/>
+<text x="476.5" y="577.7" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">reference model</text>
+<rect x="570" y="560" width="143" height="27.5" fill="#E3EEF8" stroke="#0B6FC4" stroke-width="2"/>
+<text x="641.5" y="577.7" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">DUT</text>
+<rect x="735" y="560" width="143" height="27.5" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="806.5" y="577.7" font-family="Helvetica" font-size="12px" text-anchor="middle" fill="#000000">scoreboard</text>
+<path d="M 190.0 118.0 L 240.0 118.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 240.0 118.0 L 232.0 114.5 L 232.0 121.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 190.0 229.0 L 240.0 229.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 240.0 229.0 L 232.0 225.5 L 232.0 232.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 190.0 342.0 L 240.0 342.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 240.0 342.0 L 232.0 338.5 L 232.0 345.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 190.0 342.0 L 198.0 345.5 L 198.0 338.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 480.0 111.0 L 530.0 111.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 530.0 111.0 L 522.0 107.5 L 522.0 114.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 710.0 111.0 L 780.0 111.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 780.0 111.0 L 772.0 107.5 L 772.0 114.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 480.0 167.0 L 530.0 167.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 530.0 167.0 L 522.0 163.5 L 522.0 170.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 710.0 167.0 L 780.0 167.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 780.0 167.0 L 772.0 163.5 L 772.0 170.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 480.0 223.0 L 530.0 223.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 530.0 223.0 L 522.0 219.5 L 522.0 226.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 710.0 223.0 L 780.0 223.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 780.0 223.0 L 772.0 219.5 L 772.0 226.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 480.0 279.0 L 530.0 279.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 530.0 279.0 L 522.0 275.5 L 522.0 282.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 710.0 279.0 L 780.0 279.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 780.0 279.0 L 772.0 275.5 L 772.0 282.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 480.0 335.0 L 530.0 335.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 530.0 335.0 L 522.0 331.5 L 522.0 338.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 710.0 335.0 L 780.0 335.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 780.0 335.0 L 772.0 331.5 L 772.0 338.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 480.0 391.0 L 530.0 391.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 530.0 391.0 L 522.0 387.5 L 522.0 394.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 710.0 391.0 L 780.0 391.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 780.0 391.0 L 772.0 387.5 L 772.0 394.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 480.0 447.0 L 530.0 447.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 530.0 447.0 L 522.0 443.5 L 522.0 450.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 710.0 447.0 L 780.0 447.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 780.0 447.0 L 772.0 443.5 L 772.0 450.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 1010.0 111.0 L 960.0 111.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 960.0 111.0 L 968.0 114.5 L 968.0 107.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 1010.0 167.0 L 960.0 167.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 960.0 167.0 L 968.0 170.5 L 968.0 163.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 1010.0 223.0 L 960.0 223.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 960.0 223.0 L 968.0 226.5 L 968.0 219.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 1010.0 279.0 L 960.0 279.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 960.0 279.0 L 968.0 282.5 L 968.0 275.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 1010.0 335.0 L 960.0 335.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 960.0 335.0 L 968.0 338.5 L 968.0 331.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 1010.0 391.0 L 960.0 391.0" fill="none" stroke="#000000" stroke-miterlimit="10"/>
+<path d="M 960.0 391.0 L 968.0 394.5 L 968.0 387.5 Z" fill="#000000" stroke="#000000"/>
+<path d="M 360.0 490.0 L 360.0 476.0" fill="none" stroke="#000000" stroke-miterlimit="10" stroke-dasharray="3 3"/>
+</svg>

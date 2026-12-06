@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Build and install Spike (vendor/riscv-isa-sim), the RISC-V ISA simulator used as
-# reference model, a bare-metal RISC-V GCC if none is installed, and the Python environment of
-# riscv-dv (vendor/riscv-dv, the random program generator) in build/venv. Run it from any directory:
+# reference model, a bare-metal RISC-V GCC if none is installed, and the Python packages of
+# riscv-dv (vendor/riscv-dv, the random program generator) in the project venv. Run it from any
+# directory:
 #
-#   ./setup.sh [--prefix DIR] [--jobs N] [--skip-deps] [--clean]
+#   ./setup.sh [--prefix DIR] [--jobs N] [--skip-deps] [--conda] [--clean]
 #
-# Installs into $RISCV (default: build/riscv). Debian/Ubuntu (apt) and RHEL/Rocky/Fedora (dnf).
-# The Makefile finds build/riscv by itself; for another prefix, put it on the PATH with
+# Installs into $RISCV (default: .venv/riscv, which `make clean` keeps). Debian/Ubuntu (apt) and
+# RHEL/Rocky/Fedora (dnf) install the build dependencies of Spike as system packages. --conda takes
+# them from the conda environment of the project instead (.venv/eda, eda-tools.yml: Boost and dtc),
+# with no root at all: `make riscv-tools` runs it that way. The Makefile finds .venv/riscv by
+# itself; for another prefix, put it on the PATH with
 #   export RISCV=<prefix>
 #   export PATH="$RISCV/bin:$PATH"
 
@@ -16,9 +20,11 @@ PROJ_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SPIKE_SRC="${PROJ_ROOT}/vendor/riscv-isa-sim"
 BUILD_DIR="${PROJ_ROOT}/build/spike"
 
-PREFIX="${RISCV:-${PROJ_ROOT}/build/riscv}"
+PREFIX="${RISCV:-${PROJ_ROOT}/.venv/riscv}"
 JOBS="$(nproc 2>/dev/null || echo 4)"
 SKIP_DEPS=0
+CONDA=0
+EDA="${PROJ_ROOT}/.venv/eda"
 CLEAN=0
 
 APT_PACKAGES=(build-essential device-tree-compiler libboost-regex-dev libboost-system-dev gcc-riscv64-unknown-elf picolibc-riscv64-unknown-elf)
@@ -41,6 +47,7 @@ while [[ $# -gt 0 ]]; do
     --jobs|-j)   [[ $# -ge 2 ]] || die "--jobs needs a number"; JOBS="$2"; shift 2 ;;
     --jobs=*)    JOBS="${1#*=}"; shift ;;
     --skip-deps) SKIP_DEPS=1; shift ;;
+    --conda)     CONDA=1; SKIP_DEPS=1; shift ;;
     --clean)     CLEAN=1; shift ;;
     -h|--help)   sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'; exit 0 ;;
     *)           die "unknown option: $1 (see --help)" ;;
@@ -71,7 +78,14 @@ git -C "${PROJ_ROOT}" submodule update --init --recursive vendor/riscv-isa-sim
 [[ -f "${SPIKE_SRC}/configure" ]] || die "${SPIKE_SRC}/configure missing: submodule checkout failed"
 
 # --- 2. Dependencies ---------------------------------------------------------
-if [[ "${SKIP_DEPS}" -eq 1 ]]; then
+if [[ "${CONDA}" -eq 1 ]]; then
+  # Boost and dtc from the conda environment of the project, which `make venv` builds.
+  [[ -f "${EDA}/include/boost/version.hpp" && -x "${EDA}/bin/dtc" ]] \
+    || make -C "${PROJ_ROOT}" --no-print-directory "${EDA}/.eda-tools"
+  [[ -f "${EDA}/include/boost/version.hpp" && -x "${EDA}/bin/dtc" ]] \
+    || die "no Boost or dtc in ${EDA}: check eda-tools.yml"
+  info "Dependencies from ${EDA} (--conda)"
+elif [[ "${SKIP_DEPS}" -eq 1 ]]; then
   info "Skipping dependency install (--skip-deps)"
 elif command -v apt-get >/dev/null 2>&1; then
   missing=()
@@ -129,16 +143,15 @@ else
   "${PREFIX}/bin/riscv64-unknown-elf-gcc" --version | head -1
 fi
 
-# --- 4. Python environment for riscv-dv ------------------------------------
-# Only what the generator step of riscv-dv needs (PyYAML; bitstring for its CSR test), in a venv so
-# nothing touches the system Python. The Makefile uses build/venv/bin/python3 for riscv-dv only.
-VENV="${PROJ_ROOT}/build/venv"
+# --- 4. Python packages for riscv-dv ---------------------------------------
+# What the generator step of riscv-dv needs (PyYAML; bitstring for its CSR test) is in
+# requirements.txt, so it lives in the project venv, .venv, with everything else.
+VENV="${PROJ_ROOT}/.venv"
 if "${VENV}/bin/python3" -c "import yaml, bitstring" >/dev/null 2>&1; then
-  info "riscv-dv Python environment: ${VENV}"
+  info "riscv-dv Python packages: ${VENV}"
 else
-  info "Creating the riscv-dv Python environment in ${VENV}"
-  /usr/bin/python3 -m venv "${VENV}" 2>/dev/null || python3 -m venv "${VENV}"
-  "${VENV}/bin/python3" -m pip install -q PyYAML bitstring
+  info "Installing the Python packages of requirements.txt in ${VENV}"
+  make -C "${PROJ_ROOT}" --no-print-directory "${VENV}/.requirements"
 fi
 
 # --- 5. Configure and build (out of tree, under build/) ----------------------
@@ -152,7 +165,14 @@ cd "${BUILD_DIR}"
 
 if [[ ! -f Makefile ]]; then
   info "Configuring with --prefix=${PREFIX}"
-  "${SPIKE_SRC}/configure" --prefix="${PREFIX}"
+  if [[ "${CONDA}" -eq 1 ]]; then
+    # Boost of the conda environment, found at run time through the rpath; its dtc first on PATH.
+    PATH="${EDA}/bin:${PATH}" "${SPIKE_SRC}/configure" --prefix="${PREFIX}" \
+      --with-boost="${EDA}" --with-boost-libdir="${EDA}/lib" \
+      CPPFLAGS="-I${EDA}/include" LDFLAGS="-L${EDA}/lib -Wl,-rpath,${EDA}/lib"
+  else
+    "${SPIKE_SRC}/configure" --prefix="${PREFIX}"
+  fi
 else
   info "Reusing existing configuration in ${BUILD_DIR} (--clean to reconfigure)"
 fi
@@ -170,6 +190,10 @@ fi
 
 info "Installing into ${PREFIX}"
 "${install_sudo[@]}" make install
+# Spike runs dtc to build its device tree: next to it, the Makefile finds both on ${PREFIX}/bin.
+if [[ "${CONDA}" -eq 1 ]]; then
+  ln -sf "${EDA}/bin/dtc" "${PREFIX}/bin/dtc"
+fi
 
 cat <<EOF
 
