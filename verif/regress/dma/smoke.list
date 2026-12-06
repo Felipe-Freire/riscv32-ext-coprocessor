@@ -1,6 +1,14 @@
-# dma: the directed testbenches of dma_top and its units, and the DMA against coproc_top. They
-# are deterministic, so the DMA has no nightly tier; it runs at random in the top tiers.
+# dma: directed testbenches and every UVM test of dma_top once, fixed seed.
 TB=tb_dma_regs
 TB=tb_dma_addr_gen
 TB=tb_dma_top
 TB=tb_dma_coproc
+UVM=dma TEST=dma_regs_test
+UVM=dma TEST=dma_zero_len_test
+UVM=dma TEST=dma_addr_4k_test
+UVM=dma TEST=dma_streams_test
+UVM=dma TEST=dma_arb_concurrent_test
+UVM=dma TEST=dma_err_test
+UVM=dma TEST=dma_matmul_pattern_test
+UVM=dma TEST=dma_rand_test
+UVM=dma TEST=dma_reset_test

@@ -1,0 +1,8 @@
+# dma: gate level, on the netlist of `make syn BLOCK=dma CORNER=slow`.
+UVM=dma TEST=dma_regs_test GLS=1
+UVM=dma TEST=dma_zero_len_test GLS=1
+UVM=dma TEST=dma_addr_4k_test GLS=1 SDF=1
+UVM=dma TEST=dma_streams_test GLS=1 SDF=1
+UVM=dma TEST=dma_err_test GLS=1 SDF=1
+UVM=dma TEST=dma_matmul_pattern_test GLS=1 SDF=1
+UVM=dma TEST=dma_rand_test GLS=1 SDF=1 PLUSARGS=+JOBS=10

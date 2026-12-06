@@ -103,12 +103,26 @@ module dma_wr_ch
   logic          has_data;
   logic          zero_len_start;
 
+  logic [8:0]    cmd_beats;
+  logic [9:0]    req_beats;
+
   assign zero_len_start = start_i &&
                           ((cfg_i.len == 32'd0) || (cfg_i.cnt1 == 32'd0) || (cfg_i.cnt2 == 32'd0));
-  assign has_data       = (fifo_cnt_q >= ({1'b0, cmd_len} + 9'd1));
+  assign cmd_beats      = {1'b0, cmd_len} + 9'd1;
+  assign has_data       = (9'(fifo_cnt_q) >= cmd_beats);
 
-  // Accept incoming C stream beats whenever channel is active and FIFO is not full
-  assign tready_o  = (state_q != WrIdle) && (state_q != WrErrDone) && !fifo_full;
+  // Bound accepted C-stream beats to known demand (in-flight burst + exposed next burst from
+  // dma_addr_gen) so Ch2 never consumes past the configured transfer length without a multiplier.
+  always_comb begin : calc_req_beats
+    unique case (state_q)
+      WrWaitDat: req_beats = {1'b0, cmd_beats};
+      WrSendW:   req_beats = {2'b00, w_cnt_q} + 10'd1 + (cmd_valid ? {1'b0, cmd_beats} : 10'd0);
+      WrWaitB:   req_beats = cmd_valid ? {1'b0, cmd_beats} : 10'd0;
+      default:   req_beats = 10'd0;
+    endcase
+  end
+
+  assign tready_o  = !fifo_full && (10'(fifo_cnt_q) < req_beats);
   assign fifo_push = tvalid_i && tready_o;
 
   always_comb begin : wr_fsm

@@ -1,8 +1,9 @@
-// Passive AXI4 agent: a monitor on a port of the data bus.
+// AXI4 agent: passive monitor by default; adds axi_slave_driver when is_active == UVM_ACTIVE.
 class axi_agent extends uvm_agent;
 
-  axi_agent_cfg cfg;
-  axi_monitor   mon;
+  axi_agent_cfg    cfg;
+  axi_monitor      mon;
+  axi_slave_driver slv;
 
   `uvm_component_utils(axi_agent)
 
@@ -17,6 +18,10 @@ class axi_agent extends uvm_agent;
     end
     mon     = axi_monitor::type_id::create("mon", this);
     mon.cfg = cfg;
+    if (cfg.is_active == UVM_ACTIVE) begin
+      slv     = axi_slave_driver::type_id::create("slv", this);
+      slv.cfg = cfg;
+    end
   endfunction
 
 endclass

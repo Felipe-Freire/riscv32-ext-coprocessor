@@ -88,6 +88,8 @@ def main():
             f"tb_top.dut tb_top.dut.u_core tb_top.dut.u_bus tb_top.dut.u_dma tb_top.dut.u_coproc "
             f"tb_top.dut.u_timer tb_top.dut.u_gpio tb_top.dut.u_fetch tb_top.dut.u_bootrom "
             f"tb_top.dut.u_itcm tb_top.dut.u_dtcm {{tb_top.dut.gen_l2[0]}} {{tb_top.dut.gen_l2[1]}} "
+            f"tb_dma.dut tb_dma.dut.u_regs tb_dma.dut.u_ch_a tb_dma.dut.u_ch_a.u_addr_gen "
+            f"tb_dma.dut.u_ch_b tb_dma.dut.u_ch_b.u_addr_gen tb_dma.dut.u_ch_c tb_dma.dut.u_ch_c.u_addr_gen "
             f"uvm_pkg.uvm_test_top.env}}\n"
             f"catch {{report -detail -type -metrics covergroup -all -out {out}/functional.txt}}\n"
             f"catch {{report -detail -type -metrics covergroup -uncovered -out {out}/uncovered.txt}}\n"

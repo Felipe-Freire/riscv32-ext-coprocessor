@@ -1,0 +1,24 @@
+# Xcelium coverage configuration file for the dma block (verif/uvm/dma and verif/unit/dma).
+#
+# Scores block, branch, expression, FSM and toggle coverage strictly on the in-house DMA RTL
+# modules (dma_top, dma_regs, dma_addr_gen, dma_rd_ch, dma_wr_ch). Type-parameterized RTL modules
+# (dma_top, dma_regs) are enabled via set_parameterized_module_coverage. Testbench modules,
+# interfaces and bound SVA checkers are excluded from code coverage (-betf), while functional
+# covergroups and all in-house SVA / agent interface assertions stay enabled (-s).
+
+deselect_coverage -betfs -module *
+select_coverage -betfs -module dma_top dma_regs dma_addr_gen dma_rd_ch dma_wr_ch
+
+# Keep covergroups enabled everywhere and assertion scoring on DMA SVAs and bus interfaces
+select_functional
+select_coverage -s -module dma_top_sva dma_regs_sva dma_addr_gen_sva dma_rd_ch_sva dma_wr_ch_sva
+select_coverage -s -module axil_if axi_if axis_if
+
+# Scoring options
+set_parameterized_module_coverage -all_parameters
+set_covergroup -per_instance_default_one
+set_covergroup -new_instance_reporting
+set_fsm_scoring -hold_transition
+set_toggle_scoring -sv_enum -sv_struct_with_enum
+set_expr_scoring -inside
+set_branch_scoring
