@@ -24,8 +24,8 @@ select_coverage -betfs -module bus_top bus_obi_demux bus_axi_xbar bus_obi2axi bu
 select_coverage -betfs -module mem_bootrom mem_tcm mem_l2_bank
 select_coverage -betfs -module periph_timer periph_gpio
 select_coverage -betfs -module prim_ram_1p prim_rst_sync prim_flop_2sync
-# Exclude non-RTL testbench interfaces / bound SVA modules from code coverage (-betf)
-deselect_coverage -betf -module coproc_tb_if dma_regs_sva
+# Exclude non-RTL testbench interfaces, bound SVA modules and simulation-only RVFI tracer from code coverage (-betf)
+deselect_coverage -betf -module coproc_tb_if dma_regs_sva rv32_rvfi
 
 # Keep covergroups enabled everywhere and assertion scoring on all in-house SVAs and bus interfaces
 select_functional

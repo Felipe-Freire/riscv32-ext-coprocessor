@@ -8,7 +8,7 @@
 # file lists come from the top-level Makefile, and the last module of the file is the top.
 # UVM test (UVM= TEST=): verif/uvm/<env>/<env>.f with the top tb_<env>; the block is the first word
 # of the environment name (core_pc -> core). An environment may add a verif/uvm/<env>/<env>.mk:
-# SIM_UVM_PREPARE runs before the simulator, SIM_UVM_ARGS go to it.
+# SIM_UVM_PREPARE runs before the simulator, SIM_UVM_ENV sets its environment, SIM_UVM_ARGS go to it.
 # Program on the SoC (UVM=top PROG=): sw/tests/<PROG> built with PLATFORM=soc, loaded by the test
 # (verif/uvm/top/README.md).
 # Co-simulation (SW=): a program from sw/tests runs on the testbench (tb_rv32_core_cosim by default)
@@ -119,7 +119,7 @@ endif
 ifneq ($(strip $(UVM)),)
 SIM_BLOCK   = $(firstword $(subst _, ,$(UVM)))
 SIM_TOP     = tb_$(UVM)
-SIM_NAME    = $(TEST)$(if $(strip $(PROG)),_$(PROG))$(if $(strip $(TAG)),_$(TAG))_s$(SEED)
+SIM_NAME    = $(TEST)$(if $(strip $(SW)),_$(SW))$(if $(strip $(PROG)),_$(PROG))$(if $(strip $(TAG)),_$(TAG))_s$(SEED)
 else
 SIM_BLOCK   = $(notdir $(patsubst %/,%,$(dir $(SIM_TB_FILE))))
 SIM_TOP     = $(shell sed -n 's/^\s*module\s\+\(\w\+\).*/\1/p' $(SIM_TB_FILE) | tail -1)
@@ -145,8 +145,10 @@ define SIM_CHECK
 	  { echo "[sim] No UVM environment verif/uvm/$(UVM)/$(UVM).f (see make sim-list)" >&2; exit 1; }
 	@test -z "$(UVM)" -o -n "$(TEST)" || \
 	  { echo "[sim] UVM=$(UVM) needs TEST=<test> (see make sim-list)" >&2; exit 1; }
-	@test -z "$(SW)" -o -z "$(UVM)" || \
-	  { echo "[sim] SW= runs on a directed testbench, not with UVM= (on the SoC: UVM=top PROG=)" >&2; exit 1; }
+	@test -z "$(SW)" -o "$(UVM)" != "top" || \
+	  { echo "[sim] On the SoC use PROG= instead of SW=: make sim UVM=top TEST=$(TEST) PROG=$(SW)" >&2; exit 1; }
+	@test -z "$(SW)" -o -z "$(PROG)" || \
+	  { echo "[sim] Choose SW= or PROG=, not both" >&2; exit 1; }
 	@test -z "$(PROG)" -o -n "$(UVM)" || \
 	  { echo "[sim] PROG= runs on the SoC: make sim UVM=top TEST=<test> PROG=$(PROG)" >&2; exit 1; }
 	@test -z "$(PROG)" -o -d "$(PROJ_ROOT)/sw/tests/$(PROG)" || \
@@ -181,7 +183,8 @@ sim-list:
 	  $(basename $(notdir $(wildcard $(d)tb_*.sv)));)
 	@echo "UVM environments (UVM=) and their tests (TEST=):"
 	@$(foreach f,$(wildcard $(PROJ_ROOT)/verif/uvm/*/*.f),echo "  $(notdir $(basename $(f))):" \
-	  $(filter-out %_base_test,$(basename $(notdir $(wildcard $(dir $(f))tests/*_test.svh))));)
+	  $(sort $(filter core_base_test,$(basename $(notdir $(wildcard $(dir $(f))tests/*_test.svh)))) \
+	         $(filter-out %_base_test,$(basename $(notdir $(wildcard $(dir $(f))tests/*_test.svh)))));)
 	@echo "Programs for co-simulation (SW=):" $(filter-out soc_%,$(notdir $(patsubst %/,%,$(wildcard $(PROJ_ROOT)/sw/tests/*/)))) \
 	  "random<seed> rdv-<test>-<seed>"
 	@echo "Programs on the SoC (UVM=top PROG=): all of the above but random and rdv," \

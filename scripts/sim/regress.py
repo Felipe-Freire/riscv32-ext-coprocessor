@@ -56,12 +56,16 @@ def read_lists(paths):
 def run_name(args):
     """A short label for the table: TB, SW, or TEST plus SEED, plus the other arguments."""
     values = dict(a.split("=", 1) for a in args if "=" in a)
-    if "SW" in values:
-        name = " ".join(filter(None, (values.get("TB"), f"SW={values['SW']}")))
-    else:
-        name = values.get("TB") or f"{values.get('TEST', '?')} seed {values.get('SEED', '1')}"
+    if "TEST" in values:
+        name = f"{values['TEST']} seed {values.get('SEED', '1')}"
+        if "SW" in values:
+            name += f" SW={values['SW']}"
         if "PROG" in values:
             name += f" PROG={values['PROG']}"
+    elif "SW" in values:
+        name = " ".join(filter(None, (values.get("TB"), f"SW={values['SW']}")))
+    else:
+        name = values.get("TB") or "?"
     extra = [a for a in args
              if a.split("=", 1)[0] not in ("TB", "SW", "UVM", "TEST", "SEED", "PROG")]
     return " ".join([name] + extra)

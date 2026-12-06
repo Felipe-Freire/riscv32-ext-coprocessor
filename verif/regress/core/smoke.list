@@ -1,4 +1,5 @@
-# core: the directed testbenches of rv32_core and its units, and the UVM environment of rv32_pc.
+# core: the directed testbenches of rv32_core and its units, and the UVM environments of rv32_pc
+# and rv32_core (full UVM list: TIER=uvm).
 TB=tb_rv32_alu
 TB=tb_rv32_branch_cond
 TB=tb_rv32_decoder
@@ -10,3 +11,7 @@ TB=tb_rv32_id_stage
 TB=tb_rv32_core
 UVM=core_pc TEST=core_pc_smoke_test
 UVM=core_pc TEST=core_pc_stress_test
+UVM=core TEST=core_base_test SW=sort
+UVM=core TEST=core_stall_test SW=crc32
+UVM=core TEST=core_irq_test SW=crc32
+UVM=core TEST=core_buserr_test SW=crc32

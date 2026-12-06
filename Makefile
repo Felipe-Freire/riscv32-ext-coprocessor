@@ -125,7 +125,7 @@ Simulation
   SDF_FILE              SDF to annotate (default: the one make syn wrote for TOP)
   CELL_MODELS           Verilog models of the cells (default: found in the kit)
   BLOCK, TIER           regress: verif/regress/<BLOCK>/<TIER>.list; no BLOCK: every block
-                        (TIER: smoke, nightly, gls, cosim, riscv_dv; default: smoke)
+                        (TIER: smoke, nightly, gls, cosim, riscv_dv, uvm; default: smoke)
   LIST, JOBS            Regression lists instead of BLOCK and TIER, and runs at a time (default: 1)
   PROG                  UVM=top: program of sw/tests the test runs (default: the test's own)
 
@@ -156,6 +156,7 @@ Examples
   make sim SW=sort COSIM_GNT_WAIT=3 COSIM_RSP_WAIT=3 COSIM_WAIT_SEED=1
   make sim SW=rdv-riscv_rand_instr_test-7
   make sim UVM=coproc TEST=coproc_matmul_rand_test SEED=random PLUSARGS=+JOBS=10
+  make sim UVM=core TEST=core_irq_test SW=crc32 SEED=random COV=1
   make sim UVM=top TEST=soc_matmul_irq_test SEED=random PLUSARGS="+MAX_DIM=88 +JOBS=3"
   make sim UVM=top TEST=soc_program_test PROG=crc32
   make gls TB=tb_rv32_core SDF=1
@@ -164,6 +165,7 @@ Examples
   make cov BLOCK=top TIER=nightly
   make cov-report BLOCK=top TIER=nightly
   make regress BLOCK=core TIER=cosim JOBS=8 SIM=verilator
+  make regress BLOCK=core TIER=uvm JOBS=8
   make regress BLOCK=top TIER=gls
 endef
 export HELP_TEXT

@@ -3,7 +3,7 @@
 #
 #   make sim SIM=verilator TB=tb_rv32_alu
 #   make sim SIM=verilator SW=sum
-#   make regress SIM=verilator LIST=verif/regress/cosim.list JOBS=8
+#   make regress SIM=verilator BLOCK=core TIER=cosim JOBS=8
 #
 # Directed testbenches only: no UVM, gate level, coverage, waves or GUI. The model of a testbench
 # is built once in build/verilator/<TB>/ and shared by every run of it; each run has its own
@@ -12,12 +12,12 @@
 # The Verilator of the conda environment (eda-tools.yml) when make venv has built it: the one of the
 # system may lack its include/ (Fedora's verilator package without verilator-devel).
 VERILATOR ?= $(if $(wildcard $(EDA)/bin/verilator),$(EDA)/bin/verilator,verilator)
-VL_FLAGS  ?= --binary --timing -j 0 -Wno-fatal
+VL_FLAGS  ?= --binary --timing --timescale 1ns/1ps -j 0 -Wno-fatal
 
 VL_BUILD   = $(BUILD_DIR)/verilator/$(TB)
 VL_MODEL   = $(VL_BUILD)/$(TB)
-# Rebuild when the testbench, a file list or any RTL source changes.
-VL_DEPS    = $(SIM_TB_FILE) $(RTL_FLIST_$(SIM_BLOCK)) \
+# Rebuild when the testbench, a file list, this makefile or any RTL source changes.
+VL_DEPS    = $(SIM_TB_FILE) $(RTL_FLIST_$(SIM_BLOCK)) $(PROJ_ROOT)/scripts/sim/verilator/sim.mk \
              $(shell find $(PROJ_ROOT)/rtl -name '*.sv' -o -name '*.svh' 2>/dev/null)
 
 # SEED=random: +verilator+seed+0 draws one.

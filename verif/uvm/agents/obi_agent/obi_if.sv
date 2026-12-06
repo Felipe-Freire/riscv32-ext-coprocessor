@@ -1,8 +1,8 @@
 // OBI signals of a data port (rtl/core/README.md#ports, soc_pkg obi_req_t / obi_rsp_t), observed by
-// the passive obi_agent: the testbench assigns every signal from the port it watches.
+// obi_agent (and driven on the responder side when is_active == UVM_ACTIVE).
 //
 // The protocol is checked here, so every port with an interface is checked:
-//   - req stays up until gnt, with addr, we, be and wdata unchanged;
+//   - req stays up until gnt, with addr, we, be and (on writes) wdata unchanged;
 //   - every rvalid answers an access granted before it, at most MaxOutstanding outstanding;
 //   - req, gnt and rvalid are never X, a request is known and a response has a known err (obi_monitor
 //     checks the rdata of a read).
@@ -40,7 +40,7 @@ interface obi_if #(
 
   property p_hold;
     @(posedge clk_i) disable iff (!rst_ni)
-    req && !gnt |=> req && $stable({addr, we, be, wdata});
+    req && !gnt |=> req && $stable({addr, we, be}) && (!we || $stable(wdata));
   endproperty
 
   hold: assert property (p_hold)

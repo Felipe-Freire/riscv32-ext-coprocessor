@@ -1,5 +1,11 @@
-# core: the random stress test of rv32_pc with new seeds. The programs against Spike are the
-# cosim and riscv_dv tiers (TIER=cosim, TIER=riscv_dv).
+# core: random stress tests of rv32_pc and rv32_core with new seeds. The full suites against Spike
+# are TIER=cosim, TIER=riscv_dv and TIER=uvm.
 UVM=core_pc TEST=core_pc_stress_test SEED=random
 UVM=core_pc TEST=core_pc_stress_test SEED=random
 UVM=core_pc TEST=core_pc_stress_test SEED=random
+UVM=core TEST=core_rand_test SW=crc32 SEED=random
+UVM=core TEST=core_rand_test SW=matmul SEED=random
+UVM=core TEST=core_rand_test SW=sort SEED=random
+UVM=core TEST=core_buserr_test SW=crc32 SEED=random
+UVM=core TEST=core_buserr_test SW=matmul SEED=random
+UVM=core TEST=core_buserr_test SW=sort SEED=random

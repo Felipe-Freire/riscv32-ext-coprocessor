@@ -4,9 +4,9 @@
 # `make sim UVM=core ...` builds it on demand into build/models through verif/uvm/core/core.mk;
 # by hand:
 #
-#   make -C verif/models SPIKE_PREFIX=$PROJ_ROOT/build/riscv SVDPI_INCLUDE=$(xmroot)/tools/include
+#   make -C verif/models SPIKE_PREFIX=$PROJ_ROOT/.venv/riscv SVDPI_INCLUDE=$(xmroot)/tools/include
 #
-# SPIKE_PREFIX:  where Spike was installed with `make install` (./setup.sh: build/riscv)
+# SPIKE_PREFIX:  where Spike was installed with `make install` (make riscv-tools: .venv/riscv)
 # SVDPI_INCLUDE: directory containing svdpi.h for your simulator
 #   Xcelium:   $(xmroot)/tools/include
 #   VCS:       $VCS_HOME/include
@@ -15,7 +15,7 @@
 # OUT:           output directory (default: build/models of the repository)
 
 MODELS_DIR    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-SPIKE_PREFIX  ?= $(abspath $(MODELS_DIR)/../../build/riscv)
+SPIKE_PREFIX  ?= $(abspath $(MODELS_DIR)/../../.venv/riscv)
 SVDPI_INCLUDE ?= $(shell xmroot 2>/dev/null)/tools/include
 OUT           ?= $(abspath $(MODELS_DIR)/../../build/models)
 

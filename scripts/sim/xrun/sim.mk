@@ -38,7 +38,7 @@ XRUN_TB    = $(if $(strip $(UVM)),-f $(SIM_UVM_DIR)/$(UVM).f,$(SIM_TB_FILE))
 XRUN_CCF   = $(or $(strip $(COV_FILE)),$(if $(strip $(UVM)),$(wildcard $(SIM_UVM_DIR)/$(UVM).ccf)),$(wildcard $(PROJ_ROOT)/verif/uvm/$(SIM_BLOCK)/$(SIM_BLOCK).ccf))
 
 SIM_ARGS = -64bit -sv -timescale 1ns/1ps -licqueue -l xrun.log -svseed $(SEED) \
-           $(SIM_DESIGN) $(SIM_FLISTS) $(XRUN_TB) -top $(SIM_TOP) \
+           $(addprefix -define ,$(SIM_DEFINES)) $(SIM_DESIGN) $(SIM_FLISTS) $(XRUN_TB) -top $(SIM_TOP) \
            $(if $(strip $(UVM)),-uvm -uvmhome CDNS-1.2 +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(VERBOSITY)) \
            $(if $(filter 1,$(WAVES)),-access +r -input $(PROJ_ROOT)/scripts/sim/xrun/waves.tcl) \
            $(if $(filter 1,$(GUI)),-gui -access +rwc) \
@@ -64,16 +64,13 @@ ifeq ($(GLS),1)
 	  "models for $(TECH_NAME): set CELL_MODELS=<file.v>" >&2; exit 1; }
 endif
 ifneq ($(strip $(UVM)),)
-	$(UVM_PREPARE)
+	$(SIM_UVM_PREPARE)
 endif
 ifneq ($(strip $(SW)),)
 	$(COSIM_PREPARE)
 endif
 ifneq ($(strip $(PROG)),)
 	$(PROG_PREPARE)
-endif
-ifneq ($(strip $(UVM)),)
-	$(SIM_UVM_PREPARE)
 endif
 	@mkdir -p $(SIM_RUN_DIR)
 ifeq ($(GLS),1)
