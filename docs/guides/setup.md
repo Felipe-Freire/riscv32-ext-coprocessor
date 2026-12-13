@@ -15,7 +15,10 @@ a `make` target that can run again and only redoes what is missing.
 | `make`, `curl`, `flock`, Python 3.9 or newer | The flows; `curl` downloads the pinned tools, `flock` serializes the program builds of a regression | `python3 --version` |
 | `g++` 10 or newer | Spike, and the co-simulation library (C++20) | `g++ --version` |
 
-Nothing else is needed from the system: no apt or dnf packages, no `sudo`.
+Nothing else is needed from the system: no apt or dnf packages, no `sudo`. The one exception is
+outside the flows: the script that makes the PDF figures of the slides
+([`docs/tools`](../tools/README.md)) uses the cairo library and the fonts of the system,
+which a desktop install usually has (`cairo`, `dejavu-sans-fonts` on Rocky/RHEL).
 
 ## 2. Clone
 

@@ -262,10 +262,13 @@ module tb_coproc_unit #(
 endmodule
 
 
-// Top-Level do Testbench Unitário (Executa 2x2 e 4x4)
+// Top-Level do Testbench Unitário: 2x2 e 4x4 com uma linha de tile por beat de C, mais as
+// configurações físicas sintetizadas em syn/ (4x4, 8x8 e 16x16, stream C de 128 bits do SoC).
 module tb_accelerator_top;
   int err_2x2, chk_2x2;
   int err_4x4, chk_4x4;
+  int err_8x8, chk_8x8;
+  int err_16x16, chk_16x16;
 
   tb_coproc_unit #(.Dim(2)) u_tb_2x2 (
     .total_errors(err_2x2),
@@ -277,21 +280,37 @@ module tb_accelerator_top;
     .total_checks(chk_4x4)
   );
 
+  // 8x8: a configuração do SoC (2 beats de 128 bits por linha de tile).
+  tb_coproc_unit #(.Dim(8), .CDataWidth(128)) u_tb_8x8 (
+    .total_errors(err_8x8),
+    .total_checks(chk_8x8)
+  );
+
+  // 16x16: 4 beats de 128 bits por linha de tile.
+  tb_coproc_unit #(.Dim(16), .CDataWidth(128)) u_tb_16x16 (
+    .total_errors(err_16x16),
+    .total_checks(chk_16x16)
+  );
+
   initial begin
     $dumpfile("tb_accelerator_unit.vcd");
     $dumpvars(0, tb_accelerator_top);
-    $display(" TESTBENCH UNITARIO DO ACELERADOR (coproc_core: 2x2 e 4x4)");
+    $display(" TESTBENCH UNITARIO DO ACELERADOR (coproc_core: 2x2, 4x4, 8x8 e 16x16)");
 
     u_tb_2x2.run_suite();
     u_tb_4x4.run_suite();
+    u_tb_8x8.run_suite();
+    u_tb_16x16.run_suite();
 
     $display(" RESUMO FINAL:");
-    $display("  Array 2x2 -> Checks: %0d | Erros: %0d", chk_2x2, err_2x2);
-    $display("  Array 4x4 -> Checks: %0d | Erros: %0d", chk_4x4, err_4x4);
-    if ((err_2x2 + err_4x4) == 0)
-      $display("PASS: %0d checks totais sem erros", chk_2x2 + chk_4x4);
+    $display("  Array 2x2   -> Checks: %0d | Erros: %0d", chk_2x2, err_2x2);
+    $display("  Array 4x4   -> Checks: %0d | Erros: %0d", chk_4x4, err_4x4);
+    $display("  Array 8x8   -> Checks: %0d | Erros: %0d", chk_8x8, err_8x8);
+    $display("  Array 16x16 -> Checks: %0d | Erros: %0d", chk_16x16, err_16x16);
+    if ((err_2x2 + err_4x4 + err_8x8 + err_16x16) == 0)
+      $display("PASS: %0d checks totais sem erros", chk_2x2 + chk_4x4 + chk_8x8 + chk_16x16);
     else
-      $fatal(1, "%0d erros encontrados", err_2x2 + err_4x4);
+      $fatal(1, "%0d erros encontrados", err_2x2 + err_4x4 + err_8x8 + err_16x16);
     $finish;
   end
 endmodule

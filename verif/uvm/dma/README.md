@@ -2,6 +2,10 @@
 
 DUT: `dma_top` (`dma_regs`, `dma_addr_gen`, `dma_rd_ch` × 2, `dma_wr_ch` and the round-robin AXI4 read arbiter).
 
+![dma_top verification environment](../../../docs/figures/verification-envs-dma_verif_env.svg)
+
+Source: [`verification-envs.drawio`](../../../docs/diagram/verification-envs.drawio), page `dma_verif_env`.
+
 | Part | Contents |
 |---|---|
 | Agents | [`axil_agent`](../agents/axil_agent/) (AXI4-Lite master + register adapter), [`axi_agent`](../agents/axi_agent/) in active subordinate mode (`axi_slave_driver`: sparse 128-bit L2 memory model, range check → `DECERR`, multi-outstanding reads with optional `RID` beat interleaving, per-ID `SLVERR`/`DECERR` injection, randomized backpressure), [`axis_agent`](../agents/axis_agent/) (A and B 64-bit slaves with backpressure, C 128-bit master with gaps) |

@@ -1,0 +1,364 @@
+
+ 	 Check Design Report (c)
+	 ------------------- 
+No subdesign's name is greater than 1.5k in length.
+
+ Feedthrough Module(s)
+ -------------------------
+No feed through module in 'coproc_top'
+
+  Unresolved References & Empty Modules
+  ------------------------------------- 
+No unresolved references in design 'coproc_top'
+
+No empty modules in design 'coproc_top'
+
+ Unloaded Pin(s), Port(s)
+ -------------------------
+No unloaded sequential element in 'coproc_top'
+
+design 'coproc_top' has the following unloaded port(s)
+port:coproc_top/s_axil_awaddr_i[1]
+port:coproc_top/s_axil_awaddr_i[0]
+port:coproc_top/s_axil_wdata_i[31]
+port:coproc_top/s_axil_wdata_i[30]
+port:coproc_top/s_axil_wdata_i[29]
+port:coproc_top/s_axil_wdata_i[28]
+port:coproc_top/s_axil_wdata_i[27]
+port:coproc_top/s_axil_wdata_i[26]
+port:coproc_top/s_axil_wdata_i[25]
+port:coproc_top/s_axil_wdata_i[24]
+port:coproc_top/s_axil_wdata_i[23]
+port:coproc_top/s_axil_wdata_i[22]
+port:coproc_top/s_axil_wdata_i[21]
+port:coproc_top/s_axil_wdata_i[20]
+port:coproc_top/s_axil_wdata_i[19]
+port:coproc_top/s_axil_wdata_i[18]
+port:coproc_top/s_axil_wdata_i[17]
+port:coproc_top/s_axil_wdata_i[16]
+port:coproc_top/s_axil_wstrb_i[3]
+port:coproc_top/s_axil_wstrb_i[2]
+port:coproc_top/s_axil_araddr_i[1]
+port:coproc_top/s_axil_araddr_i[0]
+Total number of unloaded ports in design 'coproc_top' : 22
+
+ Unloaded Combinational Pin(s)
+ -------------------------------
+No unloaded combinational element in 'coproc_top'
+
+ Assigns
+ ------- 
+Encountered an assign statement at port 'port:coproc_top/s_axil_awready_o' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_wready_o' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_bresp_o[0]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[31]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[30]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[29]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[28]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[27]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[26]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[25]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[24]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[23]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[22]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[21]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[20]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[19]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[18]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[17]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rdata_o[16]' in design coproc_top
+Encountered an assign statement at port 'port:coproc_top/s_axil_rresp_o[0]' in design coproc_top
+Total number of assign statements in design 'coproc_top' : 20
+
+ Undriven Port(s)/Pin(s)
+ ------------------------
+No undriven combinational pin in 'coproc_top'
+
+No undriven sequential pin in 'coproc_top'
+
+The following hierarchical pin(s) in design 'coproc_top' are undriven
+hpin:coproc_top/u_cdc_done/src_data_i 	 (fanout : 0)
+hpin:coproc_top/u_cdc_done/dst_ready_i 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/src_data_i[33] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/src_data_i[32] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/src_data_i[17] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/src_data_i[16] 	 (fanout : 0)
+hpin:coproc_top/u_core/dim_m_i[1] 	 (fanout : 0)
+hpin:coproc_top/u_core/dim_m_i[0] 	 (fanout : 0)
+hpin:coproc_top/u_core/dim_n_i[1] 	 (fanout : 0)
+hpin:coproc_top/u_core/dim_n_i[0] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_awaddr_i[1] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_awaddr_i[0] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[31] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[30] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[29] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[28] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[27] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[26] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[25] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[24] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[23] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[22] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[21] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[20] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[19] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[18] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[17] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wdata_i[16] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wstrb_i[3] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_wstrb_i[2] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_araddr_i[1] 	 (fanout : 0)
+hpin:coproc_top/u_regs/s_axil_araddr_i[0] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_done/i_dst/ready_i 	 (fanout : 0)
+hpin:coproc_top/u_cdc_done/i_dst/async_data_i 	 (fanout : 0)
+hpin:coproc_top/u_cdc_done/i_src/data_i 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_dst/async_data_i[33] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_dst/async_data_i[32] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_dst/async_data_i[17] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_dst/async_data_i[16] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_src/data_i[33] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_src/data_i[32] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_src/data_i[17] 	 (fanout : 0)
+hpin:coproc_top/u_cdc_start/i_src/data_i[16] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[31] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[30] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[29] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[28] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[27] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[26] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[25] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_a/vec_i[24] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[31] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[30] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[29] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[28] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[27] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[26] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[25] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_skew_b/vec_i[24] 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[0].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[0].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[3].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[3].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[2].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[2].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[1].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[1].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[0].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[0].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[3].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[3].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[2].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[2].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[1].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[1].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[0].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[0].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[3].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[3].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[2].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[2].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[1].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[1].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[0].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[0].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[3].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[3].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[2].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[2].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[1].u_pe/u_mac/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[1].u_pe/u_mac/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[0].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[0].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[1].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[1].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[2].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[2].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[3].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[0].gen_col[3].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[0].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[0].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[1].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[1].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[2].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[2].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[3].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[1].gen_col[3].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[0].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[0].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[1].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[1].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[2].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[2].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[3].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[2].gen_col[3].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[0].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[0].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[1].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[1].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[2].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[2].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[3].u_pe/clk_i 	 (fanout : 0)
+hpin:coproc_top/u_core/u_pe_array/gen_row[3].gen_col[3].u_pe/en_i 	 (fanout : 0)
+hpin:coproc_top/u_fifo_a/i_dst/i_spill_register/spill_register_flushable_i/flush_i 	 (fanout : 0)
+hpin:coproc_top/u_fifo_b/i_dst/i_spill_register/spill_register_flushable_i/flush_i 	 (fanout : 0)
+hpin:coproc_top/u_fifo_c/i_dst/i_spill_register/spill_register_flushable_i/flush_i 	 (fanout : 0)
+Total number of hierarchical undriven pins in design 'coproc_top' : 130
+
+No undriven port in 'coproc_top'
+
+ Multidriven Port(s)/Pin(s)
+--------------------------
+
+No multidriven combinational pin in 'coproc_top'
+
+No multidriven sequential pin in 'coproc_top'
+
+No multidriven hierarchical pin in 'coproc_top'
+
+No multidriven ports in 'coproc_top'
+
+No multidriven unloaded nets in 'coproc_top'
+
+  Constant Pin(s)
+  ----------------
+No constant combinational pin(s) in design 'coproc_top'
+
+design 'coproc_top' has the following constant input sequential pin(s)
+pin:coproc_top/u_rst_acc_sync/sync_q_reg[0]/D
+Total number of constant sequential pins in design 'coproc_top' : 1
+
+design 'coproc_top' has the following constant input hierarchical pin(s)
+hpin:coproc_top/u_cdc_start/i_dst/RC_CG_HIER_INST0/test 	 (fanout : 1)
+hpin:coproc_top/u_cdc_start/i_src/RC_CG_HIER_INST1/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_dst/RC_CG_HIER_INST2/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_dst/RC_CG_DECLONE_HIER_INST/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_dst/RC_CG_HIER_INST3/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST4/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST5/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST6/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST7/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST8/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST9/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST10/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST11/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_src/RC_CG_HIER_INST12/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST4/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST5/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST6/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST7/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST8/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST9/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST10/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST11/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_src/RC_CG_HIER_INST12/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST13/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST14/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST15/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST16/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST17/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST18/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST19/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST20/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_src/RC_CG_HIER_INST21/test 	 (fanout : 1)
+hpin:coproc_top/u_core/RC_CG_HIER_INST22/test 	 (fanout : 1)
+hpin:coproc_top/u_core/RC_CG_HIER_INST23/test 	 (fanout : 1)
+hpin:coproc_top/u_core/RC_CG_HIER_INST24/test 	 (fanout : 1)
+hpin:coproc_top/u_core/RC_CG_HIER_INST25/test 	 (fanout : 1)
+hpin:coproc_top/u_core/RC_CG_HIER_INST26/test 	 (fanout : 1)
+hpin:coproc_top/u_core/RC_CG_HIER_INST27/test 	 (fanout : 1)
+hpin:coproc_top/u_core/RC_CG_DECLONE_HIER_INST/test 	 (fanout : 1)
+hpin:coproc_top/u_core/u_pe_array/RC_CG_DECLONE_HIER_INST/test 	 (fanout : 1)
+hpin:coproc_top/u_regs/RC_CG_HIER_INST31/test 	 (fanout : 1)
+hpin:coproc_top/u_regs/RC_CG_HIER_INST32/test 	 (fanout : 1)
+hpin:coproc_top/u_regs/RC_CG_HIER_INST33/test 	 (fanout : 1)
+hpin:coproc_top/u_regs/RC_CG_HIER_INST34/test 	 (fanout : 1)
+hpin:coproc_top/u_regs/RC_CG_HIER_INST35/test 	 (fanout : 1)
+hpin:coproc_top/u_regs/RC_CG_HIER_INST36/test 	 (fanout : 1)
+hpin:coproc_top/u_regs/RC_CG_HIER_INST37/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_dst/i_spill_register/spill_register_flushable_i/RC_CG_HIER_INST39/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_a/i_dst/i_spill_register/spill_register_flushable_i/RC_CG_HIER_INST40/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_b/i_dst/i_spill_register/spill_register_flushable_i/RC_CG_HIER_INST40/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_dst/i_spill_register/spill_register_flushable_i/RC_CG_HIER_INST41/test 	 (fanout : 1)
+hpin:coproc_top/u_fifo_c/i_dst/i_spill_register/spill_register_flushable_i/RC_CG_HIER_INST42/test 	 (fanout : 1)
+Total number of constant hierarchical pins in design 'coproc_top' : 52
+
+design 'coproc_top' has the following constant port(s)
+port:coproc_top/s_axil_bresp_o[0]
+port:coproc_top/s_axil_rdata_o[31]
+port:coproc_top/s_axil_rdata_o[30]
+port:coproc_top/s_axil_rdata_o[29]
+port:coproc_top/s_axil_rdata_o[28]
+port:coproc_top/s_axil_rdata_o[27]
+port:coproc_top/s_axil_rdata_o[26]
+port:coproc_top/s_axil_rdata_o[25]
+port:coproc_top/s_axil_rdata_o[24]
+port:coproc_top/s_axil_rdata_o[23]
+port:coproc_top/s_axil_rdata_o[22]
+port:coproc_top/s_axil_rdata_o[21]
+port:coproc_top/s_axil_rdata_o[20]
+port:coproc_top/s_axil_rdata_o[19]
+port:coproc_top/s_axil_rdata_o[18]
+port:coproc_top/s_axil_rdata_o[17]
+port:coproc_top/s_axil_rdata_o[16]
+port:coproc_top/s_axil_rresp_o[0]
+Total number of constant port(s) in design 'coproc_top' : 18
+
+  Preserved instances(s)
+  ----------------
+No preserved combinational instance(s) in design 'coproc_top'
+No preserved sequential instance(s) in design 'coproc_top'
+No preserved hierarchical instance(s) in design 'coproc_top'
+
+  Physical only instances(s)
+  ----------------
+No physical only instance(s) in design 'coproc_top'
+
+  Logical only instance(s) and linked libcells
+    -----------------------------------------
+No logical only instance(s) in design 'coproc_top'
+
+Libcells with no corresponding LEF
+----------------------------------
+No libcell(s) found.
+
+LEF cells with no corresponding libcell
+---------------------------------------
+
+No physical (LEF) cells found.
+
+ Summary
+ ------- 
+
+              Name                       Total
+----------------------------------------------
+Unresolved References                        0
+Empty Modules                                0
+Unloaded Port(s)                            22
+Unloaded Sequential Pin(s)                   0
+Unloaded Combinational Pin(s)                0
+Assigns                                     20
+Undriven Port(s)                             0
+Undriven Leaf Pin(s)                         0
+Undriven hierarchical pin(s)               130
+Multidriven Port(s)                          0
+Multidriven Leaf Pin(s)                      0
+Multidriven hierarchical Pin(s)              0
+Multidriven unloaded net(s)                  0
+Constant Port(s)                            18
+Constant Leaf Pin(s)                         1
+Constant hierarchical Pin(s)                52
+Preserved leaf instance(s)                   0
+Preserved hierarchical instance(s)           0
+Feedthrough Modules(s)                       0
+Libcells with no LEF cell                    0
+Physical (LEF) cells with no libcell         0
+Subdesigns with long module name             0
+Physical only instance(s)                    0
+Logical only instance(s)                     0
+
+  Done Checking the design.

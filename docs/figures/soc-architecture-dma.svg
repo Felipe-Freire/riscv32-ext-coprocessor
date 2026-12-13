@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="386" viewBox="0 0 840 386" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="840" height="386" fill="#FFFFFF"/>
+<text x="17.00" y="33.92" font-size="22" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">DMA · dma_top</tspan></text>
+<rect x="10" y="84" width="110" height="36" rx="2.88" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="65.00" y="107.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AXI4-Lite</tspan></text>
+<rect x="10" y="160" width="110" height="170" rx="8.80" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="65.00" y="241.00" font-size="16" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AXI4</tspan></text>
+<text x="65.00" y="260.52" font-size="16" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">master</tspan></text>
+<rect x="140" y="56" width="520" height="292" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="148.00" y="75.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">dma_top</tspan></text>
+<rect x="160" y="84" width="300" height="36" rx="2.88" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="310.00" y="107.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">registers · 3 channels</tspan></text>
+<rect x="170" y="150" width="110" height="96" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<text x="225.00" y="194.00" font-size="16" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AR</tspan></text>
+<text x="225.00" y="213.52" font-size="16" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">arbiter</tspan></text>
+<rect x="340" y="146" width="220" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="450.00" y="171.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">ch0 · read → A</tspan></text>
+<rect x="340" y="202" width="220" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="450.00" y="227.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">ch1 · read → B</tspan></text>
+<rect x="340" y="276" width="220" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="450.00" y="301.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">ch2 · write ← C</tspan></text>
+<text x="145.00" y="184.04" font-size="14" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AR, R</tspan></text>
+<text x="220.00" y="284.04" font-size="14" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AW, W, B</tspan></text>
+<rect x="690" y="146" width="140" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="760.00" y="171.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">A stream</tspan></text>
+<rect x="690" y="202" width="140" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="760.00" y="227.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">B stream</tspan></text>
+<rect x="690" y="276" width="140" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="760.00" y="301.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">C stream</tspan></text>
+<text x="695.00" y="107.04" font-size="14" fill="#D32F2F" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">MEIP (core)</tspan></text>
+<text x="53.00" y="374.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4 128 b</tspan></text>
+<text x="210.69" y="374.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4-Stream</tspan></text>
+<text x="383.41" y="374.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4-Lite</tspan></text>
+<text x="526.88" y="374.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">interrupt</tspan></text>
+<text x="669.43" y="374.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">configuration</tspan></text>
+<path d="M120.00,102.00 L153.60,102.00" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M160.00,102.00 L152.60,105.11 L152.60,98.89 Z" fill="#0D47A1"/>
+<path d="M400.00,120.00 L400.00,140.28" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="4 3"/>
+<path d="M400.00,146.00 L397.18,139.28 L402.82,139.28 Z" fill="#000000"/>
+<path d="M129.80,198.00 L160.20,198.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M170.00,198.00 L159.20,202.54 L159.20,193.46 Z" fill="#000000"/>
+<path d="M120.00,198.00 L130.80,193.46 L130.80,202.54 Z" fill="#000000"/>
+<path d="M289.80,166.00 L330.20,166.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M340.00,166.00 L329.20,170.54 L329.20,161.46 Z" fill="#000000"/>
+<path d="M280.00,166.00 L290.80,161.46 L290.80,170.54 Z" fill="#000000"/>
+<path d="M289.80,222.00 L330.20,222.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M340.00,222.00 L329.20,226.54 L329.20,217.46 Z" fill="#000000"/>
+<path d="M280.00,222.00 L290.80,217.46 L290.80,226.54 Z" fill="#000000"/>
+<path d="M129.80,296.00 L330.20,296.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M340.00,296.00 L329.20,300.54 L329.20,291.46 Z" fill="#000000"/>
+<path d="M120.00,296.00 L130.80,291.46 L130.80,300.54 Z" fill="#000000"/>
+<path d="M560.00,166.00 L681.90,166.00" fill="none" stroke="#00897B" stroke-width="3.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M690.00,166.00 L680.90,169.82 L680.90,162.18 Z" fill="#00897B"/>
+<path d="M560.00,222.00 L681.90,222.00" fill="none" stroke="#00897B" stroke-width="3.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M690.00,222.00 L680.90,225.82 L680.90,218.18 Z" fill="#00897B"/>
+<path d="M690.00,296.00 L568.10,296.00" fill="none" stroke="#00897B" stroke-width="3.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M560.00,296.00 L569.10,292.18 L569.10,299.82 Z" fill="#00897B"/>
+<path d="M460.00,102.00 L683.60,102.00" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M690.00,102.00 L682.60,105.11 L682.60,98.89 Z" fill="#D32F2F"/>
+<path d="M10.00,369.00 L36.20,369.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M46.00,369.00 L35.20,373.54 L35.20,364.46 Z" fill="#000000"/>
+<path d="M167.69,369.00 L195.59,369.00" fill="none" stroke="#00897B" stroke-width="3.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M203.69,369.00 L194.59,372.82 L194.59,365.18 Z" fill="#00897B"/>
+<path d="M340.41,369.00 L370.01,369.00" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M376.41,369.00 L369.01,372.11 L369.01,365.89 Z" fill="#0D47A1"/>
+<path d="M483.88,369.00 L513.48,369.00" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M519.88,369.00 L512.48,372.11 L512.48,365.89 Z" fill="#D32F2F"/>
+<path d="M626.43,369.00 L656.71,369.00" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="4 3"/>
+<path d="M662.43,369.00 L655.71,371.82 L655.71,366.18 Z" fill="#000000"/>
+</svg>

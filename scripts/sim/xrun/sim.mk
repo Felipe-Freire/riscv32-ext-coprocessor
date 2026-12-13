@@ -14,8 +14,10 @@ XRUN_OPTS ?=
 
 # Gate level: TOP given on the command line, or the block's top.
 GLS_TOP     = $(if $(filter command line environment override,$(origin TOP)),$(TOP),$(RTL_TOP_$(SIM_BLOCK)))
-GLS_NETLIST = $(BUILD_DIR)/syn/$(GLS_TOP)/outputs/$(GLS_TOP).v
-SDF_FILE   ?= $(BUILD_DIR)/syn/$(GLS_TOP)/outputs/$(GLS_TOP).sdf
+# The netlist of make syn with the same SYN_TAG (build/syn/<top>[_<SYN_TAG>]/).
+GLS_SYN_DIR = $(BUILD_DIR)/syn/$(GLS_TOP)$(if $(strip $(SYN_TAG)),_$(strip $(SYN_TAG)))
+GLS_NETLIST = $(GLS_SYN_DIR)/outputs/$(GLS_TOP).v
+SDF_FILE   ?= $(GLS_SYN_DIR)/outputs/$(GLS_TOP).sdf
 SDF_SCOPE  ?= $(SIM_TOP).dut
 
 # ---- xrun command line --------------------------------------------------------------------------
@@ -59,7 +61,7 @@ sim:
 ifeq ($(GLS),1)
 	@test -r "$(GLS_NETLIST)" || { echo "[sim] No netlist $(GLS_NETLIST):" \
 	  "run make syn BLOCK=$(SIM_BLOCK) TOP=$(GLS_TOP) first" >&2; exit 1; }
-	$(call NETLIST_CHECK,$(BUILD_DIR)/syn/$(GLS_TOP))
+	$(call NETLIST_CHECK,$(GLS_SYN_DIR))
 	@test -n "$(TECH_MODELS)" && test -r "$(TECH_MODELS)" || { echo "[sim] No Verilog cell" \
 	  "models for $(TECH_NAME): set CELL_MODELS=<file.v>" >&2; exit 1; }
 endif

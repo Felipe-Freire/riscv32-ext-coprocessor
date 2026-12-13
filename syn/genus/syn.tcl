@@ -11,6 +11,7 @@
 #   SYN_QRC         QRC extraction rules for the wire estimation; optional, used only with SYN_LEFS
 #   SYN_CAPTBL      capacitance table for the wire estimation when there is no QRC (FreePDK45)
 #   SYN_EFFORT      effort of syn_generic, syn_map and syn_opt: low, medium or high
+#   SYN_PARAMS      optional parameters of the top, as name=value words (PARAMS="Dim=16")
 #
 # Output, in the current directory: genus.log, reports/ and outputs/ (netlist, SDC and SDF).
 
@@ -39,6 +40,7 @@ set libs       [syn_env_opt SYN_LIBS]
 set lefs       [syn_env_opt SYN_LEFS]
 set qrc        [syn_env_opt SYN_QRC]
 set captbl     [syn_env_opt SYN_CAPTBL]
+set params     [syn_env_opt SYN_PARAMS]
 
 # The technology (TECH, default FreePDK45) is chosen in syn/tech/tech.mk. An empty LIBS falls back
 # to the tutorial library: a dozen generic cells whose area and timing only compare RTL versions
@@ -103,7 +105,24 @@ set_db hdl_flatten_complex_port true
 foreach flist $flists {
   read_hdl -language sv -define {SYNTHESIS TARGET_SYNTHESIS TARGET_GENUS} -f $flist
 }
-elaborate $top
+# PARAMS="name=value ..." overrides parameters of the top, by name ({{Dim 16} {CDataWidth 128}}).
+set elab_params {}
+foreach p $params {
+  if {![regexp {^(\w+)=(.+)$} $p -> name value]} {
+    error "syn.tcl: PARAMS word '$p' is not name=value"
+  }
+  lappend elab_params [list $name $value]
+}
+if {[llength $elab_params] > 0} {
+  elaborate -parameters $elab_params $top
+} else {
+  elaborate $top
+}
+# Genus names a top elaborated with other parameter values after them (coproc_top_Dim16); give it
+# back the module name, so the netlist keeps the ports and name the testbenches and STA expect.
+if {[get_db current_design .base_name] ne $top} {
+  rename_obj [get_db current_design] $top
+}
 
 set ::clk_period     $clk_period
 set ::clk_acc_period $acc_period
@@ -185,6 +204,7 @@ foreach inst [get_db insts -if {.is_latch}] {
 set summary [join [list \
   [format "%-14s %s" "Top"          $top] \
   [format "%-14s %s" "File lists"   $flists] \
+  [format "%-14s %s" "Parameters"   [expr {$params eq "" ? "defaults" : $params}]] \
   [format "%-14s %s" "Libraries"    $libs] \
   [format "%-14s %s" "Wires"        $physical] \
   [format "%-14s %s" "Clock period" $clocks] \

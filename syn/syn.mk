@@ -8,8 +8,13 @@ ACC_CLK_PERIOD ?= $(CLK_PERIOD)
 EFFORT         ?= medium
 CLOCK_GATING   ?= 1
 GENUS          ?= genus
+# Parameters of TOP at elaboration, as name=value words, e.g. PARAMS="Dim=16 CDataWidth=128".
+PARAMS         ?=
+# Suffix of the run directory, build/syn/<top>_<SYN_TAG>/, so several configurations of one top
+# (PARAMS, CORNER, clock) keep their own netlist and reports. make sta and make gls read the same one.
+SYN_TAG        ?=
 
-SYN_RUN_DIR = $(BUILD_DIR)/syn/$(TOP)
+SYN_RUN_DIR = $(BUILD_DIR)/syn/$(TOP)$(if $(strip $(SYN_TAG)),_$(strip $(SYN_TAG)))
 # The top's own constraints if syn/constraints/<top>.sdc exists, the generic ones otherwise.
 SYN_SDC     = $(firstword $(wildcard $(PROJ_ROOT)/syn/constraints/$(TOP).sdc) \
                 $(PROJ_ROOT)/syn/constraints/default.sdc)
@@ -34,7 +39,7 @@ syn:
 	cd $(SYN_RUN_DIR) && \
 	  SYN_TOP=$(TOP) SYN_FLIST="$(RTL_FLIST_$(BLOCK))" SYN_SDC=$(SYN_SDC) \
 	  SYN_CLK_PERIOD=$(CLK_PERIOD) SYN_ACC_CLK_PERIOD=$(ACC_CLK_PERIOD) \
-	  SYN_EFFORT=$(EFFORT) SYN_CLOCK_GATING=$(CLOCK_GATING) \
+	  SYN_EFFORT=$(EFFORT) SYN_CLOCK_GATING=$(CLOCK_GATING) SYN_PARAMS="$(PARAMS)" \
 	  SYN_LIBS="$(abspath $(LIBS) $(MEM_TECH_LIBS))" SYN_LEFS="$(abspath $(LEFS) $(MEM_TECH_LEFS))" \
 	  SYN_QRC="$(abspath $(QRC))" SYN_CAPTBL="$(abspath $(CAPTBL))" \
 	  $(GENUS) -batch -no_gui -abort_on_error -overwrite -log genus \

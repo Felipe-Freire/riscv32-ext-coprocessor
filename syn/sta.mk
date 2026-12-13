@@ -6,7 +6,7 @@
 
 STA_NETLIST ?= $(SYN_RUN_DIR)/outputs/$(TOP).v
 STA_SDC     ?= $(SYN_RUN_DIR)/outputs/$(TOP).sdc
-STA_RUN_DIR  = $(BUILD_DIR)/sta/$(TOP)/$(TECH_CORNER)
+STA_RUN_DIR  = $(BUILD_DIR)/sta/$(TOP)$(if $(strip $(SYN_TAG)),_$(strip $(SYN_TAG)))/$(TECH_CORNER)
 
 .PHONY: sta
 

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="400" viewBox="0 0 840 400" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="840" height="400" fill="#FFFFFF"/>
+<text x="17.00" y="33.92" font-size="22" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">CPU subsystem · rv32_core</tspan></text>
+<rect x="10" y="56" width="550" height="274" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="18.00" y="75.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">rv32_core · 5-stage in-order pipeline</tspan></text>
+<text x="63.50" y="101.12" font-size="17" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">IF</tspan></text>
+<rect x="22" y="110" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="63.50" y="135.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">PC +4</tspan></text>
+<rect x="22" y="158" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="63.50" y="175.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">fetch</tspan></text>
+<text x="63.50" y="190.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">request</tspan></text>
+<rect x="111" y="110" width="18" height="136" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 120.0 178.0)"><text x="120.00" y="182.32" font-size="12" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">IF/ID</tspan></text></g>
+<text x="176.50" y="101.12" font-size="17" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">ID</tspan></text>
+<rect x="135" y="110" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="176.50" y="135.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">decoder</tspan></text>
+<rect x="135" y="158" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="176.50" y="175.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">register</tspan></text>
+<text x="176.50" y="190.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">file</tspan></text>
+<rect x="135" y="206" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="176.50" y="223.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">branch</tspan></text>
+<text x="176.50" y="238.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">predictor</tspan></text>
+<rect x="224" y="110" width="18" height="136" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 233.0 178.0)"><text x="233.00" y="182.32" font-size="12" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">ID/EX</tspan></text></g>
+<text x="289.50" y="101.12" font-size="17" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">EX</tspan></text>
+<rect x="248" y="110" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="289.50" y="135.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">ALU</tspan></text>
+<rect x="248" y="158" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="289.50" y="175.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">branch</tspan></text>
+<text x="289.50" y="190.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">resolve</tspan></text>
+<rect x="248" y="206" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="289.50" y="223.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">OBI</tspan></text>
+<text x="289.50" y="238.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">request</tspan></text>
+<rect x="337" y="110" width="18" height="136" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 346.0 178.0)"><text x="346.00" y="182.32" font-size="12" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">EX/MEM</tspan></text></g>
+<text x="402.50" y="101.12" font-size="17" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">MEM</tspan></text>
+<rect x="361" y="110" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="402.50" y="127.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">OBI</tspan></text>
+<text x="402.50" y="142.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">response</tspan></text>
+<rect x="361" y="158" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="402.50" y="175.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">load</tspan></text>
+<text x="402.50" y="190.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">align</tspan></text>
+<rect x="361" y="206" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="402.50" y="223.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">CSR ·</tspan></text>
+<text x="402.50" y="238.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">traps</tspan></text>
+<rect x="450" y="110" width="18" height="136" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 459.0 178.0)"><text x="459.00" y="182.32" font-size="12" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">MEM/WB</tspan></text></g>
+<text x="515.50" y="101.12" font-size="17" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">WB</tspan></text>
+<rect x="474" y="110" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="515.50" y="127.34" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">register</tspan></text>
+<text x="515.50" y="142.74" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">write</tspan></text>
+<rect x="474" y="158" width="83" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="515.50" y="183.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">RVFI</tspan></text>
+<rect x="135" y="254" width="422" height="30" rx="2.40" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.6"/>
+<text x="346.00" y="274.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">hazard &amp; forwarding · load-use stall</tspan></text>
+<rect x="22" y="290" width="535" height="30" rx="2.40" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="289.50" y="310.40" font-size="15" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">redirect from ID · EX · MEM → flush younger stages</tspan></text>
+<rect x="580" y="76" width="22" height="112" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 591.0 132.0)"><text x="591.00" y="136.68" font-size="13" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">fetch</tspan></text></g>
+<rect x="624" y="80" width="150" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="699.00" y="105.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">Boot ROM</tspan></text>
+<rect x="624" y="144" width="150" height="40" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="702.50" y="169.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">I-TCM</tspan></text>
+<rect x="624" y="144" width="8" height="40" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="580" y="206" width="22" height="124" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 591.0 268.0)"><text x="591.00" y="272.68" font-size="13" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">data</tspan></text></g>
+<rect x="624" y="206" width="150" height="32" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="702.50" y="227.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">D-TCM</tspan></text>
+<rect x="624" y="206" width="8" height="32" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="624" y="252" width="150" height="32" rx="2.56" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+<text x="699.00" y="273.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">OBI → AXI4</tspan></text>
+<rect x="624" y="298" width="150" height="32" rx="2.56" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+<text x="699.00" y="319.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">OBI → AXI4-Lite</tspan></text>
+<text x="207.00" y="352.04" font-size="14" fill="#D32F2F" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">MTIP (timer)</tspan></text>
+<text x="387.00" y="352.04" font-size="14" fill="#D32F2F" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">MEIP (DMA)</tspan></text>
+<text x="53.00" y="386.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4</tspan></text>
+<text x="158.20" y="386.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">OBI</tspan></text>
+<text x="253.96" y="386.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4-Lite</tspan></text>
+<text x="397.43" y="386.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">interrupt</tspan></text>
+<rect x="496.9765625" y="373" width="28" height="16" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+
+<text x="531.98" y="386.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">pipeline register / demux</tspan></text>
+<path d="M560.00,132.00 L572.92,132.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M580.00,132.00 L571.92,135.39 L571.92,128.61 Z" fill="#6A1B9A"/>
+<path d="M602.00,100.00 L616.92,100.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M624.00,100.00 L615.92,103.39 L615.92,96.61 Z" fill="#6A1B9A"/>
+<path d="M602.00,164.00 L616.92,164.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M624.00,164.00 L615.92,167.39 L615.92,160.61 Z" fill="#6A1B9A"/>
+<path d="M560.00,268.00 L572.92,268.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M580.00,268.00 L571.92,271.39 L571.92,264.61 Z" fill="#6A1B9A"/>
+<path d="M602.00,222.00 L616.92,222.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M624.00,222.00 L615.92,225.39 L615.92,218.61 Z" fill="#6A1B9A"/>
+<path d="M602.00,268.00 L616.92,268.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M624.00,268.00 L615.92,271.39 L615.92,264.61 Z" fill="#6A1B9A"/>
+<path d="M602.00,314.00 L616.92,314.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M624.00,314.00 L615.92,317.39 L615.92,310.61 Z" fill="#6A1B9A"/>
+<path d="M774.00,268.00 L822.20,268.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M832.00,268.00 L821.20,272.54 L821.20,263.46 Z" fill="#000000"/>
+<path d="M774.00,314.00 L825.60,314.00" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M832.00,314.00 L824.60,317.11 L824.60,310.89 Z" fill="#0D47A1"/>
+<path d="M200.00,356.00 L200.00,336.40" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M200.00,330.00 L203.11,337.40 L196.89,337.40 Z" fill="#D32F2F"/>
+<path d="M380.00,356.00 L380.00,336.40" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M380.00,330.00 L383.11,337.40 L376.89,337.40 Z" fill="#D32F2F"/>
+<path d="M10.00,381.00 L36.20,381.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M46.00,381.00 L35.20,385.54 L35.20,376.46 Z" fill="#000000"/>
+<path d="M115.20,381.00 L144.12,381.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M151.20,381.00 L143.12,384.39 L143.12,377.61 Z" fill="#6A1B9A"/>
+<path d="M210.96,381.00 L240.56,381.00" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M246.96,381.00 L239.56,384.11 L239.56,377.89 Z" fill="#0D47A1"/>
+<path d="M354.43,381.00 L384.03,381.00" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M390.43,381.00 L383.03,384.11 L383.03,377.89 Z" fill="#D32F2F"/>
+</svg>

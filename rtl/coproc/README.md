@@ -99,9 +99,28 @@ Ports of `coproc_top` (all in `clk_i` except `clk_acc_i`):
 | `b_tdata_i[63:0]`, `b_tvalid_i`, `b_tready_o` | in, in, out | B stream (DMA channel 1, buffered by `cdc_fifo_gray`) |
 | `c_tdata_o[127:0]`, `c_tvalid_o`, `c_tready_i` | out, out, in | C stream (to DMA channel 2, buffered by `cdc_fifo_gray`) |
 
+## Physical configurations
+
+`Dim` sets the array size. The block is written for any power of two from 2 (`DIM_M` and `DIM_N`
+are then multiples of `Dim`), and `CDataWidth` must divide a tile row of `Dim` × 32 bits; the
+A and B streams are `Dim` × 8 bits wide. The SoC uses `Dim` = 8, whose 64-bit streams match the DMA.
+Three configurations are synthesized with the SoC's 128-bit C stream (`make syn BLOCK=coproc
+PARAMS="Dim=<n> CDataWidth=128" SYN_TAG=dim<n>`, FreePDK45 `slow`, 10 ns):
+
+| `Dim` | PEs (MAC per cycle) | Area (µm²) | Cells | Flip-flops | Slack | f<sub>max</sub> of the array (`slow`) |
+|---|---|---|---|---|---|---|
+| 4 | 16 | 40 641 | 10 944 | 3 079 | +1.939 ns | about 380 MHz |
+| 8 (SoC) | 64 | 109 938 | 32 538 | 6 316 | +1.929 ns | about 390 MHz |
+| 16 | 256 | 378 310 | 116 773 | 18 169 | +1.911 ns | at least 333 MHz (closes 3 ns) |
+
+The critical path stays inside one PE (operand register, int8 multiply, int32 accumulate), so a
+larger array costs area and power, not speed. All three pass `tb_coproc_top` (below). Reports,
+STA at both corners and the runs at tighter array clocks:
+[`docs/reports/coproc-array`](../../docs/reports/coproc-array/README.md).
+
 ## Verification
 
-Unit testbenches (`tb_coproc_pe_array`, `tb_coproc_top`) live in [`verif/unit/coproc/`](../../verif/unit/coproc/)
+Unit testbenches (`tb_coproc_pe_array`, `tb_coproc_top`, the latter on 2×2, 4×4, 8×8 and 16×16 arrays) live in [`verif/unit/coproc/`](../../verif/unit/coproc/)
 and the UVM environment in [`verif/uvm/coproc/`](../../verif/uvm/coproc/README.md) (`make regress BLOCK=coproc TIER=unit|uvm|gls|smoke`).
 
 ---

@@ -1,0 +1,15 @@
+Top            coproc_top
+File lists     /home/ci-digital/riscv32-ext-coprocessor/vendor/common_cells.f /home/ci-digital/riscv32-ext-coprocessor/rtl/prim/openram45/prim.f /home/ci-digital/riscv32-ext-coprocessor/rtl/coproc/coproc.f
+Parameters     Dim=4 CDataWidth=128
+Libraries      /home/ci-digital/riscv32-ext-coprocessor/lib/freepdk45/stdcells-wc.lib /home/ci-digital/riscv32-ext-coprocessor/syn/tech/openram45/views/sram_sp_2048x32_m8/sram_sp_2048x32_m8_TT_1p1V_25C.lib
+Wires          PLE, /home/ci-digital/riscv32-ext-coprocessor/lib/freepdk45/rtk-typical.captable
+Clock period   10 ns, clk_acc_i 5 ns
+Effort         medium
+Clock gating   on, 52 cells
+Worst slack    0.001 ns (met)
+Cell area      45066.4
+Memory macros  0, 0.0 of the cell area
+Cells          13434
+Flip-flops     3079
+Latches        0
+Genus          25.13-s071_1

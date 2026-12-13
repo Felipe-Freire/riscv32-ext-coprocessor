@@ -1,0 +1,146 @@
+
+ 	 Check Design Report (c)
+	 ------------------- 
+No subdesign's name is greater than 1.5k in length.
+
+ Feedthrough Module(s)
+ -------------------------
+No feed through module in 'mem_tcm'
+
+  Unresolved References & Empty Modules
+  ------------------------------------- 
+No unresolved references in design 'mem_tcm'
+
+No empty modules in design 'mem_tcm'
+
+ Unloaded Pin(s), Port(s)
+ -------------------------
+No unloaded sequential element in 'mem_tcm'
+
+design 'mem_tcm' has the following unloaded port(s)
+port:mem_tcm/obi_req_i[68]
+port:mem_tcm/obi_req_i[67]
+port:mem_tcm/obi_req_i[66]
+port:mem_tcm/obi_req_i[65]
+port:mem_tcm/obi_req_i[64]
+port:mem_tcm/obi_req_i[63]
+port:mem_tcm/obi_req_i[62]
+port:mem_tcm/obi_req_i[61]
+port:mem_tcm/obi_req_i[60]
+port:mem_tcm/obi_req_i[59]
+port:mem_tcm/obi_req_i[58]
+port:mem_tcm/obi_req_i[57]
+port:mem_tcm/obi_req_i[56]
+port:mem_tcm/obi_req_i[55]
+port:mem_tcm/obi_req_i[54]
+port:mem_tcm/obi_req_i[53]
+port:mem_tcm/obi_req_i[52]
+port:mem_tcm/obi_req_i[38]
+port:mem_tcm/obi_req_i[37]
+Total number of unloaded ports in design 'mem_tcm' : 19
+
+ Unloaded Combinational Pin(s)
+ -------------------------------
+No unloaded combinational element in 'mem_tcm'
+
+ Assigns
+ ------- 
+Encountered an assign statement at port 'port:mem_tcm/obi_rsp_o[34]' in design mem_tcm
+Encountered an assign statement at port 'port:mem_tcm/obi_rsp_o[0]' in design mem_tcm
+Total number of assign statements in design 'mem_tcm' : 2
+
+ Undriven Port(s)/Pin(s)
+ ------------------------
+No undriven combinational pin in 'mem_tcm'
+
+No undriven sequential pin in 'mem_tcm'
+
+No undriven hierarchical pin in 'mem_tcm'
+
+No undriven port in 'mem_tcm'
+
+ Multidriven Port(s)/Pin(s)
+--------------------------
+
+No multidriven combinational pin in 'mem_tcm'
+
+No multidriven sequential pin in 'mem_tcm'
+
+No multidriven hierarchical pin in 'mem_tcm'
+
+No multidriven ports in 'mem_tcm'
+
+No multidriven unloaded nets in 'mem_tcm'
+
+  Constant Pin(s)
+  ----------------
+No constant combinational pin(s) in design 'mem_tcm'
+
+No constant sequential pin(s) in design 'mem_tcm'
+
+No constant hierarchical pin(s) in design 'mem_tcm'
+
+design 'mem_tcm' has the following constant port(s)
+port:mem_tcm/obi_rsp_o[34]
+port:mem_tcm/obi_rsp_o[0]
+Total number of constant port(s) in design 'mem_tcm' : 2
+
+  Preserved instances(s)
+  ----------------
+No preserved combinational instance(s) in design 'mem_tcm'
+design 'mem_tcm' has the following preserved sequential instance(s)
+inst:mem_tcm/u_ram/gen_row[0].gen_col[0].u_macro
+inst:mem_tcm/u_ram/gen_row[1].gen_col[0].u_macro
+inst:mem_tcm/u_ram/gen_row[2].gen_col[0].u_macro
+inst:mem_tcm/u_ram/gen_row[3].gen_col[0].u_macro
+Total number of preserved sequential instances in design 'mem_tcm' : 4
+No preserved hierarchical instance(s) in design 'mem_tcm'
+
+  Physical only instances(s)
+  ----------------
+No physical only instance(s) in design 'mem_tcm'
+
+  Logical only instance(s) and linked libcells
+    -----------------------------------------
+No logical only instance(s) in design 'mem_tcm'
+
+Libcells with no corresponding LEF
+----------------------------------
+No libcell(s) found.
+
+LEF cells with no corresponding libcell
+---------------------------------------
+
+No physical (LEF) cells found.
+
+ Summary
+ ------- 
+
+              Name                       Total
+----------------------------------------------
+Unresolved References                        0
+Empty Modules                                0
+Unloaded Port(s)                            19
+Unloaded Sequential Pin(s)                   0
+Unloaded Combinational Pin(s)                0
+Assigns                                      2
+Undriven Port(s)                             0
+Undriven Leaf Pin(s)                         0
+Undriven hierarchical pin(s)                 0
+Multidriven Port(s)                          0
+Multidriven Leaf Pin(s)                      0
+Multidriven hierarchical Pin(s)              0
+Multidriven unloaded net(s)                  0
+Constant Port(s)                             2
+Constant Leaf Pin(s)                         0
+Constant hierarchical Pin(s)                 0
+Preserved leaf instance(s)                   4
+Preserved hierarchical instance(s)           0
+Feedthrough Modules(s)                       0
+Libcells with no LEF cell                    0
+Physical (LEF) cells with no libcell         0
+Subdesigns with long module name             0
+Physical only instance(s)                    0
+Logical only instance(s)                     0
+
+  Done Checking the design.

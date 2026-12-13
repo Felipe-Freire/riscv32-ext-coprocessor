@@ -2,7 +2,12 @@
 
 [`soc_top`](soc_top.sv) connects the core, its fetch path, the memories, the interconnect, the DMA,
 the coprocessor, the timer and the GPIO. Diagrams: [top level](../../docs/figures/soc-top-level.svg)
-and [architecture detail](../../docs/figures/soc-architecture.svg).
+and the inside of each part: [CPU subsystem](../../docs/figures/soc-architecture-cpu.svg),
+[interconnect](../../docs/figures/soc-architecture-interconnect.svg),
+[DMA](../../docs/figures/soc-architecture-dma.svg),
+[coprocessor](../../docs/figures/soc-architecture-coprocessor.svg),
+[memories](../../docs/figures/soc-architecture-memories.svg),
+[peripherals, clock and reset](../../docs/figures/soc-architecture-peripherals.svg).
 
 ```
 rv32_core fetch -> bus_fetch_demux -+-> mem_bootrom (Boot ROM, logic)        0x0000_0000

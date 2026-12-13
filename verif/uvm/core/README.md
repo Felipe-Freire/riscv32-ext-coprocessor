@@ -7,6 +7,10 @@ riscv-dv. Spike executes the same program in lock-step and checks every instruct
 The UVM environment does not generate instructions; the program supplies them. The sequences
 control what happens around the program: how the memories answer, bus errors, and interrupts.
 
+![rv32_core verification environment](../../../docs/figures/verification-envs-rv32_verif_env.svg)
+
+Source: [`verification-envs.drawio`](../../../docs/diagram/verification-envs.drawio), page `rv32_verif_env`.
+
 | Part | Contents |
 |---|---|
 | Agents | [`ibus_agent`](../agents/ibus_agent/) (instruction port: memory output one cycle after the fetch, injected access faults), [`obi_agent`](../agents/obi_agent/) (data port: OBI responder with random grant and response delays and error responses, plus a monitor), [`irq_agent`](../agents/irq_agent/) (MTIP and MEIP lines), [`rvfi_agent`](../agents/rvfi_agent/) (passive, one item per RVFI record) |

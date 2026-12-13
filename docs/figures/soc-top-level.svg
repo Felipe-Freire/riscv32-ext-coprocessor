@@ -1,54 +1,142 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="913" height="414" viewBox="10.0 -2.0 913.0 414.0">
-<defs><marker id="a000000" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker><marker id="a00838F" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#00838F"/></marker><marker id="a606060" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#606060"/></marker><marker id="a6A1B9A" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#6A1B9A"/></marker><marker id="aC00000" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#C00000"/></marker></defs>
-<rect x="10.0" y="-2.0" width="913.0" height="414.0" fill="#FFFFFF"/>
-<g transform="translate(20.0,8.0)"><text x="2.0" y="17.25" text-anchor="start" font-size="15.0" font-family="Helvetica, Arial, sans-serif" fill="#000000" xml:space="preserve"><tspan font-weight="bold">RV32I</tspan><tspan font-weight="bold"> </tspan><tspan font-weight="bold">SoC</tspan><tspan> </tspan><tspan>·</tspan><tspan> </tspan><tspan>top</tspan><tspan> </tspan><tspan>level</tspan></text></g>
-<g transform="translate(20.0,30.0)"><text x="2.0" y="11.5" text-anchor="start" font-size="10.0" font-family="Helvetica, Arial, sans-serif" fill="#444444" xml:space="preserve"><tspan>In-house</tspan><tspan> </tspan><tspan>RV32I</tspan><tspan> </tspan><tspan>core</tspan><tspan> </tspan><tspan>·</tspan><tspan> </tspan><tspan>DMA-fed</tspan><tspan> </tspan><tspan>systolic-array</tspan><tspan> </tspan><tspan>matrix</tspan><tspan> </tspan><tspan>coprocessor</tspan><tspan> </tspan><tspan>·</tspan><tspan> </tspan><tspan>AXI4</tspan><tspan> </tspan><tspan>data</tspan><tspan> </tspan><tspan>bus</tspan><tspan> </tspan><tspan>·</tspan><tspan> </tspan><tspan>AXI4-Lite</tspan><tspan> </tspan><tspan>control</tspan><tspan> </tspan><tspan>bus</tspan></text></g>
-<rect x="20.0" y="58.0" width="390.0" height="100.0" rx="4.0" fill="none" stroke="#4A4A4A" stroke-width="1.0" stroke-dasharray="3.0 3.0"/>
-<g transform="translate(20.0,58.0)"><text x="10.0" y="13.45" text-anchor="start" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#1F1F1F" font-weight="bold" xml:space="preserve"><tspan>CPU subsystem</tspan></text></g>
-<rect x="35.0" y="84.0" width="160.0" height="62.0" rx="4.96" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(35.0,84.0)"><text x="80.0" y="21.650000000000002" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan font-weight="bold">RV32I</tspan><tspan font-weight="bold"> </tspan><tspan font-weight="bold">core</tspan></text><text x="80.0" y="34.85" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>5-stage</tspan><tspan> </tspan><tspan>pipeline</tspan></text><text x="80.0" y="48.05" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>RV32I</tspan><tspan> </tspan><tspan>+</tspan><tspan> </tspan><tspan>Zicsr</tspan></text></g>
-<rect x="255.0" y="84.0" width="145.0" height="18.0" rx="1.44" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(255.0,84.0)"><text x="72.5" y="12.5" text-anchor="middle" font-size="10.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>Boot</tspan><tspan> </tspan><tspan>ROM</tspan></text></g>
-<rect x="255.0" y="106.0" width="145.0" height="18.0" rx="1.44" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(255.0,106.0)"><text x="72.5" y="12.5" text-anchor="middle" font-size="10.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>I-TCM</tspan><tspan> </tspan><tspan>(SRAM)</tspan></text></g>
-<rect x="255.0" y="128.0" width="145.0" height="18.0" rx="1.44" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(255.0,128.0)"><text x="72.5" y="12.5" text-anchor="middle" font-size="10.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>D-TCM</tspan><tspan> </tspan><tspan>(SRAM)</tspan></text></g>
-<g transform="translate(205.0,70.0)"><text x="20.0" y="9.149999999999999" text-anchor="middle" font-size="9.0" font-family="Helvetica, Arial, sans-serif" fill="#6A1B9A" font-weight="bold" xml:space="preserve"><tspan>OBI</tspan></text></g>
-<path d="M195.0,93.0 L255.0,93.0" fill="none" stroke="#6A1B9A" stroke-width="1.6" marker-end="url(#a6A1B9A)"/>
-<path d="M195.0,115.0 L255.0,115.0" fill="none" stroke="#6A1B9A" stroke-width="1.6" marker-end="url(#a6A1B9A)"/>
-<path d="M195.0,137.0 L255.0,137.0" fill="none" stroke="#6A1B9A" stroke-width="1.6" marker-end="url(#a6A1B9A)"/>
-<rect x="690.0" y="84.0" width="100.0" height="62.0" rx="4.96" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(690.0,84.0)"><text x="50.0" y="28.25" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan font-weight="bold">L2</tspan><tspan font-weight="bold"> </tspan><tspan font-weight="bold">bank</tspan><tspan font-weight="bold"> </tspan><tspan font-weight="bold">0</tspan></text><text x="50.0" y="41.45" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>A,</tspan><tspan> </tspan><tspan>B</tspan></text></g>
-<rect x="805.0" y="84.0" width="100.0" height="62.0" rx="4.96" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(805.0,84.0)"><text x="50.0" y="28.25" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan font-weight="bold">L2</tspan><tspan font-weight="bold"> </tspan><tspan font-weight="bold">bank</tspan><tspan font-weight="bold"> </tspan><tspan font-weight="bold">1</tspan></text><text x="50.0" y="41.45" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>C</tspan></text></g>
-<rect x="470.0" y="195.0" width="435.0" height="26.0" rx="0" fill="#FFB300" stroke="#000000" stroke-width="1.0"/>
-<g transform="translate(470.0,195.0)"><text x="217.5" y="16.85" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#000000" font-weight="bold" xml:space="preserve"><tspan>AXI4</tspan><tspan> </tspan><tspan>crossbar</tspan><tspan> </tspan><tspan>2×2</tspan><tspan> </tspan><tspan>·</tspan><tspan> </tspan><tspan>128-bit</tspan></text></g>
-<rect x="20.0" y="380.0" width="885.0" height="22.0" rx="0" fill="#FFB300" stroke="#000000" stroke-width="1.0"/>
-<g transform="translate(20.0,380.0)"><text x="442.5" y="14.5" text-anchor="middle" font-size="10.0" font-family="Helvetica, Arial, sans-serif" fill="#000000" font-weight="bold" xml:space="preserve"><tspan>AXI4-Lite</tspan><tspan> </tspan><tspan>control</tspan><tspan> </tspan><tspan>bus</tspan></text></g>
-<path d="M380.0,158.0 L380.0,208.0 L470.0,208.0" fill="none" stroke="#000000" stroke-width="3.5" marker-end="url(#a000000)"/>
-<path d="M740.0,195.0 L740.0,146.0" fill="none" stroke="#000000" stroke-width="3.5" marker-end="url(#a000000)"/>
-<path d="M855.0,195.0 L855.0,146.0" fill="none" stroke="#000000" stroke-width="3.5" marker-end="url(#a000000)"/>
-<path d="M30.0,158.0 L30.0,269.0 L30.0,269.0 L30.0,380.0" fill="none" stroke="#606060" stroke-width="1.4" marker-end="url(#a606060)"/>
-<rect x="50.0" y="265.0" width="120.0" height="60.0" rx="4.8" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(50.0,265.0)"><text x="60.0" y="33.849999999999994" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan font-weight="bold">Timer</tspan></text></g>
-<rect x="610.0" y="265.0" width="100.0" height="60.0" rx="4.8" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(610.0,265.0)"><text x="50.0" y="27.25" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan font-weight="bold">DMA</tspan></text><text x="50.0" y="40.45" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>3</tspan><tspan> </tspan><tspan>channels</tspan></text></g>
-<rect x="785.0" y="247.0" width="128.0" height="92.0" rx="3.68" fill="#FFF7E8" stroke="#8A8A8A" stroke-width="1.0" stroke-dasharray="10.0 4.0 2.0 4.0"/>
-<g transform="translate(785.0,247.0)"><text x="120.0" y="10.549999999999999" text-anchor="end" font-size="9.0" font-family="Helvetica, Arial, sans-serif" fill="#555555" font-style="italic" xml:space="preserve"><tspan>clk_acc domain</tspan></text></g>
-<rect x="800.0" y="265.0" width="105.0" height="60.0" rx="4.8" fill="#0B6FC4" stroke="#063F73" stroke-width="1.0"/>
-<g transform="translate(800.0,265.0)"><text x="52.5" y="20.650000000000002" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan font-weight="bold">Systolic</tspan><tspan font-weight="bold"> </tspan><tspan font-weight="bold">array</tspan></text><text x="52.5" y="33.85" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>8×8</tspan><tspan> </tspan><tspan>MAC</tspan></text><text x="52.5" y="47.05" text-anchor="middle" font-size="11.0" font-family="Helvetica, Arial, sans-serif" fill="#FFFFFF" xml:space="preserve"><tspan>coprocessor</tspan></text></g>
-<g transform="translate(712.0,262.0)"><text x="35.0" y="9.149999999999999" text-anchor="middle" font-size="9.0" font-family="Helvetica, Arial, sans-serif" fill="#00616B" font-weight="bold" xml:space="preserve"><tspan>AXI-Stream</tspan></text></g>
-<path d="M660.0,265.0 L660.0,221.0" fill="none" stroke="#000000" stroke-width="3.5" marker-end="url(#a000000)"/>
-<path d="M710.0,289.0 L800.0,289.0" fill="none" stroke="#00838F" stroke-width="2.5" marker-end="url(#a00838F)"/>
-<g transform="translate(555.0,189.0)"><rect x="190.0" y="94.6" width="20.0" height="10.799999999999999" fill="#FFFFFF"/><text x="200.0" y="103.14999999999999" text-anchor="middle" font-size="9.0" font-family="Helvetica, Arial, sans-serif" fill="#00616B" xml:space="preserve"><tspan>A, B</tspan></text></g>
-<path d="M800.0,310.0 L710.0,310.0" fill="none" stroke="#00838F" stroke-width="2.5" marker-end="url(#a00838F)"/>
-<g transform="translate(555.0,210.0)"><rect x="195.94" y="94.6" width="8.120000000000001" height="10.799999999999999" fill="#FFFFFF"/><text x="200.0" y="103.14999999999999" text-anchor="middle" font-size="9.0" font-family="Helvetica, Arial, sans-serif" fill="#00616B" xml:space="preserve"><tspan>C</tspan></text></g>
-<path d="M110.0,380.0 L110.0,325.0" fill="none" stroke="#606060" stroke-width="1.4" marker-end="url(#a606060)"/>
-<path d="M660.0,380.0 L660.0,352.5 L660.0,352.5 L660.0,325.0" fill="none" stroke="#606060" stroke-width="1.4" marker-end="url(#a606060)"/>
-<path d="M852.5,380.0 L852.5,352.5 L852.5,352.5 L852.5,325.0" fill="none" stroke="#606060" stroke-width="1.4" marker-end="url(#a606060)"/>
-<path d="M625.0,325.0 L625.0,350.0 L185.0,350.0 L185.0,146.0" fill="none" stroke="#C00000" stroke-width="1.3" stroke-dasharray="3.9000000000000004 3.9000000000000004" marker-end="url(#aC00000)"/>
-<path d="M170.0,295.0 L185.0,295.0 L185.0,146.0" fill="none" stroke="#C00000" stroke-width="1.3" stroke-dasharray="3.9000000000000004 3.9000000000000004" marker-end="url(#aC00000)"/>
-<ellipse cx="185.0" cy="295.0" rx="2.5" ry="2.5" fill="#C00000" stroke="none" stroke-width="1.0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="840" height="440" fill="#FFFFFF"/>
+<text x="17.00" y="33.92" font-size="22" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">RV32I SoC · top level</tspan></text>
+<rect x="10" y="56" width="400" height="188" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="18.00" y="75.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">CPU subsystem</tspan></text>
+<rect x="22" y="86" width="112" height="146" rx="8.96" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="78.00" y="146.82" font-size="17" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">RV32I core</tspan></text>
+<text x="78.00" y="165.62" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">5-stage</tspan></text>
+<text x="78.00" y="183.92" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">pipeline</tspan></text>
+<rect x="162" y="86" width="22" height="52" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 173.0 112.0)"><text x="173.00" y="116.68" font-size="13" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">fetch</tspan></text></g>
+<rect x="162" y="148" width="22" height="84" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 173.0 190.0)"><text x="173.00" y="194.68" font-size="13" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">data</tspan></text></g>
+<rect x="212" y="86" width="186" height="24" rx="1.92" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="305.00" y="103.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">Boot ROM</tspan></text>
+<rect x="212" y="114" width="186" height="24" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="308.50" y="131.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">I-TCM</tspan></text>
+<rect x="212" y="114" width="8" height="24" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="212" y="148" width="186" height="24" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="308.50" y="165.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">D-TCM</tspan></text>
+<rect x="212" y="148" width="8" height="24" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="212" y="178" width="186" height="24" rx="1.92" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+<text x="305.00" y="195.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">OBI → AXI4</tspan></text>
+<rect x="212" y="208" width="186" height="24" rx="1.92" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+<text x="305.00" y="225.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">OBI → AXI4-Lite</tspan></text>
+<rect x="470" y="60" width="170" height="56" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="558.50" y="84.97" font-size="17" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">L2 bank 0</tspan></text>
+<text x="558.50" y="103.77" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">A, B</tspan></text>
+<rect x="470" y="60" width="8" height="56" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="660" y="60" width="170" height="56" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="748.50" y="84.97" font-size="17" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">L2 bank 1</tspan></text>
+<text x="748.50" y="103.77" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">C</tspan></text>
+<rect x="660" y="60" width="8" height="56" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="440" y="176" width="390" height="28" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<text x="635.00" y="195.76" font-size="16" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AXI4 crossbar 2×2 · 128 b</tspan></text>
+<rect x="460" y="262" width="120" height="64" rx="5.12" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="520.00" y="290.97" font-size="17" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">DMA</tspan></text>
+<text x="520.00" y="309.77" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">3 channels</tspan></text>
+<rect x="650" y="234" width="180" height="102" rx="4.08" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="658.00" y="252.55" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">coproc_top</tspan></text>
+<rect x="660" y="262" width="56" height="64" rx="4.48" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+<text x="688.00" y="290.25" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">regs</tspan></text>
+<text x="688.00" y="308.55" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">CDC</tspan></text>
+<rect x="722" y="256" width="102" height="74" rx="2.96" fill="none" stroke="#E65100" stroke-width="1.6" stroke-dasharray="10 4 2 4"/>
 
-<g transform="translate(194.0,225.0) rotate(-90) translate(-35.0,-6.0)"><text x="35.0" y="9.149999999999999" text-anchor="middle" font-size="9.0" font-family="Helvetica, Arial, sans-serif" fill="#C00000" xml:space="preserve"><tspan>interrupts</tspan></text></g>
+<rect x="730" y="264" width="86" height="58" rx="4.64" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="773.00" y="281.90" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">systolic</tspan></text>
+<text x="773.00" y="298.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">array</tspan></text>
+<text x="773.00" y="314.90" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">8×8</tspan></text>
+<text x="619.00" y="278.04" font-size="14" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">A, B</tspan></text>
+<text x="619.00" y="310.04" font-size="14" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">C</tspan></text>
+<rect x="22" y="272" width="112" height="48" rx="3.84" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="78.00" y="302.12" font-size="17" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">Timer</tspan></text>
+<rect x="162" y="272" width="112" height="48" rx="3.84" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="218.00" y="302.12" font-size="17" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">GPIO</tspan></text>
+<text x="309.00" y="290.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">gpio_o</tspan></text>
+<text x="309.00" y="312.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">gpio_i</tspan></text>
+<text x="71.00" y="264.04" font-size="14" fill="#D32F2F" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">MTIP</tspan></text>
+<rect x="10" y="352" width="820" height="28" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<text x="420.00" y="371.76" font-size="16" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AXI4-Lite crossbar 1×4 · 32 b</tspan></text>
+<text x="53.00" y="408.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4 128 b</tspan></text>
+<text x="210.69" y="408.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4-Stream</tspan></text>
+<text x="383.41" y="408.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">OBI 32 b</tspan></text>
+<text x="521.23" y="408.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4-Lite 32 b</tspan></text>
+<text x="706.76" y="408.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">interrupt</tspan></text>
+<rect x="10" y="417" width="28" height="16" rx="1.28" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+
+<text x="45.00" y="430.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">IP block</tspan></text>
+<rect x="134.84765625" y="417" width="28" height="16" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+
+<rect x="134.84765625" y="417" width="8" height="16" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<text x="169.85" y="430.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">SRAM</tspan></text>
+<rect x="241.73828125" y="417" width="28" height="16" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+
+<text x="276.74" y="430.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">interconnect</tspan></text>
+<rect x="407.08984375" y="417" width="28" height="16" rx="1.28" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+
+<text x="442.09" y="430.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">bridge / CDC</tspan></text>
+<rect x="570.41015625" y="417" width="28" height="16" rx="0.48" fill="none" stroke="#E65100" stroke-width="1.6" stroke-dasharray="10 4 2 4"/>
+
+<text x="605.41" y="430.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">array clock (clk_acc_i)</tspan></text>
+<path d="M134.00,112.00 L154.92,112.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M162.00,112.00 L153.92,115.39 L153.92,108.61 Z" fill="#6A1B9A"/>
+<path d="M134.00,190.00 L154.92,190.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M162.00,190.00 L153.92,193.39 L153.92,186.61 Z" fill="#6A1B9A"/>
+<path d="M184.00,98.00 L204.92,98.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M212.00,98.00 L203.92,101.39 L203.92,94.61 Z" fill="#6A1B9A"/>
+<path d="M184.00,126.00 L204.92,126.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M212.00,126.00 L203.92,129.39 L203.92,122.61 Z" fill="#6A1B9A"/>
+<path d="M184.00,160.00 L204.92,160.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M212.00,160.00 L203.92,163.39 L203.92,156.61 Z" fill="#6A1B9A"/>
+<path d="M184.00,190.00 L204.92,190.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M212.00,190.00 L203.92,193.39 L203.92,186.61 Z" fill="#6A1B9A"/>
+<path d="M184.00,220.00 L204.92,220.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M212.00,220.00 L203.92,223.39 L203.92,216.61 Z" fill="#6A1B9A"/>
+<path d="M555.00,176.00 L555.00,125.80" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M555.00,116.00 L559.54,126.80 L550.46,126.80 Z" fill="#000000"/>
+<path d="M745.00,176.00 L745.00,125.80" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M745.00,116.00 L749.54,126.80 L740.46,126.80 Z" fill="#000000"/>
+<path d="M398.00,190.00 L430.20,190.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M440.00,190.00 L429.20,194.54 L429.20,185.46 Z" fill="#000000"/>
+<path d="M520.00,262.00 L520.00,213.80" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M520.00,204.00 L524.54,214.80 L515.46,214.80 Z" fill="#000000"/>
+<path d="M716.00,280.00 L723.60,280.00" fill="none" stroke="#00897B" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M730.00,280.00 L722.60,283.11 L722.60,276.89 Z" fill="#00897B"/>
+<path d="M730.00,308.00 L722.40,308.00" fill="none" stroke="#00897B" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M716.00,308.00 L723.40,304.89 L723.40,311.11 Z" fill="#00897B"/>
+<path d="M580.00,284.00 L651.90,284.00" fill="none" stroke="#00897B" stroke-width="3.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M660.00,284.00 L650.90,287.82 L650.90,280.18 Z" fill="#00897B"/>
+<path d="M660.00,316.00 L588.10,316.00" fill="none" stroke="#00897B" stroke-width="3.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M580.00,316.00 L589.10,312.18 L589.10,319.82 Z" fill="#00897B"/>
+<path d="M274.00,285.00 L297.94,285.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M304.00,285.00 L296.94,287.97 L296.94,282.03 Z" fill="#000000"/>
+<path d="M304.00,307.00 L280.06,307.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M274.00,307.00 L281.06,304.03 L281.06,309.97 Z" fill="#000000"/>
+<path d="M66.00,272.00 L66.00,238.40" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M66.00,232.00 L69.11,239.40 L62.89,239.40 Z" fill="#D32F2F"/>
+<path d="M460.00,316.00 L440.00,316.00 L440.00,256.00 L118.00,256.00 L118.00,238.40" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M118.00,232.00 L121.11,239.40 L114.89,239.40 Z" fill="#D32F2F"/>
+<path d="M390.00,232.00 L390.00,345.60" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M390.00,352.00 L386.89,344.60 L393.11,344.60 Z" fill="#0D47A1"/>
+<path d="M78.00,352.00 L78.00,326.40" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M78.00,320.00 L81.11,327.40 L74.89,327.40 Z" fill="#0D47A1"/>
+<path d="M218.00,352.00 L218.00,326.40" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M218.00,320.00 L221.11,327.40 L214.89,327.40 Z" fill="#0D47A1"/>
+<path d="M520.00,352.00 L520.00,332.40" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M520.00,326.00 L523.11,333.40 L516.89,333.40 Z" fill="#0D47A1"/>
+<path d="M688.00,352.00 L688.00,332.40" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M688.00,326.00 L691.11,333.40 L684.89,333.40 Z" fill="#0D47A1"/>
+<path d="M10.00,403.00 L36.20,403.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M46.00,403.00 L35.20,407.54 L35.20,398.46 Z" fill="#000000"/>
+<path d="M167.69,403.00 L195.59,403.00" fill="none" stroke="#00897B" stroke-width="3.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M203.69,403.00 L194.59,406.82 L194.59,399.18 Z" fill="#00897B"/>
+<path d="M340.41,403.00 L369.33,403.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M376.41,403.00 L368.33,406.39 L368.33,399.61 Z" fill="#6A1B9A"/>
+<path d="M478.23,403.00 L507.83,403.00" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M514.23,403.00 L506.83,406.11 L506.83,399.89 Z" fill="#0D47A1"/>
+<path d="M663.76,403.00 L693.36,403.00" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M699.76,403.00 L692.36,406.11 L692.36,399.89 Z" fill="#D32F2F"/>
+<rect x="308.52" y="249.00" width="42.97" height="15.68" fill="#FFFFFF"/>
+<text x="330.00" y="261.04" font-size="14" fill="#D32F2F" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">MEIP</tspan></text>
 </svg>

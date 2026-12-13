@@ -1,0 +1,10 @@
+Top            rv32_core
+Netlist        /home/ci-digital/riscv32-ext-coprocessor/build/syn/rv32_core/outputs/rv32_core.v
+Corner         typical
+Libraries      /home/ci-digital/riscv32-ext-coprocessor/lib/freepdk45/stdcells.lib /home/ci-digital/riscv32-ext-coprocessor/syn/tech/openram45/views/sram_sp_2048x32_m8/sram_sp_2048x32_m8_TT_1p1V_25C.lib
+Wires          PLE
+Clocks         clk 10.000 ns
+Worst slack    2.695 ns (met)
+Total neg.     0.000 ns
+Hold           not checked (Genus has no hold analysis)
+Genus          25.13-s071_1

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="360" viewBox="0 0 840 360" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="840" height="360" fill="#FFFFFF"/>
+<text x="17.00" y="33.92" font-size="22" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">Memories · Boot ROM, TCMs and L2</tspan></text>
+<rect x="10" y="70" width="220" height="236" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="18.00" y="89.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">Boot ROM</tspan></text>
+<rect x="26" y="110" width="188" height="54" rx="4.32" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="120.00" y="134.22" font-size="16" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">ROM table</tspan></text>
+<text x="120.00" y="151.80" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">1024 × 32</tspan></text>
+<rect x="26" y="196" width="188" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="120.00" y="221.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">rdata register</tspan></text>
+<text x="177.00" y="66.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">fetch</tspan></text>
+<text x="127.00" y="272.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">rdata</tspan></text>
+<rect x="246" y="70" width="310" height="236" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="254.00" y="89.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">I-TCM, D-TCM</tspan></text>
+<rect x="262" y="102" width="150" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="340.50" y="122.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM macro 0</tspan></text>
+<rect x="262" y="102" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="262" y="140" width="150" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="340.50" y="160.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM macro 1</tspan></text>
+<rect x="262" y="140" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="262" y="178" width="150" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="340.50" y="198.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM macro 2</tspan></text>
+<rect x="262" y="178" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="262" y="216" width="150" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="340.50" y="236.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM macro 3</tspan></text>
+<rect x="262" y="216" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="430" y="102" width="22" height="144" rx="0.00" fill="#FFB300" stroke="#000000" stroke-width="1.6"/>
+<g transform="rotate(-90 441.0 174.0)"><text x="441.00" y="178.68" font-size="13" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">row mux</tspan></text></g>
+<rect x="472" y="146" width="70" height="56" rx="4.48" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="507.00" y="170.50" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">hold</tspan></text>
+<text x="507.00" y="187.58" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">reg</tspan></text>
+<text x="402.00" y="66.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">OBI</tspan></text>
+<text x="514.00" y="272.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">rdata</tspan></text>
+<text x="263.00" y="268.50" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">4 macros stacked</tspan></text>
+<text x="263.00" y="285.58" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">32 × 8192</tspan></text>
+<rect x="572" y="70" width="260" height="236" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="580.00" y="89.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">L2 bank</tspan></text>
+<rect x="588" y="104" width="228" height="40" rx="3.20" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+<text x="702.00" y="129.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">AXI4 → memory</tspan></text>
+<rect x="588" y="164" width="110" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="646.50" y="183.68" font-size="13" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM lane 0</tspan></text>
+<rect x="588" y="164" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="706" y="164" width="110" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="764.50" y="183.68" font-size="13" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM lane 1</tspan></text>
+<rect x="706" y="164" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="588" y="202" width="110" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="646.50" y="221.68" font-size="13" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM lane 2</tspan></text>
+<rect x="588" y="202" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<rect x="706" y="202" width="110" height="30" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="764.50" y="221.68" font-size="13" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">SRAM lane 3</tspan></text>
+<rect x="706" y="202" width="8" height="30" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<text x="711.00" y="66.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4</tspan></text>
+<text x="702.00" y="260.50" font-size="14" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">4 lanes × 32 b = 128 b</tspan></text>
+<text x="702.00" y="277.58" font-size="14" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">128 × 2048</tspan></text>
+<text x="53.00" y="344.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4 128 b</tspan></text>
+<text x="210.69" y="344.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">OBI 32 b</tspan></text>
+<text x="348.52" y="344.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">internal</tspan></text>
+<rect x="438.01953125" y="331" width="28" height="16" rx="0.00" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+
+<rect x="438.01953125" y="331" width="8" height="16" fill="#0D47A1" stroke="#0D47A1" stroke-width="1"/>
+<text x="473.02" y="344.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">SRAM macro</tspan></text>
+<rect x="602.4765625" y="331" width="28" height="16" rx="1.28" fill="#D32F2F" stroke="#8E0000" stroke-width="1.6"/>
+
+<text x="637.48" y="344.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">protocol adapter</tspan></text>
+<path d="M170.00,52.00 L170.00,102.92" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M170.00,110.00 L166.61,101.92 L173.39,101.92 Z" fill="#6A1B9A"/>
+<path d="M120.00,164.00 L120.00,189.94" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M120.00,196.00 L117.03,188.94 L122.97,188.94 Z" fill="#000000"/>
+<path d="M120.00,236.00 L120.00,272.92" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M120.00,280.00 L116.61,271.92 L123.39,271.92 Z" fill="#6A1B9A"/>
+<path d="M412.00,117.00 L423.94,117.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M430.00,117.00 L422.94,119.97 L422.94,114.03 Z" fill="#000000"/>
+<path d="M412.00,155.00 L423.94,155.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M430.00,155.00 L422.94,157.97 L422.94,152.03 Z" fill="#000000"/>
+<path d="M412.00,193.00 L423.94,193.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M430.00,193.00 L422.94,195.97 L422.94,190.03 Z" fill="#000000"/>
+<path d="M412.00,231.00 L423.94,231.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M430.00,231.00 L422.94,233.97 L422.94,228.03 Z" fill="#000000"/>
+<path d="M452.00,174.00 L465.94,174.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M472.00,174.00 L464.94,176.97 L464.94,171.03 Z" fill="#000000"/>
+<path d="M395.00,52.00 L395.00,94.92" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M395.00,102.00 L391.61,93.92 L398.39,93.92 Z" fill="#6A1B9A"/>
+<path d="M507.00,202.00 L507.00,272.92" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M507.00,280.00 L503.61,271.92 L510.39,271.92 Z" fill="#6A1B9A"/>
+<path d="M702.00,52.00 L702.00,94.20" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M702.00,104.00 L697.46,93.20 L706.54,93.20 Z" fill="#000000"/>
+<path d="M702.00,144.00 L702.00,157.94" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M702.00,164.00 L699.03,156.94 L704.97,156.94 Z" fill="#000000"/>
+<path d="M10.00,339.00 L36.20,339.00" fill="none" stroke="#000000" stroke-width="4.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M46.00,339.00 L35.20,343.54 L35.20,334.46 Z" fill="#000000"/>
+<path d="M167.69,339.00 L196.61,339.00" fill="none" stroke="#6A1B9A" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M203.69,339.00 L195.61,342.39 L195.61,335.61 Z" fill="#6A1B9A"/>
+<path d="M305.52,339.00 L335.46,339.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M341.52,339.00 L334.46,341.97 L334.46,336.03 Z" fill="#000000"/>
+</svg>

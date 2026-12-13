@@ -32,7 +32,7 @@ Diagrams are in [`docs/figures/`](docs/README.md#figures).
 | `v0.2.0` | RV32I + Zicsr (Priv 1.12) core verified vs. Spike (`core/uvm` 132/132) and `riscv-arch-test` ACT4 (84/84 vs. Sail) | Done |
 | `v0.3.0` | Coprocessor (`coproc/uvm` 15/15) and DMA (`dma/uvm` 18/18, 100% functional) verified at block level (UVM + IMC) | Done |
 | `v0.4.0` | Integrated `soc_top` verified in lock-step with Spike (`top/uvm`, 100% functional, 19 tests T27–T44) | Done |
-| `v0.5.0` | ASIC synthesis & STA (FreePDK45 + 16 OpenRAM macros, `slow` 10 ns, `+0.001 ns`, 0 latches) and SDF GLS (`top/gls` 15/15) | Done *(rebuild netlist after `1380671`)* |
+| `v0.5.0` | ASIC synthesis & STA (FreePDK45 + 16 OpenRAM macros, `slow` 10 ns, `+0.001 ns`, 0 latches), SDF GLS (`core` 2/2, `coproc` 4/4, `dma` 7/7, `top` 15/15) and three systolic-array configurations ([reports](docs/reports/README.md)) | Done |
 
 Full metrics and test traceability are in the [verification plan](docs/verif/verification-plan.md).
 
@@ -45,7 +45,7 @@ Full metrics and test traceability are in the [verification plan](docs/verif/ver
 | [`verif/`](verif/README.md) | UVM environments, unit testbenches, reference models, assertions, `riscv-arch-test` (ACT4), `riscv-dv`, regression lists |
 | [`sw/`](sw/README.md) | RISC-V programs (`sw/tests`), Boot ROM (`boot/`), matrix multiplication kernels |
 | [`syn/`](syn/README.md) | ASIC synthesis & STA scripts (Genus), constraints, FreePDK45 / OpenRAM45 views |
-| [`docs/`](docs/README.md) | Verification plan, setup guide, diagrams |
+| [`docs/`](docs/README.md) | Verification plan, setup guide, diagrams, synthesis reports, PDF figures for the slides |
 | [`scripts/`](scripts/README.md) | Shell activation ([`env.sh`](scripts/env.sh)), RISC-V installer ([`install_riscv_tools.sh`](scripts/install_riscv_tools.sh)), simulation/regression/IMC flows, CLI help ([`help.mk`](scripts/help.mk)) |
 | `build/` | All generated output (git-ignored, created on demand) |
 
@@ -72,7 +72,7 @@ A new machine, step by step, with the checks and the usual problems:
 | Cadence Xcelium (`xrun`) & IMC (`imc`) | Simulation (directed, UVM, gate level with SDF) and coverage merge/reports ([`scripts/`](scripts/README.md)); Verilator (from `make venv`) handles directed unit TBs and standalone `arch-test` |
 | `g++` 10 or newer (C++20) | Building Spike and the DPI-C co-simulation library; GCC 15, Spike, `mise`/`udb` and Sail 0.16 are installed by `make riscv-tools` into `.venv/riscv` |
 | Cadence Genus (`genus`) | Synthesis and STA in [`syn/`](syn/README.md): FreePDK45 with the NanGate cells (`make freepdk45`), or GPDK045 |
-| Python 3.9 or newer, `curl`, `flock` | Flow scripts; `make venv` builds `.venv` from [`requirements.txt`](requirements.txt) and [`eda-tools.yml`](eda-tools.yml) (Boost, `dtc`, Verilator, plus OpenRAM, ngspice and KLayout only to regenerate SRAM macros via `make openram`). No root needed |
+| Python 3.9 or newer, `curl`, `flock` | Flow scripts; `make venv` builds `.venv` from [`requirements.txt`](requirements.txt) and [`eda-tools.yml`](eda-tools.yml) (Boost, `dtc`, Verilator, plus OpenRAM, ngspice and KLayout only to regenerate SRAM macros via `make openram`, and CairoSVG for the [PDF figures of the slides](docs/tools/README.md)). No root needed |
 
 ## Documentation
 

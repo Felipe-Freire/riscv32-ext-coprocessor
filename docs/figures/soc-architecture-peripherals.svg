@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="362" viewBox="0 0 840 362" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="840" height="362" fill="#FFFFFF"/>
+<text x="17.00" y="33.92" font-size="22" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">Peripherals, clock and reset</tspan></text>
+<rect x="10" y="70" width="290" height="222" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="18.00" y="89.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">Timer</tspan></text>
+<rect x="26" y="104" width="258" height="34" rx="2.72" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="155.00" y="126.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">mtime · mtimecmp registers</tspan></text>
+<rect x="26" y="160" width="104" height="48" rx="3.84" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="78.00" y="180.86" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">mtime</tspan></text>
+<text x="78.00" y="198.19" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">+1 / cycle</tspan></text>
+<rect x="162" y="160" width="122" height="48" rx="3.84" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="223.00" y="189.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">≥ mtimecmp</tspan></text>
+<rect x="170" y="232" width="114" height="36" rx="2.88" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="227.00" y="255.04" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">IRQ register</tspan></text>
+<text x="234.00" y="314.04" font-size="14" fill="#D32F2F" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">MTIP</tspan></text>
+<rect x="316" y="70" width="244" height="222" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="324.00" y="89.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">GPIO</tspan></text>
+<rect x="332" y="104" width="136" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="400.00" y="129.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">GPIO_OUT</tspan></text>
+<rect x="332" y="210" width="104" height="40" rx="3.20" fill="#1565C0" stroke="#0D47A1" stroke-width="1.6"/>
+<text x="384.00" y="235.40" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">GPIO_IN</tspan></text>
+<rect x="452" y="204" width="96" height="52" rx="4.16" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.6"/>
+<text x="500.00" y="226.50" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">2-flop</tspan></text>
+<text x="500.00" y="243.58" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">sync</tspan></text>
+<text x="567.00" y="118.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">gpio_o</tspan></text>
+<text x="567.00" y="224.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">gpio_i</tspan></text>
+<rect x="640" y="70" width="192" height="222" rx="6.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="648.00" y="89.52" font-size="16" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">clocks · reset</tspan></text>
+<rect x="656" y="104" width="160" height="48" rx="3.84" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.6"/>
+<text x="736.00" y="124.86" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">reset sync</tspan></text>
+<text x="736.00" y="142.19" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">clk_i</tspan></text>
+<rect x="656" y="166" width="160" height="48" rx="3.84" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.6"/>
+<text x="736.00" y="186.86" font-size="15" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">reset sync</tspan></text>
+<text x="736.00" y="204.19" font-size="14" fill="#FFFFFF" text-anchor="middle" xml:space="preserve"><tspan font-weight="bold">clk_acc_i</tspan></text>
+<text x="657.00" y="241.96" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">clk_i: whole SoC</tspan></text>
+<text x="657.00" y="259.04" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">clk_acc_i: array</tspan></text>
+<text x="657.00" y="276.12" font-size="14" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">rst_ni: one reset</tspan></text>
+<text x="53.00" y="348.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">AXI4-Lite</tspan></text>
+<text x="196.46" y="348.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">interrupt</tspan></text>
+<text x="339.02" y="348.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">pins / datapath</tspan></text>
+<rect x="490.29296875" y="335" width="28" height="16" rx="1.28" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.6"/>
+
+<text x="525.29" y="348.40" font-size="15" fill="#000000" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">synchronizer</tspan></text>
+<path d="M155.00,52.00 L155.00,97.60" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M155.00,104.00 L151.89,96.60 L158.11,96.60 Z" fill="#0D47A1"/>
+<path d="M130.00,184.00 L155.94,184.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M162.00,184.00 L154.94,186.97 L154.94,181.03 Z" fill="#000000"/>
+<path d="M227.00,208.00 L227.00,225.94" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M227.00,232.00 L224.03,224.94 L229.97,224.94 Z" fill="#000000"/>
+<path d="M227.00,268.00 L227.00,311.60" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M227.00,318.00 L223.89,310.60 L230.11,310.60 Z" fill="#D32F2F"/>
+<path d="M400.00,52.00 L400.00,97.60" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M400.00,104.00 L396.89,96.60 L403.11,96.60 Z" fill="#0D47A1"/>
+<path d="M468.00,124.00 L609.94,124.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M616.00,124.00 L608.94,126.97 L608.94,121.03 Z" fill="#000000"/>
+<path d="M616.00,230.00 L554.06,230.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M548.00,230.00 L555.06,227.03 L555.06,232.97 Z" fill="#000000"/>
+<path d="M452.00,230.00 L442.06,230.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M436.00,230.00 L443.06,227.03 L443.06,232.97 Z" fill="#000000"/>
+<path d="M10.00,343.00 L39.60,343.00" fill="none" stroke="#0D47A1" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M46.00,343.00 L38.60,346.11 L38.60,339.89 Z" fill="#0D47A1"/>
+<path d="M153.46,343.00 L183.06,343.00" fill="none" stroke="#D32F2F" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="butt" stroke-dasharray="5 3"/>
+<path d="M189.46,343.00 L182.06,346.11 L182.06,339.89 Z" fill="#D32F2F"/>
+<path d="M296.02,343.00 L325.96,343.00" fill="none" stroke="#000000" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M332.02,343.00 L324.96,345.97 L324.96,340.03 Z" fill="#000000"/>
+</svg>

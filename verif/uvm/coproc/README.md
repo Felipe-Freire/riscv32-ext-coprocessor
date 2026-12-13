@@ -2,6 +2,10 @@
 
 DUT: `coproc_top`, with the register port, the stream FIFOs and the clock-domain crossing.
 
+![coproc_top verification environment](../../../docs/figures/verification-envs-coproc_verif_env.svg)
+
+Source: [`verification-envs.drawio`](../../../docs/diagram/verification-envs.drawio), page `coproc_verif_env`.
+
 | Part | Contents |
 |---|---|
 | Agents | [`axil_agent`](../agents/axil_agent/) (AXI4-Lite master, register adapter), [`axis_agent`](../agents/axis_agent/) (A and B masters, C slave with random `TREADY`) |

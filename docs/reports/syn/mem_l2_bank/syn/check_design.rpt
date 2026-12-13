@@ -1,0 +1,759 @@
+
+ 	 Check Design Report (c)
+	 ------------------- 
+No subdesign's name is greater than 1.5k in length.
+
+ Feedthrough Module(s)
+ -------------------------
+No feed through module in 'mem_l2_bank'
+
+  Unresolved References & Empty Modules
+  ------------------------------------- 
+No unresolved references in design 'mem_l2_bank'
+
+No empty modules in design 'mem_l2_bank'
+
+ Unloaded Pin(s), Port(s)
+ -------------------------
+No unloaded sequential element in 'mem_l2_bank'
+
+design 'mem_l2_bank' has the following unloaded port(s)
+port:mem_l2_bank/axi_req_i[283]
+port:mem_l2_bank/axi_req_i[282]
+port:mem_l2_bank/axi_req_i[281]
+port:mem_l2_bank/axi_req_i[280]
+port:mem_l2_bank/axi_req_i[279]
+port:mem_l2_bank/axi_req_i[278]
+port:mem_l2_bank/axi_req_i[277]
+port:mem_l2_bank/axi_req_i[276]
+port:mem_l2_bank/axi_req_i[275]
+port:mem_l2_bank/axi_req_i[274]
+port:mem_l2_bank/axi_req_i[273]
+port:mem_l2_bank/axi_req_i[272]
+port:mem_l2_bank/axi_req_i[271]
+port:mem_l2_bank/axi_req_i[270]
+port:mem_l2_bank/axi_req_i[269]
+port:mem_l2_bank/axi_req_i[268]
+port:mem_l2_bank/axi_req_i[267]
+port:mem_l2_bank/axi_req_i[240]
+port:mem_l2_bank/axi_req_i[239]
+port:mem_l2_bank/axi_req_i[237]
+port:mem_l2_bank/axi_req_i[236]
+port:mem_l2_bank/axi_req_i[235]
+port:mem_l2_bank/axi_req_i[234]
+port:mem_l2_bank/axi_req_i[233]
+port:mem_l2_bank/axi_req_i[232]
+port:mem_l2_bank/axi_req_i[231]
+port:mem_l2_bank/axi_req_i[226]
+port:mem_l2_bank/axi_req_i[225]
+port:mem_l2_bank/axi_req_i[224]
+port:mem_l2_bank/axi_req_i[223]
+port:mem_l2_bank/axi_req_i[221]
+port:mem_l2_bank/axi_req_i[220]
+port:mem_l2_bank/axi_req_i[219]
+port:mem_l2_bank/axi_req_i[218]
+port:mem_l2_bank/axi_req_i[217]
+port:mem_l2_bank/axi_req_i[216]
+port:mem_l2_bank/axi_req_i[70]
+port:mem_l2_bank/axi_req_i[69]
+port:mem_l2_bank/axi_req_i[63]
+port:mem_l2_bank/axi_req_i[62]
+port:mem_l2_bank/axi_req_i[61]
+port:mem_l2_bank/axi_req_i[60]
+port:mem_l2_bank/axi_req_i[59]
+port:mem_l2_bank/axi_req_i[58]
+port:mem_l2_bank/axi_req_i[57]
+port:mem_l2_bank/axi_req_i[56]
+port:mem_l2_bank/axi_req_i[55]
+port:mem_l2_bank/axi_req_i[54]
+port:mem_l2_bank/axi_req_i[53]
+port:mem_l2_bank/axi_req_i[52]
+port:mem_l2_bank/axi_req_i[51]
+port:mem_l2_bank/axi_req_i[50]
+port:mem_l2_bank/axi_req_i[49]
+port:mem_l2_bank/axi_req_i[48]
+port:mem_l2_bank/axi_req_i[47]
+port:mem_l2_bank/axi_req_i[20]
+port:mem_l2_bank/axi_req_i[19]
+port:mem_l2_bank/axi_req_i[17]
+port:mem_l2_bank/axi_req_i[16]
+port:mem_l2_bank/axi_req_i[15]
+port:mem_l2_bank/axi_req_i[14]
+port:mem_l2_bank/axi_req_i[13]
+port:mem_l2_bank/axi_req_i[12]
+port:mem_l2_bank/axi_req_i[11]
+port:mem_l2_bank/axi_req_i[6]
+port:mem_l2_bank/axi_req_i[5]
+port:mem_l2_bank/axi_req_i[4]
+port:mem_l2_bank/axi_req_i[3]
+port:mem_l2_bank/axi_req_i[2]
+Total number of unloaded ports in design 'mem_l2_bank' : 69
+
+ Unloaded Combinational Pin(s)
+ -------------------------------
+No unloaded combinational element in 'mem_l2_bank'
+
+ Assigns
+ ------- 
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[141]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[140]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[139]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[138]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[136]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[134]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[133]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[132]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[3]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[2]' in design mem_l2_bank
+Encountered an assign statement at port 'port:mem_l2_bank/axi_rsp_o[0]' in design mem_l2_bank
+Total number of assign statements in design 'mem_l2_bank' : 11
+
+ Undriven Port(s)/Pin(s)
+ ------------------------
+No undriven combinational pin in 'mem_l2_bank'
+
+No undriven sequential pin in 'mem_l2_bank'
+
+The following hierarchical pin(s) in design 'mem_l2_bank' are undriven
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[283] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[282] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[281] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[280] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[279] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[278] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[277] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[276] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[275] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[274] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[273] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[272] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[271] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[270] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[269] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[268] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[267] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[240] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[239] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[237] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[236] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[235] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[234] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[233] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[232] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[231] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[226] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[225] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[224] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[223] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[221] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[220] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[219] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[218] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[217] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[216] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[70] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[69] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[63] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[62] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[61] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[60] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[59] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[58] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[57] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[56] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[55] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[54] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[53] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[52] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[51] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[50] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[49] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[48] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[47] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[20] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[12] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/axi_req_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/mem_gnt_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[157] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[156] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[155] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[154] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[153] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[152] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[151] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[150] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[149] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[148] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[147] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[146] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[145] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[144] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[143] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[142] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[141] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[129] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[128] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[127] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[126] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[124] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[123] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[122] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[121] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[120] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[98] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[97] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[96] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[95] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[94] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[93] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[92] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[90] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[89] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[88] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[87] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[86] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[85] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[84] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[83] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[82] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[81] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[80] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[79] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[78] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[77] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[76] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[75] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[74] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[73] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[72] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[71] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[70] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[69] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[68] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[67] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[66] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[65] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[64] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[63] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[62] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[50] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[49] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[48] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[47] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[46] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[45] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[44] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[43] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[42] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[41] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[39] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[38] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[37] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[36] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[35] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[34] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[33] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[32] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[31] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[30] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[29] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[28] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[27] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[26] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[25] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[24] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[18] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[12] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[10] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[9] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[8] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[7] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_ax_mux/inp_data_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[31] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[30] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[29] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[28] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[27] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[26] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[25] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[24] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[23] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[22] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[21] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[20] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[18] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/addr_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[25] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[24] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[23] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[22] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[21] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[20] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[18] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[12] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[10] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[9] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[8] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[7] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/wuser_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/bank_gnt_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/bank_ruser_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/bank_ruser_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[78] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[77] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[76] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[75] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[74] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[73] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[72] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[71] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[70] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[69] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[68] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[67] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[66] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[65] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[64] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[63] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[62] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[61] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[60] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[59] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[58] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[57] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[56] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[55] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[54] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[53] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[52] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[51] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[50] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[49] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[48] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[47] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[46] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[45] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[44] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[43] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[42] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[41] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[18] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[10] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[9] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[8] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[7] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/data_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_sel_buf/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_sel_buf/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[283] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[282] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[281] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[280] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[279] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[278] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[277] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[276] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[275] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[274] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[273] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[272] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[271] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[270] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[269] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[268] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[267] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[240] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[239] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[237] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[236] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[235] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[234] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[233] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[232] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[231] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[226] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[225] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[224] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[223] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[221] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[220] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[219] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[218] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[217] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[216] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[70] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[69] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[63] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[62] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[61] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[60] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[59] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[58] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[57] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[56] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[55] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[54] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[53] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[52] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[51] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[50] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[49] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[48] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[47] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[20] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[12] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/axi_req_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/mem_gnt_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/mem_err_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/mem_exokay_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[202] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[201] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[200] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[199] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[198] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[197] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[196] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[195] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[194] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[193] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[192] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[191] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[190] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[189] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[188] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[187] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[186] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[174] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[173] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[172] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[171] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[26] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[25] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[24] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[23] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[22] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[21] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[20] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[18] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[12] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[10] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[9] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[8] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[7] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/data_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/ready_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/data_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/data_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/fifo_i/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/fifo_i/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/fifo_i/data_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/fifo_i/data_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[202] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[201] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[200] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[199] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[198] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[197] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[196] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[195] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[194] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[193] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[192] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[191] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[190] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[189] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[188] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[187] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[186] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[174] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[173] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[172] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[171] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[26] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[25] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[24] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[23] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[22] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[21] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[20] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[18] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[12] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[10] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[9] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[8] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[7] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/data_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/pop_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_sel_buf/fifo_i/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_sel_buf/fifo_i/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/flush_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/testmode_i 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[78] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[77] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[76] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[75] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[74] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[73] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[72] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[71] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[70] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[69] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[68] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[67] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[66] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[65] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[64] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[63] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[62] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[61] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[60] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[59] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[58] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[57] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[56] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[55] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[54] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[53] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[52] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[51] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[50] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[49] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[48] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[47] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[46] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[45] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[44] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[43] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[42] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[41] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[19] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[18] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[17] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[16] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[15] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[14] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[13] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[11] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[10] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[9] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[8] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[7] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[6] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[5] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[4] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[3] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[2] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/data_i[0] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_join/i_stream_join_dynamic/sel_i[1] 	 (fanout : 0)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_join/i_stream_join_dynamic/sel_i[0] 	 (fanout : 0)
+Total number of hierarchical undriven pins in design 'mem_l2_bank' : 532
+
+No undriven port in 'mem_l2_bank'
+
+ Multidriven Port(s)/Pin(s)
+--------------------------
+
+No multidriven combinational pin in 'mem_l2_bank'
+
+No multidriven sequential pin in 'mem_l2_bank'
+
+No multidriven hierarchical pin in 'mem_l2_bank'
+
+No multidriven ports in 'mem_l2_bank'
+
+No multidriven unloaded nets in 'mem_l2_bank'
+
+  Constant Pin(s)
+  ----------------
+No constant combinational pin(s) in design 'mem_l2_bank'
+
+design 'mem_l2_bank' has the following constant input sequential pin(s)
+pin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/wr_meta_q_reg[write]/D
+Total number of constant sequential pins in design 'mem_l2_bank' : 1
+
+design 'mem_l2_bank' has the following constant input hierarchical pin(s)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/RC_CG_HIER_INST0/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/RC_CG_HIER_INST1/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/RC_CG_HIER_INST2/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/RC_CG_HIER_INST3/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/RC_CG_HIER_INST4/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/RC_CG_HIER_INST5/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_resp_regs[0].i_ft_reg/fifo_i/RC_CG_HIER_INST6/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_mem_to_banks/gen_reqs[0].i_ft_reg/fifo_i/RC_CG_HIER_INST7/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_sel_buf/fifo_i/RC_CG_HIER_INST8/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_sel_buf/fifo_i/RC_CG_HIER_INST11/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/RC_CG_HIER_INST9/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/RC_CG_HIER_INST10/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_meta_buf/fifo_i/RC_CG_HIER_INST12/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_fork_dynamic/i_fork/RC_CG_HIER_INST13/test 	 (fanout : 1)
+hpin:mem_l2_bank/u_axi_to_mem/i_axi_to_detailed_mem/i_fork/RC_CG_HIER_INST14/test 	 (fanout : 1)
+Total number of constant hierarchical pins in design 'mem_l2_bank' : 15
+
+design 'mem_l2_bank' has the following constant port(s)
+port:mem_l2_bank/axi_rsp_o[138]
+port:mem_l2_bank/axi_rsp_o[136]
+port:mem_l2_bank/axi_rsp_o[3]
+port:mem_l2_bank/axi_rsp_o[2]
+port:mem_l2_bank/axi_rsp_o[0]
+Total number of constant port(s) in design 'mem_l2_bank' : 5
+
+  Preserved instances(s)
+  ----------------
+No preserved combinational instance(s) in design 'mem_l2_bank'
+design 'mem_l2_bank' has the following preserved sequential instance(s)
+inst:mem_l2_bank/u_ram/gen_row[0].gen_col[0].u_macro
+inst:mem_l2_bank/u_ram/gen_row[0].gen_col[1].u_macro
+inst:mem_l2_bank/u_ram/gen_row[0].gen_col[2].u_macro
+inst:mem_l2_bank/u_ram/gen_row[0].gen_col[3].u_macro
+Total number of preserved sequential instances in design 'mem_l2_bank' : 4
+No preserved hierarchical instance(s) in design 'mem_l2_bank'
+
+  Physical only instances(s)
+  ----------------
+No physical only instance(s) in design 'mem_l2_bank'
+
+  Logical only instance(s) and linked libcells
+    -----------------------------------------
+No logical only instance(s) in design 'mem_l2_bank'
+
+Libcells with no corresponding LEF
+----------------------------------
+No libcell(s) found.
+
+LEF cells with no corresponding libcell
+---------------------------------------
+
+No physical (LEF) cells found.
+
+ Summary
+ ------- 
+
+              Name                       Total
+----------------------------------------------
+Unresolved References                        0
+Empty Modules                                0
+Unloaded Port(s)                            69
+Unloaded Sequential Pin(s)                   0
+Unloaded Combinational Pin(s)                0
+Assigns                                     11
+Undriven Port(s)                             0
+Undriven Leaf Pin(s)                         0
+Undriven hierarchical pin(s)               532
+Multidriven Port(s)                          0
+Multidriven Leaf Pin(s)                      0
+Multidriven hierarchical Pin(s)              0
+Multidriven unloaded net(s)                  0
+Constant Port(s)                             5
+Constant Leaf Pin(s)                         1
+Constant hierarchical Pin(s)                15
+Preserved leaf instance(s)                   4
+Preserved hierarchical instance(s)           0
+Feedthrough Modules(s)                       0
+Libcells with no LEF cell                    0
+Physical (LEF) cells with no libcell         0
+Subdesigns with long module name             0
+Physical only instance(s)                    0
+Logical only instance(s)                     0
+
+  Done Checking the design.

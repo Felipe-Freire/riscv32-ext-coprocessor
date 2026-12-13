@@ -9,8 +9,8 @@ interrupts, CDC and co-simulation end to end.
 
 ![soc_top verification environment](../../../docs/figures/verification-envs-soc_verif_env.svg)
 
-One row per observed port: the passive agent, the scoreboard and the model it is checked against
-([verification plan](../../../docs/verif/verification-plan.md), figure 2c; source
+One column per group of observed ports: the passive agents, the scoreboard and the model it is
+checked against ([verification plan](../../../docs/verif/verification-plan.md), figure 2d; source
 [`verification-envs.drawio`](../../../docs/diagram/verification-envs.drawio), page `soc_verif_env`).
 
 ## Parts

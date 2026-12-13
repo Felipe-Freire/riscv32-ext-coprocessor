@@ -26,6 +26,8 @@ make syn BLOCK=coproc ACC_CLK_PERIOD=5          # coprocessor: coproc_top, array
 make syn BLOCK=core TOP=rv32_alu CLK_PERIOD=5   # any module of the block's file lists
 make sta BLOCK=coproc CORNER=slow               # time the coproc_top netlist at another corner
 make syn BLOCK=core TECH=gpdk045                # the same block on the GPDK045 cells
+make syn BLOCK=coproc CORNER=slow PARAMS="Dim=16 CDataWidth=128" SYN_TAG=dim16   # 16x16 array
+make sta BLOCK=coproc CORNER=typical SYN_TAG=dim16   # time that netlist: same SYN_TAG
 ```
 
 `make help-syn` lists every synthesis variable. The main ones:
@@ -34,6 +36,8 @@ make syn BLOCK=core TECH=gpdk045                # the same block on the GPDK045 
 |---|---|---|
 | `BLOCK` | `core` | `prim`, `core`, `coproc`, `dma`, `bus`, `mem`, `periph` or `top` (`soc_top`): selects the file lists and the default top |
 | `TOP` | Block top | Any module of the block's file lists |
+| `PARAMS` | | Parameters of `TOP` at elaboration, as `name=value` words (`PARAMS="Dim=4 CDataWidth=128"`). The netlist keeps the module name of `TOP`, and `summary.rpt` lists the values |
+| `SYN_TAG` | | Run directory `build/syn/<top>_<SYN_TAG>/` instead of `build/syn/<top>/`, so several configurations of a top (parameters, corner, clock, technology) keep their netlists side by side. `make sta` and `make gls` take the same `SYN_TAG` to read that netlist |
 | `CLK_PERIOD`, `ACC_CLK_PERIOD` | `10`, `CLK_PERIOD` | `clk_i` and `clk_acc_i` periods in ns |
 | `TECH` | `freepdk45` | `freepdk45` or `gpdk045` |
 | `CORNER` | `typical` | Liberty corner. FreePDK45: `typical` (1.1 V, 25 °C, the corner of the analytical timing of the OpenRAM macros), `slow` (0.95 V, 125 °C), `fast` (1.25 V, 0 °C). GPDK045: `slow_vdd1v0` (default there), `slow_vdd1v2`, `fast_vdd1v0`, `fast_vdd1v2` |
@@ -43,42 +47,62 @@ make syn BLOCK=core TECH=gpdk045                # the same block on the GPDK045 
 | `CLOCK_GATING` | `1` | Clock-gating cells where the library has them |
 | `EFFORT` | `medium` | `low`, `medium` or `high` |
 
-`make syn` writes to `build/syn/<top>/`: `genus.log`, `reports/` (`summary.rpt` with slack, area
+`make syn` writes to `build/syn/<top>/` (`build/syn/<top>_<SYN_TAG>/` with `SYN_TAG`): `genus.log`, `reports/` (`summary.rpt` with slack, area
 and cell counts, then area per instance, timing, gates, power, `check_design`) and `outputs/`
 (netlist, SDC and SDF). `make sta` reads that netlist and SDC and writes to
 `build/sta/<top>/<corner>/`: `reports/` (`summary.rpt`, worst paths, endpoints, design-rule
-violations) and `outputs/<top>.sdf`. Genus has no hold analysis, so STA checks setup and design
+violations) and `outputs/<top>.sdf` (`build/sta/<top>_<SYN_TAG>/<corner>/` with `SYN_TAG`). Genus has no hold analysis, so STA checks setup and design
 rules only; hold waits for Tempus.
 
 ## Results
 
 The tops of the blocks at 10 ns (`coproc_top` with `clk_acc_i` at 10 ns too), `EFFORT=medium`,
 clock gating on, [`default.sdc`](constraints/default.sdc) and the PLE wires of each kit. Area in
-µm² from the Liberty files. FreePDK45 at the default `typical` (1.1 V, 25 °C); the last columns are
-the same tops synthesized at FreePDK45 `slow` (0.95 V, 125 °C) and at GPDK045 `slow_vdd1v0`
-(0.9 V, 125 °C):
+µm² from the Liberty files. The first columns are the sign-off netlists, synthesized at FreePDK45
+`slow` (0.95 V, 125 °C), on which the gate-level regressions run; STA times each of them at `slow`
+and at `typical` (1.1 V, 25 °C). The last columns are the same tops synthesized at FreePDK45
+`typical` (`SYN_TAG=typical`) and at GPDK045 `slow_vdd1v0` (0.9 V, 125 °C, `SYN_TAG=gpdk045`),
+which has no memories:
 
-| Top | Slack | Area | Cells | Flip-flops | Clock gates | `slow`: slack, area | GPDK045: slack, area |
-|---|---|---|---|---|---|---|---|
-| `rv32_core` | +2.786 ns | 21 042 | 5 424 | 1 639 | 45 | +0.430 ns, 21 540 | +0.010 ns, 26 951 |
-| `coproc_top` | +3.381 ns | 97 839 | 24 885 | 6 316 | 52 | +1.929 ns, 109 938 | +1.144 ns, 130 439 |
-| `dma_top` | — | — | 15 654 *(slow)* | 7 545 | 149 | +0.851 ns, 68 732 | — |
-| `bus_top` | +2.569 ns | 14 814 | 4 283 | 900 | 59 | +0.278 ns, 14 768 | +0.025 ns, 17 135 |
-| `mem_tcm` | +0.990 ns | 374 376 | 281 | 4 | 0 | +0.646 ns, 374 376 | — |
-| `mem_l2_bank` | +1.024 ns | 379 176 | 1 451 | 424 | 15 | +0.004 ns, 379 258 | — |
-| `soc_top` | — | — | 62 600 *(slow)* | 17 437 | 352 | +0.001 ns, 1 722 973 | — |
+| Top | Slack | Area | Cells | Flip-flops | Clock gates | STA `slow`, `typical` | Synthesized at `typical`: slack, area | GPDK045: slack, area |
+|---|---|---|---|---|---|---|---|---|
+| `rv32_core` | +0.730 ns | 21 526 | 5 711 | 1 639 | 45 | +0.730 ns, +2.695 ns | +2.860 ns, 21 046 | +0.008 ns, 26 960 |
+| `coproc_top` | +1.929 ns | 109 938 | 32 538 | 6 316 | 52 | +1.929 ns, +3.377 ns | +3.381 ns, 97 839 | +1.144 ns, 130 439 |
+| `dma_top` | +0.851 ns | 68 732 | 15 654 | 7 545 | 149 | +0.851 ns, +3.385 ns | +3.385 ns, 68 309 | +0.003 ns, 87 426 |
+| `bus_top` | +0.627 ns | 17 135 | 4 700 | 1 174 | 64 | +0.627 ns, +2.719 ns | +2.574 ns, 17 173 | +0.096 ns, 19 904 |
+| `mem_tcm` | +0.646 ns | 374 376 | 281 | 4 | 0 | +0.646 ns, +0.990 ns | +0.990 ns, 374 376 | — |
+| `mem_l2_bank` | +0.004 ns | 379 258 | 1 496 | 424 | 15 | +0.004 ns, +1.024 ns | +1.024 ns, 379 176 | — |
+| `soc_top` | +0.001 ns | 1 722 973 | 62 600 | 17 437 | 352 | +0.002 ns, +2.852 ns | +1.337 ns, 1 708 771 | — |
 
 The two memories (`BLOCK=mem`, [`rtl/mem`](../rtl/mem/README.md#synthesis)) are on the OpenRAM
 macros, 4 each (373 596 µm²); `soc_top` instantiates 16 macros (1 494 384 µm² of its 1 722 973 µm²
-total cell area, 0 latches). Note: the `rv32_core` and `soc_top` numbers above predate commit
-`1380671` (which added Priv 1.12 read-only-zero CSRs to `rv32_csr.sv`) and should be re-synthesized
-before final tapeout sign-off. The macros keep their
-analytical TT timing at `slow` too, and GPDK045 has no memories to compare with.
-`make sta` gives the same slack as the synthesis. `check_design` has no unresolved references,
-undriven or multidriven ports, and every cell has its LEF. The gate-level regression
-([`core/gls.list`](../verif/regress/core/gls.list), [`coproc/gls.list`](../verif/regress/coproc/gls.list), [`dma/gls.list`](../verif/regress/dma/gls.list), [`top/gls.list`](../verif/regress/top/gls.list)) runs on the `slow` netlists, with and without SDF: no hold
-is fixed before place and route, so at `typical` the flops that drive other flops directly
-(synchronizers, reset release) break the hold time of the next one.
+total cell area, 0 latches). Its worst path is half a cycle: an I-TCM macro reads on the falling
+edge of the clock (`clk0` → `dout0`), and the instruction goes through the row mux of the TCM, the
+fetch demux and the branch prediction of ID to the PC register of the core (4.34 ns of the 5 ns). The macros keep their analytical TT timing at
+`slow` too, and GPDK045 has no memories to compare with. `make sta` gives the slack of the synthesis
+at the same corner (`soc_top`: +0.002 ns against +0.001 ns). `check_design` has no unresolved
+references, undriven or multidriven ports, and every cell has its LEF. The reports of these runs are
+in [`docs/reports`](../docs/reports/README.md#sign-off-netlists).
+
+The gate-level regression ([`core/gls.list`](../verif/regress/core/gls.list) 2/2,
+[`coproc/gls.list`](../verif/regress/coproc/gls.list) 4/4, [`dma/gls.list`](../verif/regress/dma/gls.list)
+7/7, [`top/gls.list`](../verif/regress/top/gls.list) 15/15) runs on the `slow` netlists, with and
+without SDF, with 0 timing violations: no hold is fixed before place and route, so at `typical` the
+flops that drive other flops directly (synchronizers, reset release) break the hold time of the next one.
+
+### Systolic array configurations
+
+`coproc_top` with a 4×4, an 8×8 (the SoC) and a 16×16 array, `PARAMS="Dim=<n> CDataWidth=128"`,
+at `slow`; [`docs/reports/coproc-array`](../docs/reports/coproc-array/README.md) has their reports,
+STA at both corners and the same arrays with the array clock at 5, 3 and 2 ns:
+
+| Array | PEs | Area | Cells | Flip-flops | Slack at 10 ns | STA `slow` / `typical` | Power (mW, est.) | f<sub>max</sub> of the array (`slow`) |
+|---|---|---|---|---|---|---|---|---|
+| 4×4 | 16 | 40 641 | 10 944 | 3 079 | +1.939 ns | +1.939 ns / +3.377 ns | 2.56 | ≈ 380 MHz |
+| 8×8 (SoC) | 64 | 109 938 | 32 538 | 6 316 | +1.929 ns | +1.929 ns / +3.377 ns | 7.45 | ≈ 391 MHz |
+| 16×16 | 256 | 378 310 | 116 773 | 18 169 | +1.911 ns | +1.911 ns / +3.377 ns | 27.36 | ≥ 333 MHz |
+
+### SRAM macro
 
 The SRAM macro, from [OpenRAM](tech/openram45/README.md): layout with supply rings and pins on the
 edge, DRC clean and LVS match with KLayout. Its timing from `make openram` is **an analytical

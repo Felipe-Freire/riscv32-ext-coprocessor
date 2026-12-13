@@ -88,6 +88,8 @@ help-syn:
 	  "TOP"            "Top module (default: block top; see make syn-list)" \
 	  "CLK_PERIOD"     "clk_i period in ns (default: 10)" \
 	  "ACC_CLK_PERIOD" "clk_acc_i period for coproc_top in ns (default: CLK_PERIOD)" \
+	  "PARAMS"         "Top parameters at elaboration, e.g. PARAMS=\"Dim=16 CDataWidth=128\"" \
+	  "SYN_TAG"        "Run dir suffix: build/syn/<top>_<tag>/ (also read by sta and gls)" \
 	  "EFFORT"         "Synthesis effort: low, medium (default), high" \
 	  "CLOCK_GATING"   "1 inserts clock-gating cells (default), 0 keeps enable muxes" \
 	  "TECH"           "freepdk45 (default) or gpdk045" \

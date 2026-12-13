@@ -15,3 +15,7 @@ scikit-learn==1.6.1
 # SW=rdv-<test>-<seed> (sw/sw.mk). PyYAML reads its test lists, bitstring builds its CSR tests.
 PyYAML==6.0.3
 bitstring==4.3.1
+
+# CairoSVG: the PDF figures of the slides (docs/tools/slide_figs.py). It loads the cairo library
+# of the system (libcairo.so.2). 2.8.2 is the last release that runs on Python 3.9.
+CairoSVG==2.8.2

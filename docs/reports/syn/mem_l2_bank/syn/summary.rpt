@@ -1,0 +1,15 @@
+Top            mem_l2_bank
+File lists     /home/ci-digital/riscv32-ext-coprocessor/vendor/common_cells.f /home/ci-digital/riscv32-ext-coprocessor/vendor/axi.f /home/ci-digital/riscv32-ext-coprocessor/rtl/common/common.f /home/ci-digital/riscv32-ext-coprocessor/rtl/prim/openram45/prim.f /home/ci-digital/riscv32-ext-coprocessor/rtl/mem/mem.f
+Parameters     defaults
+Libraries      /home/ci-digital/riscv32-ext-coprocessor/lib/freepdk45/stdcells-wc.lib /home/ci-digital/riscv32-ext-coprocessor/syn/tech/openram45/views/sram_sp_2048x32_m8/sram_sp_2048x32_m8_TT_1p1V_25C.lib
+Wires          PLE, /home/ci-digital/riscv32-ext-coprocessor/lib/freepdk45/rtk-typical.captable
+Clock period   10 ns
+Effort         medium
+Clock gating   on, 15 cells
+Worst slack    0.004 ns (met)
+Cell area      379257.6
+Memory macros  4, 373596.0 of the cell area
+Cells          1496
+Flip-flops     424
+Latches        0
+Genus          25.13-s071_1

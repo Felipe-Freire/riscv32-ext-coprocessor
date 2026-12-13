@@ -1,0 +1,10 @@
+Top            coproc_top
+Netlist        /home/ci-digital/riscv32-ext-coprocessor/build/syn/coproc_top_dim8/outputs/coproc_top.v
+Corner         typical
+Libraries      /home/ci-digital/riscv32-ext-coprocessor/lib/freepdk45/stdcells.lib /home/ci-digital/riscv32-ext-coprocessor/syn/tech/openram45/views/sram_sp_2048x32_m8/sram_sp_2048x32_m8_TT_1p1V_25C.lib
+Wires          PLE
+Clocks         clk 10.000 ns, clk_acc 10.000 ns
+Worst slack    3.377 ns (met)
+Total neg.     0.000 ns
+Hold           not checked (Genus has no hold analysis)
+Genus          25.13-s071_1
